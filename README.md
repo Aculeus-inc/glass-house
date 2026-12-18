@@ -1,35 +1,36 @@
-# VERITAS — Calibrated Multimodal Deception-Signal Benchmark & Forensic Workbench
+# GLASS HOUSE
 
-**VERITAS** is a contamination-proof evaluation harness, calibrated confidence engine, 5-contender scientific tournament, and auditable *Lie to Me*-style Forensic Workbench built around **GPT-6.3 Astra** (`gpt-6.3-astra`) native `video_read` and synchronized audio understanding.
+**Open-source public-record & video accountability — MIT Licensed.**
 
-> **Lawful Scope & Scientific Honesty:** VERITAS measures calibrated statistical deception-signal estimates with explicit Split Conformal intervals and mandatory `ABSTAIN` zones for research benchmarking, forensic consistency auditing, and consented media/game analysis. It is **not** a magic polygraph and is prohibited for autonomous hiring, workplace/education screening (EU AI Act Art. 5), legal verdicts, or unconsented biometric profiling.
+Glass House hands ordinary citizens the exact behavioral and primary-record examination tools that hedge funds and investigative teams keep behind closed doors. Upload any hearing, CEO Q&A, press briefing, or interview—using **your own ChatGPT or OpenAI API account** with zero paywall—and inspect what shifts in the first five seconds alongside immutable public records.
+
+> **Fairness & Lawful Scope:** Glass House never calls anyone a "liar." Every flagged conflict, dodge, or 5-second cluster is presented alongside the **strongest honest innocent reading** and an immutable primary citation. Designed for civic oversight, financial due diligence, journalism, and research—never for autonomous hiring, workplace screening, or legal verdicts.
 
 ---
 
-## Architecture
+## What Makes It Different (The 4-Layer Architecture)
 
-1. **Client-Side Local `video_read` Engine (`src/veritas/astra/`):**
-   - Executes `video_read` in `execution="client"` mode with `store=false` (Zero Data Retention): raw video never leaves local storage unless explicitly configured.
-   - Supports dynamic `frames.fps`, source-pixel `frames.crop` before resize, synchronized mono 16 kHz WAV audio slices (`>= 12.5 ms`), `message.output_text.logprobs`, exact USD cost tracking, and hard guards below the **272,000 input-token pricing cliff** (`<= 250K`) and **64 MiB decoded-audio cap** (`<= 58 MiB`).
-2. **Layer-1 Spec & Layer-2 Automated Rejection Gate (`EVAL_SPEC.md`, `src/veritas/eval/`):**
-   - **Speaker-Disjoint & Cross-Dataset Splits (`splits.py`):** Hard-fails on any speaker overlap (`S01–S56` true speaker mapping on Real-Life Trial, celebrity/host speakers on Box of Lies), cross-dataset speaker overlap, or pre-cutoff (`<= 2026-05-18`) dates in Tier B.
-   - **Out-of-Fold Platt + Split Conformal Calibration (`calibration.py`):** Strictly speaker-disjoint calibration outputting `(calibrated_prob, ci_low, ci_high, decision ∈ {TRUTHFUL, DECEPTIVE, ABSTAIN})`, `ECE`, `Brier Skill Score`, `AURC` selective risk-coverage, speaker-clustered bootstrap 95% CIs, and paired **DeLong's test** against Baselines 0 & 1.
-   - **Deterministic Evidence Grounding Verifier (`grounding.py`):** Audits every cited cue against actual video duration, midpoint frame extraction, face-presence checks, non-silent audio RMS checks, and Astra `video_read` coverage traces.
-   - **Memorization & Modality Ablations (`ablations.py`):** Text-only pretraining memorization quarantine + muted video, audio-only, and background-stripped face-crop generators.
-3. **High-FPS Local Kinematics & Prosody Engine (`src/veritas/features/`):**
-   - MediaPipe 1.4 `FaceLandmarker` (52 ARKit digital FACS blendshapes + 3D head pose + smile/brow asymmetry + non-Duchenne ratio + blink bursts + 40–350ms transient spike detector).
-   - 100 Hz acoustic prosody (autocorrelation F0 pitch, local jitter/shimmer, VAD hesitation pauses, syllabic speech rate, spectral centroid, and cross-modal AV lag correlation).
-4. **VERITAS v2 Flagship & 5-Contender Scientific Tournament (`src/veritas/contenders/`, `src/veritas/eval/intake.py`):**
-   - `c4_veritas_v2_flagship` (**v2 Flagship**): Mechanical zero-leakage Intake Gate (`AUTO_ABSTAIN` on isolated `<15s` clips without a speaker baseline; within-subject comparative group or unlabeled reference baseline pairing; sustained `>=15s` self-baselining) + local 15fps MediaPipe FACS & 100 Hz prosody spike telemetry + Stage-1 Dual Prosecution/Defense Examiner → Stage-2 Independent Blinded Adversarial Judge.
-     - **Balanced `n = 120` Cohort (52 speakers):** `0.695` AUROC (`+0.152` over Classical FACS+Prosody, DeLong `p = 0.025`), `0.0%` stressed-truthful FPR across 25 courtroom controls, `+0.091` Brier Skill, `99.2%` verified grounding (`reports/leaderboard_v2_120.md`).
-     - **Extended Post-May 2026 Zero-Contamination Cohort (`n = 175`, 44 unseen speakers, `2026-05-21`–`2026-10-26`):** `#1` overall at `0.544` calibrated / `0.563` raw AUROC (`+0.081` vs Classical FACS, `ECE = 0.064`, `98.8%` grounding), reaching `0.722–0.750` on same-speaker self-confessed interviews and `0.673–0.685` on Two Truths & a Lie while honestly failing universal single-role gating (`reports/leaderboard_post_cutoff_150.md`).
-   - `b0_transcript_astra`: Transcript-only GPT-6.3 Astra (verbal + memorization floor).
-   - `b1_classical_av`: 100% local MediaPipe 52-blendshape FACS + 100 Hz prosody + cross-modal sync (OOF LogReg + LightGBM).
-   - `c1_agentic_astra`: Pure Agentic Astra `video_read` (Within-Subject Baseline → Coarse Scan → High-FPS `frames.crop` Zoom).
-   - `c2_red_blue_astra`: Adversarial Red/Blue Cross-Examination (Prosecutor + Defense benign-confounder passes → Judge).
-   - `c3_telemetry_guided_astra` / `c3_hybrid_fusion`: Local 15–30fps FACS & 100 Hz prosody spike telemetry guiding Astra targeted `video_read` zoom.
-5. **Auditable Forensic Workbench & Live ProMax Video Analyzer (`src/veritas/workbench/`, `src/veritas/astra/codex_live_runner.py`):**
-   - FastAPI + Frost-and-Slate archival forensic UI (`Taste Skill 2.6`) with **Forensic Inspector** (266+ clips, synchronized video playback, clickable multi-lane cue timeline, proportional conformal confidence ruler with shaded `ABSTAIN` zone, verified MediaPipe crop filmstrips, mandatory Defense counter-explanations), **Analyze Video** (drag-and-drop MP4/MOV/WebM/MKV upload + optional same-speaker neutral baseline powered live by `gpt-6.3-astra` via ChatGPT ProMax Codex Desktop CLI with `$0` API spend), and **Benchmark & Gate** (paired `n = 120` + extended `n = 175` post-May 2026 leaderboards).
+Passive behavioral scoring alone hits an empirical ~60–70% ceiling because nerves and deception share physiology. Glass House fuses four verifiable layers:
+
+1. **Full-Turn `Q → A` Mapping & In-Room Baselining:** Maps routine vs. sensitive questions on the same speaker in the same room so every answer is judged against that person's own cadence—with an automatic monologue guard when no question is audible.
+2. **The Receipts Engine (Strategic Use of Evidence):** Confronts spoken claims on tape against immutable primary records—never partisan commentary:
+   - **Pasted Receipts:** Paste audit findings, transcripts, contract lines, or filing excerpts directly.
+   - **Then vs. Now (Dual-Video):** Upload an earlier video of the same speaker to surface direct reversals, quiet walk-backs, and shifting definitions side by side.
+   - **Keyless Primary Public-Record Connectors (`src/veritas/receipts/`):**
+     - **SEC EDGAR** (`data.sec.gov`) — keyless 10-K, 10-Q, 8-K, Form 4, and XBRL financial facts.
+     - **USAspending** (`api.usaspending.gov`) — keyless federal contracts, awards, and agency budgetary resources.
+     - **Congress.gov & OpenFEC** — optional free `api.data.gov` key for bills, roll-call records, and committee filings.
+3. **5-Second Stimulus-Locked Clusters & Anti-Weaponization Guardrails:** Deterministic exact-decimal `[t₀, t₀ + 5.0s]` onset window requiring `>= 2` independent indicators across wording, voice, and expression; zero hallucinated citations (`verify_receipt_citations`); mandatory honest benign counter-readings (`enforce_steel_man_invariant`); and an automated bipartisan parity gate (`src/veritas/eval/partisan_parity.py`, enforcing `|FPR_PartyA - FPR_PartyB| <= 0.05`).
+4. **Citizen Follow-Up Playbook & Shareable Receipt Cards:** Generates polite, surgical follow-up questions tailored to pin down unresolved facts, plus deterministic JSON and 1200×675 PNG **Receipt Cards** stamped with a reproducible SHA-256 verification hash.
+
+---
+
+## Historical Public-Record Showcase (Quarantined From Live Benchmarks)
+
+The homepage opens with four iconic historical `Q → A` cases verified against court judgments, SEC complaints, and declassified records (strictly marked `memorization_quarantined: true` and excluded from all post-May 2026 benchmark metrics):
+
+- **Congressional Hearings:** James Clapper (U.S. Senate Intelligence Committee, 2013) · Seven Tobacco CEOs (U.S. House Subcommittee, 1994)
+- **Executive Q&As:** Elizabeth Holmes / Theranos (CNBC *Mad Money*, 2015) · Sam Bankman-Fried / FTX (ABC *Good Morning America*, 2022)
 
 ---
 
@@ -39,22 +40,20 @@
 # 1. Install dependencies (Python 3.12 via uv)
 uv sync
 
-# 2. Run verification test suite (33 unit, zero-leakage property, calibration, grounding, blind-staging & live upload E2E tests)
+# 2. Run the full verification suite (233+ unit, API, citation-grounding & parity tests)
 uv run pytest -v
 
-# 3. Direct OpenAI API mode (requires valid OPENAI_API_KEY)
-uv run python scripts/day0_probe.py
-uv run python scripts/run_tournament.py --budget-usd 15.0 --memorization-audit
-
-# 4. VERITAS v2 Flagship n=120 Blinded Astra Orchestrator mode (ChatGPT/Codex ProMax subscription, $0 API spend)
-uv run python scripts/prepare_v2_tournament_120.py
-# (Spawn read-only blinded Stage-1 & Stage-2 workers against ~/.agent-scratch/veritas_blind/* via astra_spawn, then:)
-uv run python scripts/finalize_v2_tournament_120.py
-
-# 5. Acquire/expand datasets (Real-Life Trial + Box of Lies + strictly post-2026-05-18 Tier B)
-uv run python scripts/acquire_data.py --bol-episodes 6
-uv run python scripts/ingest_post_cutoff.py --help
-
-# 6. Launch the Auditable Forensic Workbench UI
+# 3. Launch Glass House locally (Public site at / · Research benchmark at /research)
 uv run uvicorn veritas.workbench.app:app --host 127.0.0.1 --port 8765
 ```
+
+### Optional Environment Variables
+
+- `CONGRESS_API_KEY` / `OPENFEC_API_KEY` / `DATA_GOV_API_KEY`: Optional free key from `api.data.gov` to enable Congress.gov and OpenFEC lookups (`SEC EDGAR` and `USAspending` require zero keys).
+- `OPENAI_OAUTH_CLIENT_ID` / `OPENAI_OAUTH_REDIRECT_URI`: Optional hosted OAuth settings (local loopback uses dynamic public-client registration or session-only API keys).
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE).

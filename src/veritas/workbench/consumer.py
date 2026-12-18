@@ -271,7 +271,7 @@ def _plain(value) -> str:
         value = value.get("description") or value.get("observation") or value.get("text")
     if not isinstance(value, str):
         return ""
-    for sentence in re.split(r"(?<=[.!?])\s+", " ".join(value.split())):
+    for sentence in re.split(r"(?<!\bSen)(?<!\bRep)(?<!\bDr)(?<!\bMr)(?<!\bMrs)(?<!\bMs)(?<!\bSt)(?<!\bNo)(?<!\bU\.S)(?<=[.!?])\s+", " ".join(value.split())):
         if sentence and len(sentence) <= 180 and not _INTERNAL.search(sentence):
             return (sentence.replace("The speaker", "They") if sentence.startswith("The speaker may ")
                     else sentence).replace("subsequently", "then").replace("redirects his gaze", "looks back")

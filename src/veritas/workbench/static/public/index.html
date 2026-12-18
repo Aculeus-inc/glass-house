@@ -3,226 +3,217 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#09090B">
-  <meta name="description" content="Replay the five seconds after a question lands. Compare changes in wording, voice and expression, then find the next question to ask.">
-  <title>FiveTell — Spot what shifts in five seconds.</title>
-  <link rel="canonical" href="https://fivetell.com/">
+  <meta name="theme-color" content="#f6f5f0">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Watch public testimony and interviews alongside court decisions, filings and earlier statements. Check a video of your own with Glass House.">
+  <title>Glass House — Video and public records</title>
   <link rel="icon" href="/static/public/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Newsreader:wght@400&amp;display=swap">
+  <script src="/static/public/app.js" defer blocking="render"></script>
   <link rel="stylesheet" href="/static/public/styles.css">
-  <script defer src="/static/public/app.js"></script>
 </head>
 <body>
-  <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
-    <symbol id="chat" viewBox="3 3 34 34">
-      <path d="M32.8377 17.282C33.2127 16.25 33.3072 15.218 33.2127 14.1875C33.1197 13.1571 32.7447 12.1251 32.2752 11.1876C31.4322 9.78209 30.2127 8.6571 28.8072 8.0001C27.3072 7.34461 25.7127 7.15711 24.1197 7.53211C23.3698 6.78212 22.5253 6.12512 21.5878 5.65713C20.6503 5.18913 19.5253 5.00013 18.4948 5.00013C16.8851 4.99074 15.3125 5.48246 13.9948 6.40712C12.6824 7.34311 11.7449 8.6571 11.2754 10.1571C10.1504 10.4376 9.21289 10.9071 8.27539 11.4696C7.4324 12.1251 6.77541 12.9696 6.21291 13.8126C5.36992 15.2195 5.08792 16.8125 5.27542 18.407C5.46399 19.9968 6.11605 21.496 7.1504 22.718C6.79608 23.7086 6.66795 24.7659 6.77541 25.8124C6.86991 26.8444 7.2449 27.8749 7.7129 28.8124C8.55739 30.2194 9.77538 31.3444 11.1824 31.9999C12.6824 32.6569 14.2753 32.8444 15.8698 32.4694C16.6198 33.2194 17.4628 33.8749 18.4003 34.3444C19.3378 34.8139 20.4628 34.9999 21.4948 34.9999C23.1043 35.0097 24.6769 34.5185 25.9947 33.5944C27.3072 32.6569 28.2447 31.3444 28.7127 29.8444C29.7719 29.6432 30.7682 29.1934 31.6197 28.5319C32.4627 27.8749 33.2127 27.1249 33.6822 26.1874C34.5251 24.7819 34.8071 23.1875 34.6196 21.5945C34.4322 20 33.8697 18.5015 32.8377 17.282ZM21.5878 33.0304C20.0878 33.0304 18.9628 32.5609 17.9323 31.7179C17.9323 31.7179 18.0253 31.6234 18.1198 31.6234L24.1197 28.1554C24.2862 28.0803 24.4196 27.9469 24.4947 27.7804C24.5698 27.636 24.6021 27.4731 24.5877 27.3109V18.875L27.1197 20.375V27.3124C27.1455 28.0547 27.0215 28.7945 26.755 29.4878C26.4885 30.181 26.085 30.8134 25.5687 31.3473C25.0523 31.8811 24.4337 32.3054 23.7497 32.5949C23.0658 32.8843 22.3305 33.0314 21.5878 33.0304ZM9.49488 27.8749C8.83789 26.7499 8.55739 25.4374 8.83789 24.125C8.83789 24.125 8.93239 24.2195 9.02539 24.2195L15.0253 27.6874C15.1693 27.7638 15.3325 27.7966 15.4948 27.7819C15.6823 27.7819 15.8698 27.7819 15.9628 27.6874L23.2753 23.4695V26.3749L17.1823 29.9374C16.5506 30.3042 15.8527 30.5427 15.1287 30.6393C14.4046 30.7358 13.6686 30.6884 12.9629 30.4999C11.4629 30.1249 10.2449 29.1874 9.49488 27.8749ZM7.9004 14.8445C8.56239 13.7234 9.58826 12.8627 10.8074 12.4056V19.532C10.8074 19.718 10.8074 19.907 10.9004 20C10.9755 20.1665 11.1089 20.2998 11.2754 20.375L18.5878 24.5944L16.0573 26.0944L10.0574 22.625C9.41842 22.2639 8.85742 21.7797 8.40684 21.2004C7.95627 20.6211 7.62506 19.9582 7.4324 19.25C7.05741 17.8445 7.1504 16.157 7.9004 14.8445ZM28.6197 19.625L21.3073 15.407L23.8377 13.9071L29.8377 17.375C30.7752 17.9375 31.5252 18.6875 31.9947 19.625C32.4642 20.5625 32.7447 21.5945 32.6502 22.7195C32.5603 23.7755 32.1699 24.7837 31.5252 25.6249C30.8697 26.4694 30.0252 27.1249 28.9947 27.4999V20.375C28.9947 20.1875 28.9947 20 28.9002 19.907C28.9002 19.907 28.8072 19.718 28.6197 19.625ZM31.1502 15.875C31.1502 15.875 31.0572 15.782 30.9627 15.782L24.9627 12.3126C24.7752 12.2196 24.6822 12.2196 24.4947 12.2196C24.3072 12.2196 24.1197 12.2196 24.0252 12.3126L16.7128 16.532V13.6251L22.8073 10.0626C23.7448 9.50009 24.7752 9.31259 25.9002 9.31259C26.9322 9.31259 27.9627 9.68759 28.9002 10.3446C29.7447 11.0001 30.4947 11.8446 30.8697 12.7821C31.2447 13.7196 31.3377 14.8445 31.1502 15.875ZM15.4003 21.125L12.8699 19.625V12.5946C12.8699 11.5626 13.1503 10.4376 13.7128 9.59459C14.2753 8.6571 15.1198 8.0001 16.0573 7.53211C17.0127 7.05249 18.0956 6.88812 19.1503 7.06261C20.1823 7.15711 21.2128 7.62511 22.0573 8.2821C22.0573 8.2821 21.9628 8.3751 21.8698 8.3751L15.8698 11.8446C15.7033 11.9197 15.57 12.0531 15.4948 12.2196C15.4003 12.4071 15.4003 12.5001 15.4003 12.6876V21.125ZM16.7128 18.125L19.9948 16.25L23.2753 18.125V21.875L19.9948 23.75L16.7128 21.875V18.125Z" fill="currentColor"/>
-    </symbol>
-    <symbol id="upload-icon" viewBox="0 0 24 24">
-      <path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/>
-    </symbol>
-    <symbol id="copy-icon" viewBox="0 0 24 24">
-      <rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V5q0-2 2-2h11v1"/>
-    </symbol>
-    <symbol id="play-icon" viewBox="0 0 16 16">
-      <path d="M4 2.5 13 8l-9 5.5Z" fill="currentColor" stroke="none"/>
-    </symbol>
-    <symbol id="close-icon" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3v18l15-9Z"/></symbol>
+    <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-6 6 6-6 6 6M3 15v6h18v-6"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v13m-6-6 6 6 6-6M3 16v5h18v-5"/></symbol>
+    <symbol id="paper" viewBox="0 0 24 24"><path d="M5 2h10l4 4v16H5zM9 10h6m-6 4h6m-6 4h4M14 2v5h5"/></symbol>
+    <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></symbol>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M1 8h22M1 16h22"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></symbol>
   </svg>
-  <header>
-    <div class="wrap mast">
-      <a class="brand" href="/" aria-label="FiveTell home"><img src="/static/public/logo.svg" width="130" height="32" alt="FiveTell"></a>
-      <button id="menu" aria-expanded="false" aria-controls="navigation" aria-label="Menu">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg>
-      </button>
-      <nav id="navigation" aria-label="Main">
-        <a href="#room">Screening room</a>
-        <a href="#how">How it works</a>
-        <a href="/research">Research</a>
-      </nav>
-      <button id="account" aria-haspopup="dialog">
-        <svg aria-hidden="true"><use href="#chat"/></svg><span>Continue with ChatGPT</span>
-      </button>
+  <a class="skip" href="#work">Skip to evidence</a>
+  <header id="top" class="mast wrap" tabindex="-1">
+    <a class="brand" href="#top"><img src="/static/public/logo.svg" width="38" height="38" alt="">Glass House</a>
+    <nav aria-label="Main">
+      <a href="#archive">Cases</a>
+      <button data-open="about">How it works</button>
+      <a href="/research">Research</a>
+    </nav>
+    <div class="actions">
+      <button data-open="library">My videos<span id="activity" hidden></span></button>
+      <button data-open="account"><svg aria-hidden="true"><use href="#person"/></svg><span class="account-name">Sign in</span></button>
+      <button class="solid" data-open="studio"><svg aria-hidden="true"><use href="#upload"/></svg>Upload video</button>
+      <button class="compact" data-open="navigation" aria-label="Open menu"><svg aria-hidden="true"><use href="#menu"/></svg></button>
     </div>
   </header>
-  <main class="wrap">
-    <section id="room" aria-labelledby="headline">
-      <div class="intro">
-        <div>
-          <h1 id="headline">Spot what shifts in five seconds.</h1>
-          <p>Drop any interview, pitch, or conversation to see where an answer drifts—and the exact follow-up question to ask next.</p>
-        </div>
-        <div class="mode">
-          <div class="switcher" role="group" aria-label="Choose a video">
-            <button id="explore" aria-pressed="true" aria-controls="screen">Explore live clips</button>
-            <button id="upload" aria-pressed="false" aria-controls="intake" aria-label="Analyze a video" class="primary">
-              <svg aria-hidden="true"><use href="#upload-icon"/></svg>Analyze your video
-            </button>
-          </div>
-          <div class="hint">or drop an MP4 anywhere on the stage</div>
+  <main>
+    <noscript>Turn on JavaScript to watch cases and check the records. <a href="/research">Read the research</a></noscript>
+    <section id="cover" aria-label="Selected case" class="cover wrap">
+      <div class="portrait" id="portrait"></div>
+      <div class="cover-content" id="intro" hidden>
+        <h1 id="question"></h1>
+        <div class="byline"><strong id="speaker"></strong><span id="where"></span></div>
+        <div class="watch">
+          <button id="watch" class="primary" data-primary><span class="disc"><svg aria-hidden="true"><use href="#play"/></svg></span>Play tape <span id="length"></span></button>
+          <button id="examine"><svg aria-hidden="true"><use href="#paper"/></svg>View evidence</button>
         </div>
       </div>
-      <div class="stage" id="stage">
-        <div id="screen">
-          <div class="media">
-            <div class="monitor">
-              <video id="player" controls preload="metadata" playsinline aria-label="Screening room video"></video>
-              <div class="overlay">
-                <span id="clip-title">Loading clips…</span>
-                <span class="clock" dir="ltr"><span id="elapsed">0:00</span> / <span id="duration">0:00</span></span>
-              </div>
-            </div>
-            <div id="media-note" role="status"></div>
-            <nav id="timeline" aria-label="Jump to a moment in the video" dir="ltr">
-              <div class="ruler" id="ruler"></div>
-              <span class="track-label"><i class="window-key"></i>5s window</span><div id="windows" class="track"></div>
-              <span class="track-label"><i class="word-key"></i>Wording</span><div id="wording" class="track"></div>
-              <span class="track-label"><i class="voice-key"></i>Voice &amp; face</span><div id="voice" class="track"></div>
-              <div class="cursor" aria-hidden="true"><i id="playhead"></i></div>
-            </nav>
-            <nav id="samples" aria-label="Sample clips"></nav>
-          </div>
-          <aside aria-label="Clip analysis">
-            <div class="overview">
-              <div class="row"><strong id="verdict">Waiting for a clip</strong><span id="confidence"></span></div>
-              <div id="directness"></div>
-            </div>
-            <div id="tabs" role="tablist" aria-label="Clip details">
-              <button id="tab-breakdown" role="tab" aria-controls="breakdown" aria-selected="true">Breakdown</button>
-              <button id="tab-questions" role="tab" aria-controls="questions" aria-selected="false" tabindex="-1">Follow-ups</button>
-              <button id="tab-record" role="tab" aria-controls="record" aria-selected="false" tabindex="-1">On record</button>
-            </div>
-            <div class="panels">
-              <div role="tabpanel" id="breakdown" aria-labelledby="tab-breakdown" tabindex="0">
-                <h2 id="cluster-title">5-second clusters</h2>
-                <div id="clusters"></div>
-                <div id="balance"></div>
-                <div id="short" hidden>
-                  <p id="reason"></p>
-                  <div class="row">
-                    <button id="compare-again" class="secondary">Add a comparison clip</button>
-                    <button id="force" class="secondary" hidden>Run full check anyway</button>
-                  </div>
-                </div>
-              </div>
-              <div role="tabpanel" id="questions" aria-labelledby="tab-questions" tabindex="0" hidden>
-                <h2>Next questions to ask</h2>
-                <div id="prompts"></div>
-              </div>
-              <div role="tabpanel" id="record" aria-labelledby="tab-record" tabindex="0" hidden>
-                <h2>On the timeline</h2>
-                <div id="moments"></div>
-                <div id="claims"></div>
-              </div>
-            </div>
-          </aside>
-        </div>
-        <div id="intake" hidden>
-          <form id="studio">
-            <h2>Analyze a video</h2>
-            <fieldset id="inputs">
-              <label class="drop" id="main-slot">
-                <input type="file" id="video" name="video" accept=".mp4,.mov,.webm" aria-label="Choose your video">
-                <svg aria-hidden="true"><use href="#upload-icon"/></svg>
-                <strong>Drop your video here or choose a file</strong>
-                <span>MP4, MOV, or WebM up to 150 MB</span>
-              </label>
-              <label for="question">What question were they answering? <span>(optional — anchors the 5-second window)</span></label>
-              <input id="question" name="question_context" type="text" autocomplete="off" placeholder="What happened next?">
-              <label class="comparison">
-                <input type="checkbox" role="switch" id="compare" aria-controls="extra-slot">
-                Compare against a 15-second normal-talking clip of the same person (optional)
-              </label>
-              <label class="drop" id="extra-slot" hidden>
-                <input type="file" id="baseline" name="baseline_video" accept=".mp4,.mov,.webm" aria-label="Choose comparison video">
-                <strong>Drop a comparison clip or choose a file</strong>
-                <span>MP4, MOV, or WebM up to 150 MB</span>
-              </label>
-            </fieldset>
-            <p class="notice">Only share videos you have permission to use. Analysis uses your OpenAI account. Delete uploads here before signing out.</p>
-            <div id="actions" class="row">
-              <button class="primary" id="analyze" disabled>Analyze video</button>
-              <span id="billing"></span>
-            </div>
-            <div id="working" hidden>
-              <div class="row"><span role="status" id="progress-label"></span><button class="secondary" type="button" id="cancel">Cancel</button></div>
-              <progress id="progress" max="100" aria-labelledby="progress-label"></progress>
-            </div>
-            <p id="problem" role="alert"></p>
-            <div id="limit" hidden>
-              <p>Usage limit reached. Check your plan or switch to an API key to try again.</p>
-              <div class="row">
-                <a href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener">Manage usage</a>
-                <button id="switch-key" type="button" class="secondary">Use an API key</button>
-              </div>
-            </div>
-          </form>
-          <section id="history" aria-labelledby="history-title">
-            <h2 id="history-title">Your session clips</h2>
-            <div id="jobs" aria-live="polite"></div>
-          </section>
-        </div>
-      </div>
+      <div id="availability" role="status">Loading cases…</div>
     </section>
-    <section id="how" aria-labelledby="method">
-      <h2 id="method">How the five-second read works</h2>
-      <ol>
-        <li><h3>Anchor the question</h3><p>Mark the moment a tough question lands or someone makes a claim.</p></li>
-        <li><h3>Require a cluster</h3><p>One nervous twitch means little on its own. We look for two or more shifts in wording, voice or expression within five seconds.</p></li>
-        <li><h3>Know what to ask next</h3><p>Pair each flagged moment with an innocent explanation and a follow-up question that gets to the detail you need.</p></li>
-      </ol>
+    <section id="archive" class="wrap" aria-labelledby="collection">
+      <h2 id="collection">Historical Public Record</h2>
+      <div id="cases"></div>
+    </section>
+    <section id="work" class="wrap" hidden aria-labelledby="case-title">
+      <div class="work-head">
+        <h2 id="case-title" tabindex="-1"></h2>
+        <button data-open="receipt" class="outline"><svg aria-hidden="true"><use href="#paper"/></svg>Receipt card</button>
+      </div>
+      <p id="context"></p>
+      <p class="notice" id="caution" hidden></p>
+      <div class="desk">
+        <div class="screen">
+          <div class="media">
+            <video id="tape" playsinline controls preload="metadata" aria-label="Selected video"></video>
+            <p hidden id="media-error" role="alert">This video can’t play here. You can still read the evidence.</p>
+          </div>
+          <div id="sync"></div>
+          <div class="transport">
+            <button id="replay">Replay answer</button>
+            <button id="speed" aria-label="Change playback speed">1×</button>
+            <a id="original" target="_blank" rel="noopener noreferrer" hidden>Original video</a>
+          </div>
+          <p id="source-status" role="status"></p>
+          <div id="earlier" hidden>
+            <h3>Earlier video</h3>
+            <video id="prior" playsinline controls preload="metadata" aria-label="Earlier video"></video>
+          </div>
+        </div>
+        <div class="reading">
+          <nav id="views" aria-label="Evidence views" tabindex="-1">
+            <button data-view="records">The record</button>
+            <button data-view="moments">First 5 seconds</button>
+            <button data-view="compare" hidden>Then vs. now</button>
+            <button data-view="follow">Follow-ups</button>
+          </nav>
+          <div id="findings"></div>
+        </div>
+      </div>
+      <div class="export">
+        <div><h3>Share the evidence</h3><p>Keep the quote, citation and another reading together.</p></div>
+        <button class="text-link" data-open="receipt">Preview card</button>
+        <a class="solid" id="save"><svg aria-hidden="true"><use href="#download"/></svg>Download PNG</a>
+      </div>
     </section>
   </main>
   <footer class="wrap">
-    <span>For reflection and interview prep — never a lie detector or legal verdict</span>
-    <a href="/research">Research &amp; benchmarks</a>
-    <a href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener">Manage OpenAI usage</a>
+    <a class="brand" href="#top"><img src="/static/public/logo.svg" width="32" height="32" alt="">Glass House</a>
+    <span>Free and open source under the <a href="https://gitlab.com/aculeus-group/veritas/-/blob/main/LICENSE">MIT License</a></span>
+    <a href="/research">Open research benchmark</a>
   </footer>
-  <dialog id="connect" aria-labelledby="connect-title">
-    <div class="row">
-      <h2 id="connect-title">OpenAI account</h2>
-      <button class="close" aria-label="Close"><svg aria-hidden="true"><use href="#close-icon"/></svg></button>
-    </div>
-    <div id="profile" hidden>
-      <p id="identity"></p>
-      <a href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener">Manage usage</a>
-      <p>Delete any uploads you no longer need before signing out. You may lose access to them.</p>
-      <div class="row"><button id="switch" class="secondary">Switch account</button><button id="logout">Sign out</button></div>
-    </div>
+
+  <dialog id="navigation" aria-label="Navigation">
+    <a href="#archive">Cases</a>
+    <button data-open="about">How it works</button>
+    <a href="/research">Research</a>
+    <button data-open="library">My videos</button>
+    <button data-open="account" class="account-name">Sign in</button>
+  </dialog>
+  <dialog id="about" aria-labelledby="about-title">
+    <h2 id="about-title">How it works</h2>
+    <p>Glass House lets anyone check what a public official or executive says on camera against the public record. The historical cases demonstrate how a review works.</p>
+    <h3>Listen to the exchange</h3>
+    <p>Replay the first five seconds after a question. Changes in wording, voice or expression can point to a moment worth revisiting. They can’t establish intent.</p>
+    <h3>Check the source</h3>
+    <p>Read the filing or court decision beside the exact words. Consider another explanation, then try a follow-up question that asks for a checkable detail.</p>
+    <h3>Bring your own video</h3>
+    <p>Add a public record or an earlier answer by the same speaker. Glass House is free and open source. Analysis uses your own account and its usage limits.</p>
+    <div class="row"><button class="solid" data-open="studio">Upload video</button><a class="text-link" href="/research">See the research</a></div>
+  </dialog>
+  <dialog id="receipt" aria-labelledby="receipt-title">
+    <h2 id="receipt-title">Receipt card</h2>
+    <p id="card-state" role="status"></p>
+    <div id="preview"></div>
+    <a id="save-preview" class="solid"><svg aria-hidden="true"><use href="#download"/></svg>Download PNG</a>
+  </dialog>
+  <dialog id="account" aria-labelledby="account-title">
+    <h2 id="account-title">Your account</h2>
+    <p id="auth-note" class="notice" role="status"></p>
+    <p id="identity"></p>
+    <p>Watching public cases is free. Your own videos use your ChatGPT plan or your OpenAI API balance.</p>
+    <button class="solid" id="confirm">I understand</button>
     <div id="methods">
-      <div id="plan">
-        <p>Use your ChatGPT plan for video analysis.</p>
-        <button id="oauth"><svg aria-hidden="true"><use href="#chat"/></svg>Continue with ChatGPT</button>
-      </div>
-      <p id="pending" hidden>ChatGPT sign-in is unavailable here. You can still connect with an OpenAI API key.</p>
-      <form id="key-form" method="post" autocomplete="off">
-        <label for="key">Use an OpenAI API key</label>
-        <p>This browser session only. Your key stays in memory and is never saved to disk. API charges may apply.</p>
-        <div class="row">
-          <input id="key" type="password" autocomplete="off" required spellcheck="false" placeholder="sk-...">
-          <button class="secondary">Connect key</button>
-        </div>
+      <button class="solid" id="oauth">Continue with ChatGPT</button>
+      <p id="oauth-note">ChatGPT sign-in is unavailable on this server.</p>
+      <form id="key-form">
+        <label>OpenAI API key<input type="password" id="key" required autocomplete="off" spellcheck="false" placeholder="sk-…" maxlength="515"></label>
+        <p class="hint">Used for this session only. OpenAI charges for API use.</p>
+        <button class="outline">Use API key</button>
       </form>
-      <button id="local" class="secondary" hidden>Use local ChatGPT desktop</button>
+      <button class="outline" id="local">Use local desktop</button>
     </div>
-    <p id="account-error" role="alert"></p>
-  </dialog>
-  <dialog id="welcome" aria-labelledby="welcome-title">
-    <h2 id="welcome-title">You're using your ChatGPT plan</h2>
-    <p>Video analysis counts toward your plan. You can check your remaining usage in ChatGPT.</p>
-    <a href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener">Manage usage</a>
-    <p id="welcome-error" role="alert"></p>
-    <button id="confirm" class="primary" autofocus>Got it</button>
-  </dialog>
-  <dialog id="remove" aria-labelledby="remove-title">
-    <h2 id="remove-title">Delete this clip?</h2>
-    <p id="remove-message"></p>
     <div class="row">
-      <button id="keep" class="secondary" autofocus>Keep clip</button>
-      <button id="delete">Delete clip</button>
+      <a class="text-link" id="usage" target="_blank" rel="noopener noreferrer">Manage usage</a>
+      <button class="text-link" id="logout">Sign out</button>
+      <button class="text-link" id="refresh-auth">Check again</button>
     </div>
   </dialog>
-  <div id="toast" role="status"></div>
+  <dialog id="studio" aria-labelledby="studio-title">
+    <h2 id="studio-title">Check a statement</h2>
+    <form id="upload-form">
+      <fieldset id="inputs">
+        <div class="drop">
+          <svg aria-hidden="true"><use href="#upload"/></svg>
+          <label><span id="file-name">Choose a video or drop it here</span>
+            <input type="file" name="video" accept=".mp4,.mov,.mkv,.webm" required>
+          </label>
+          <p class="hint">MP4, MOV, MKV or WebM. Up to 150 MiB per video.</p>
+        </div>
+        <label>What was asked?<textarea name="question_context" rows="2" placeholder="Paste the question, if you have it."></textarea></label>
+        <details>
+          <summary>Public records and receipts</summary>
+          <p>Search a public database and attach the records you want to check.</p>
+          <label>Source
+            <select id="source">
+              <option value="sec_edgar">SEC EDGAR filings</option>
+              <option value="usaspending_awards">USAspending awards</option>
+              <option value="usaspending_agency">USAspending agency budgets</option>
+              <option value="congress">Congress.gov bills</option>
+              <option value="fec">OpenFEC committees</option>
+            </select>
+          </label>
+          <div class="search">
+            <label><span id="query-label">Company, ticker or CIK</span><input id="query" type="search"></label>
+            <button type="button" id="lookup" class="outline"><svg aria-hidden="true"><use href="#search"/></svg>Search</button>
+          </div>
+          <p id="lookup-state" role="status"></p>
+          <div id="results"></div>
+          <label>Attached and pasted records<textarea name="receipts_text" rows="4" placeholder="Paste a quote, source and link on each line."></textarea></label>
+          <p class="hint">Up to 25 records, 1,200 characters each. Edit or remove any line before submitting.</p>
+          <label class="check"><input name="enable_public_records" type="checkbox">Also search SEC filings and federal awards during analysis</label>
+          <label id="automatic" hidden>Company or keyword<input name="public_record_query"></label>
+        </details>
+        <details>
+          <summary>Then vs. now and comparison clips</summary>
+          <label>Earlier statement by the same speaker<input type="file" name="prior_video" accept=".mp4,.mov,.mkv,.webm"></label>
+          <label>Everyday conversation for comparison<input type="file" name="baseline_video" accept=".mp4,.mov,.mkv,.webm"></label>
+        </details>
+        <details>
+          <summary>Speaker and analysis settings</summary>
+          <label>Speaker<input name="speaker_label"></label>
+          <label>Setting<select name="domain">
+            <option value="interview_statement">Interview or statement</option>
+            <option value="congressional_hearing">Congressional hearing</option>
+            <option value="ceo_qa">CEO question and answer</option>
+            <option value="press_conference">Press conference</option>
+          </select></label>
+          <label>Notes<textarea name="notes" rows="2"></textarea></label>
+          <label>Analysis<select name="analysis_mode">
+            <option value="auto">Automatic</option>
+            <option value="force_full">Full review, even for a short clip</option>
+          </select></label>
+        </details>
+        <p class="hint">Only share material you have permission to use. The server keeps your uploads until you delete them. Analysis can send video frames, audio and context to OpenAI.</p>
+        <p id="upload-state" role="alert"></p>
+        <div class="row"><button class="solid" id="submit">Analyze video</button><button type="button" data-open="account" id="account-method" class="text-link"></button></div>
+      </fieldset>
+    </form>
+  </dialog>
+  <dialog id="library" aria-labelledby="library-title">
+    <h2 id="library-title">My videos</h2>
+    <p id="job-state" role="status"></p>
+    <div id="jobs"></div>
+    <div class="row"><button class="solid" data-open="studio">Upload video</button><button id="refresh-jobs" class="text-link">Refresh</button></div>
+  </dialog>
 </body>
 </html>
