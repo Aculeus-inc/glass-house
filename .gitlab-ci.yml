@@ -14,7 +14,7 @@ test_harness:
       - .cache/uv
       - models/face_landmarker.task
   before_script:
-    - apt-get update -qq && apt-get install -y -qq ffmpeg libgl1 libglib2.0-0 > /dev/null
+    - apt-get update -qq && apt-get install -y -qq ffmpeg libgl1 libglib2.0-0 libegl1 libgles2 libgomp1 > /dev/null
     - pip install -q uv
     - uv sync --frozen || uv sync
     - |
