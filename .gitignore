@@ -10,6 +10,12 @@ __pycache__/
 .env
 .env.*
 
+# Rebuilt from tracked sources and local showcase media
+/deploy/vercel/public/
+/deploy/vercel/api/_data/
+/deploy/vercel/api/veritas_receipts/
+/deploy/vercel/.vercel/
+
 # Heavy binary media, raw datasets, and model weights (tracked via manifests/hashes only)
 artifacts/
 data/raw/

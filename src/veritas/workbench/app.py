@@ -318,6 +318,18 @@ def create_app(
         )
         return HTMLResponse(html.replace("</head>", f"{alternate}\n{hydration}\n</head>", 1))
 
+    @app.get("/site.webmanifest", include_in_schema=False)
+    def manifest() -> FileResponse:
+        return FileResponse(STATIC_DIR / "public" / "site.webmanifest", media_type="application/manifest+json")
+
+    @app.get("/favicon.svg", include_in_schema=False)
+    def favicon() -> FileResponse:
+        return FileResponse(STATIC_DIR / "public" / "favicon.svg", media_type="image/svg+xml")
+
+    @app.get("/license.txt", include_in_schema=False)
+    def license_text() -> FileResponse:
+        return FileResponse(PROJECT_ROOT / "LICENSE", media_type="text/plain")
+
     @app.get("/research", response_class=HTMLResponse)
     def research() -> HTMLResponse:
         idx_file = STATIC_DIR / "index.html"

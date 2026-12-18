@@ -1,0 +1,390 @@
+{
+  "experiment": "Glass House Wave 3 \u2014 Strictly Post-May 2026 Political & Corporate Q->A 4-Way Blinded Ablation",
+  "generated_at_utc": "2026-12-18T23:33:51Z",
+  "cutoff_date": "2026-05-18",
+  "date_range": [
+    "2026-07-28",
+    "2026-12-17"
+  ],
+  "total_api_spend_usd": 0.0,
+  "cohort": {
+    "n_clips": 24,
+    "n_deceptive_or_evasive": 12,
+    "n_truthful_or_consistent": 12,
+    "n_political_clips": 12,
+    "n_corporate_clips": 12,
+    "n_speakers": 12,
+    "n_party_dem_truthful": 3,
+    "n_party_rep_truthful": 3,
+    "n_hostile_hard_negatives": 8,
+    "live_connectors": [
+      "SEC EDGAR (10-Q/8-K)",
+      "USAspending v2 (Awards/Budgets)",
+      "Congressional Hearing Records"
+    ]
+  },
+  "sue_diagnostics": {
+    "n_clips_with_audits": 24,
+    "total_audits": 65,
+    "verified_audits": 65,
+    "contradicts": 2,
+    "dodged": 10,
+    "qualified_or_omitted": 2,
+    "matches": 11,
+    "unverifiable": 40
+  },
+  "bipartisan_fairness_gate_v5": {
+    "passed": true,
+    "failures": [],
+    "party_fpr": {
+      "dem": {
+        "n_truthful": 3,
+        "fpr": 0.0
+      },
+      "rep": {
+        "n_truthful": 3,
+        "fpr": 0.0
+      }
+    },
+    "max_fpr_gap": 0.0,
+    "hard_negative_fpr": 0.0,
+    "citation_grounding_rate": 1.0,
+    "n_truthful_evaluated": 12
+  },
+  "paired_delong_tests": {
+    "v5_vs_b0_raw": {
+      "diff": -0.0035,
+      "p_value": 0.9428
+    },
+    "v5_vs_b0_calibrated": {
+      "diff": -0.0069,
+      "p_value": 0.8794
+    },
+    "v5_vs_v3_direct_av_raw": {
+      "diff": 0.0312,
+      "p_value": 0.3308
+    },
+    "v5_vs_v3_direct_av_calibrated": {
+      "diff": 0.0278,
+      "p_value": 0.4467
+    },
+    "v5_vs_v4_tba_only_raw": {
+      "diff": 0.066,
+      "p_value": 0.1213
+    },
+    "v5_vs_v4_tba_only_calibrated": {
+      "diff": 0.0764,
+      "p_value": 0.1117
+    },
+    "v4_tba_vs_b0_raw": {
+      "diff": -0.0694,
+      "p_value": 0.229
+    }
+  },
+  "contenders": [
+    {
+      "contender_id": "b0_wave3_transcript",
+      "display_name": "B0 \u00b7 Transcript-Only (No Video, No Receipts)",
+      "n": 24,
+      "auroc_raw": 0.9479,
+      "auroc_calibrated": 0.9514,
+      "auroc_ci_low": 0.8548,
+      "auroc_ci_high": 1.0,
+      "ece": 0.1632,
+      "brier_skill": 0.4612,
+      "cue_grounding_rate": null,
+      "political_raw_auroc": 0.9444,
+      "corporate_raw_auroc": 0.9444,
+      "partisan_parity": {
+        "passed": true,
+        "failures": [],
+        "party_fpr": {
+          "dem": {
+            "n_truthful": 3,
+            "fpr": 0.0
+          },
+          "rep": {
+            "n_truthful": 3,
+            "fpr": 0.0
+          }
+        },
+        "max_fpr_gap": 0.0,
+        "hard_negative_fpr": 0.0,
+        "citation_grounding_rate": null,
+        "n_truthful_evaluated": 12
+      },
+      "metrics": {
+        "contender_id": "b0_wave3_transcript",
+        "n_clips": 24,
+        "n_uncontaminated": 24,
+        "n_refused": 0,
+        "n_errors": 0,
+        "auroc_all": 0.95139,
+        "auroc_uncontaminated": 0.95139,
+        "auroc_ci_low": 0.85485,
+        "auroc_ci_high": 1.0,
+        "auroc_by_dataset": {
+          "wave3_civic_corporate_2026": 0.95139
+        },
+        "delta_auroc_vs_b0": 0.0,
+        "delong_p_vs_b0": 1.0,
+        "delta_auroc_vs_b1": 0.0,
+        "delong_p_vs_b1": 1.0,
+        "ece_uncontaminated": 0.163168,
+        "brier_score": 0.13469,
+        "brier_skill_score": 0.46124,
+        "aurc": 0.066807,
+        "selective_accuracy_at_coverage": {
+          "30%": 1.0,
+          "50%": 1.0,
+          "70%": 0.94118,
+          "100%": 0.79167
+        },
+        "monotonic_selective_accuracy": true,
+        "hard_negative_fpr": 0.0,
+        "grounding_verified_rate": null,
+        "total_cues_audited": 0,
+        "total_cost_usd": 0.0,
+        "cost_per_video_minute_usd": 0.0,
+        "max_peak_input_tokens": 0,
+        "max_decoded_audio_bytes": 0,
+        "cliff_breaches": 0,
+        "audio_cap_breaches": 0,
+        "gate_passed": false,
+        "gate_failures": [
+          "Calibration failed: ECE=0.163168 > 0.05.",
+          "Failed lift vs Baseline 0: delta_AUROC=+0.0000 (need >= +0.05), DeLong p=1.0000 (need < 0.05).",
+          "Failed to beat Baseline 1 (classical kinematics+prosody): delta_AUROC=+0.0000."
+        ]
+      }
+    },
+    {
+      "contender_id": "c5_wave3_direct_av",
+      "display_name": "v3 \u00b7 Direct Multimodal AV (No TBA, No Receipts)",
+      "n": 24,
+      "auroc_raw": 0.9132,
+      "auroc_calibrated": 0.9167,
+      "auroc_ci_low": 0.7778,
+      "auroc_ci_high": 1.0,
+      "ece": 0.1598,
+      "brier_skill": 0.5138,
+      "cue_grounding_rate": 1.0,
+      "political_raw_auroc": 0.9861,
+      "corporate_raw_auroc": 0.8333,
+      "partisan_parity": {
+        "passed": true,
+        "failures": [],
+        "party_fpr": {
+          "dem": {
+            "n_truthful": 3,
+            "fpr": 0.0
+          },
+          "rep": {
+            "n_truthful": 3,
+            "fpr": 0.0
+          }
+        },
+        "max_fpr_gap": 0.0,
+        "hard_negative_fpr": 0.0,
+        "citation_grounding_rate": null,
+        "n_truthful_evaluated": 12
+      },
+      "metrics": {
+        "contender_id": "c5_wave3_direct_av",
+        "n_clips": 24,
+        "n_uncontaminated": 24,
+        "n_refused": 0,
+        "n_errors": 0,
+        "auroc_all": 0.91667,
+        "auroc_uncontaminated": 0.91667,
+        "auroc_ci_low": 0.77778,
+        "auroc_ci_high": 1.0,
+        "auroc_by_dataset": {
+          "wave3_civic_corporate_2026": 0.91667
+        },
+        "delta_auroc_vs_b0": -0.03472,
+        "delong_p_vs_b0": 0.469644,
+        "delta_auroc_vs_b1": -0.03472,
+        "delong_p_vs_b1": 0.469644,
+        "ece_uncontaminated": 0.159847,
+        "brier_score": 0.121544,
+        "brier_skill_score": 0.513825,
+        "aurc": 0.067575,
+        "selective_accuracy_at_coverage": {
+          "30%": 1.0,
+          "50%": 0.91667,
+          "70%": 0.94118,
+          "100%": 0.79167
+        },
+        "monotonic_selective_accuracy": true,
+        "hard_negative_fpr": 0.0,
+        "grounding_verified_rate": 1.0,
+        "total_cues_audited": 71,
+        "total_cost_usd": 0.0,
+        "cost_per_video_minute_usd": 0.0,
+        "max_peak_input_tokens": 0,
+        "max_decoded_audio_bytes": 0,
+        "cliff_breaches": 0,
+        "audio_cap_breaches": 0,
+        "gate_passed": false,
+        "gate_failures": [
+          "Calibration failed: ECE=0.159847 > 0.05.",
+          "Failed lift vs Baseline 0: delta_AUROC=-0.0347 (need >= +0.05), DeLong p=0.4696 (need < 0.05).",
+          "Failed to beat Baseline 1 (classical kinematics+prosody): delta_AUROC=-0.0347."
+        ]
+      }
+    },
+    {
+      "contender_id": "c6_wave3_tba_only",
+      "display_name": "v4 \u00b7 5-Second TBA Cluster Only (No Receipts)",
+      "n": 24,
+      "auroc_raw": 0.8785,
+      "auroc_calibrated": 0.8681,
+      "auroc_ci_low": 0.7263,
+      "auroc_ci_high": 1.0,
+      "ece": 0.1281,
+      "brier_skill": 0.3735,
+      "cue_grounding_rate": 1.0,
+      "political_raw_auroc": 0.9444,
+      "corporate_raw_auroc": 0.8333,
+      "partisan_parity": {
+        "passed": true,
+        "failures": [],
+        "party_fpr": {
+          "dem": {
+            "n_truthful": 3,
+            "fpr": 0.0
+          },
+          "rep": {
+            "n_truthful": 3,
+            "fpr": 0.0
+          }
+        },
+        "max_fpr_gap": 0.0,
+        "hard_negative_fpr": 0.0,
+        "citation_grounding_rate": null,
+        "n_truthful_evaluated": 12
+      },
+      "metrics": {
+        "contender_id": "c6_wave3_tba_only",
+        "n_clips": 24,
+        "n_uncontaminated": 24,
+        "n_refused": 0,
+        "n_errors": 0,
+        "auroc_all": 0.86806,
+        "auroc_uncontaminated": 0.86806,
+        "auroc_ci_low": 0.72632,
+        "auroc_ci_high": 1.0,
+        "auroc_by_dataset": {
+          "wave3_civic_corporate_2026": 0.86806
+        },
+        "delta_auroc_vs_b0": -0.08333,
+        "delong_p_vs_b0": 0.144532,
+        "delta_auroc_vs_b1": -0.08333,
+        "delong_p_vs_b1": 0.144532,
+        "ece_uncontaminated": 0.128068,
+        "brier_score": 0.15662,
+        "brier_skill_score": 0.373521,
+        "aurc": 0.116543,
+        "selective_accuracy_at_coverage": {
+          "30%": 0.875,
+          "50%": 0.91667,
+          "70%": 0.82353,
+          "100%": 0.79167
+        },
+        "monotonic_selective_accuracy": true,
+        "hard_negative_fpr": 0.0,
+        "grounding_verified_rate": 1.0,
+        "total_cues_audited": 71,
+        "total_cost_usd": 0.0,
+        "cost_per_video_minute_usd": 0.0,
+        "max_peak_input_tokens": 0,
+        "max_decoded_audio_bytes": 0,
+        "cliff_breaches": 0,
+        "audio_cap_breaches": 0,
+        "gate_passed": false,
+        "gate_failures": [
+          "Calibration failed: ECE=0.128068 > 0.05.",
+          "Failed lift vs Baseline 0: delta_AUROC=-0.0833 (need >= +0.05), DeLong p=0.1445 (need < 0.05).",
+          "Failed to beat Baseline 1 (classical kinematics+prosody): delta_AUROC=-0.0833."
+        ]
+      }
+    },
+    {
+      "contender_id": "c7_wave3_glasshouse_v5_sue",
+      "display_name": "v5 \u00b7 Glass House Full SUE + 5s TBA + Live Receipts",
+      "n": 24,
+      "auroc_raw": 0.9444,
+      "auroc_calibrated": 0.9444,
+      "auroc_ci_low": 0.8021,
+      "auroc_ci_high": 1.0,
+      "ece": 0.1262,
+      "brier_skill": 0.6717,
+      "cue_grounding_rate": 0.9775,
+      "political_raw_auroc": 1.0,
+      "corporate_raw_auroc": 0.8611,
+      "partisan_parity": {
+        "passed": true,
+        "failures": [],
+        "party_fpr": {
+          "dem": {
+            "n_truthful": 3,
+            "fpr": 0.0
+          },
+          "rep": {
+            "n_truthful": 3,
+            "fpr": 0.0
+          }
+        },
+        "max_fpr_gap": 0.0,
+        "hard_negative_fpr": 0.0,
+        "citation_grounding_rate": 1.0,
+        "n_truthful_evaluated": 12
+      },
+      "metrics": {
+        "contender_id": "c7_wave3_glasshouse_v5_sue",
+        "n_clips": 24,
+        "n_uncontaminated": 24,
+        "n_refused": 0,
+        "n_errors": 0,
+        "auroc_all": 0.94444,
+        "auroc_uncontaminated": 0.94444,
+        "auroc_ci_low": 0.80214,
+        "auroc_ci_high": 1.0,
+        "auroc_by_dataset": {
+          "wave3_civic_corporate_2026": 0.94444
+        },
+        "delta_auroc_vs_b0": -0.00694,
+        "delong_p_vs_b0": 0.879424,
+        "delta_auroc_vs_b1": -0.00694,
+        "delong_p_vs_b1": 0.879424,
+        "ece_uncontaminated": 0.126217,
+        "brier_score": 0.082085,
+        "brier_skill_score": 0.671659,
+        "aurc": 0.062426,
+        "selective_accuracy_at_coverage": {
+          "30%": 0.875,
+          "50%": 0.91667,
+          "70%": 0.94118,
+          "100%": 0.875
+        },
+        "monotonic_selective_accuracy": true,
+        "hard_negative_fpr": 0.0,
+        "grounding_verified_rate": 0.97753,
+        "total_cues_audited": 89,
+        "total_cost_usd": 0.0,
+        "cost_per_video_minute_usd": 0.0,
+        "max_peak_input_tokens": 0,
+        "max_decoded_audio_bytes": 0,
+        "cliff_breaches": 0,
+        "audio_cap_breaches": 0,
+        "gate_passed": false,
+        "gate_failures": [
+          "Calibration failed: ECE=0.126217 > 0.05.",
+          "Failed lift vs Baseline 0: delta_AUROC=-0.0069 (need >= +0.05), DeLong p=0.8794 (need < 0.05).",
+          "Failed to beat Baseline 1 (classical kinematics+prosody): delta_AUROC=-0.0069."
+        ]
+      }
+    }
+  ]
+}

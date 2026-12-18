@@ -1,0 +1,495 @@
+"""Build a fresh deployment from tracked inputs and exercise it without live accounts."""
+
+import base64
+import hashlib
+import io
+import json
+import re
+import subprocess
+import sys
+from http.cookies import SimpleCookie
+from pathlib import Path
+from xml.etree import ElementTree
+
+import httpx
+import pytest
+from fastapi.testclient import TestClient
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+SITE = "https://glass-house.app"
+KEY = "sk-proj-visitor-session-only-0123456789"
+LIMIT = 4 * 1024 * 1024
+UPLOAD = "/api/analyze/upload"
+LOOKUP = "/api/receipts/lookup"
+TRANSCRIBE = "https://api.openai.com/v1/audio/transcriptions"
+RESPONSES = "https://api.openai.com/v1/responses"
+TRANSCRIPT = "We voted in May. We voted twice."
+AUDIT = dict(claim_text="We voted in May.", receipt_id="user_r01", verdict="contradicts",
+             explanation="The speaker lied.", benign_reading="")
+QUESTION = "Which minutes record the vote?"
+HISTORY = ("hist_clapper_2013_nsa", "hist_tobacco_1994_nicotine",
+           "hist_holmes_2015_theranos", "hist_sbf_2022_ftx")
+
+
+def _json(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _build_root(tmp_path_factory):
+    # The nested paths preserved from the original frame reports can exceed MAX_PATH.
+    root = tmp_path_factory.mktemp("vercel")
+    if sys.platform == "win32" and not root.drive.startswith("\\\\"):
+        return Path("\\\\?\\" + str(root))
+    return root
+
+
+def _build(source, output):
+    subprocess.run([
+        sys.executable, "-B", str(ROOT / "scripts/build_vercel_bundle.py"),
+        "--source-root", str(source), "--output-dir", str(output),
+    ], cwd=source, check=True, timeout=90)
+
+
+@pytest.fixture(scope="module")
+def video():
+    from test_live_upload_api import _video
+
+    return _video()
+
+
+@pytest.fixture(scope="module")
+def bundle(tmp_path_factory, video):
+    root = _build_root(tmp_path_factory)
+    source = root / "source"
+    videos = source / "data/videos/historical_showcase"
+    videos.mkdir(parents=True)
+    for name in HISTORY:
+        (videos / f"{name}.mp4").write_bytes(video)
+    report = _json(ROOT / "reports/predictions/c7_glasshouse_historical_showcase.json")
+    for row in report:
+        for cue in row["cues"]:
+            for path in cue["frame_artifact_paths"]:
+                frame = source / path
+                frame.parent.mkdir(parents=True, exist_ok=True)
+                Image.new("RGB", (16, 9), "navy").save(frame)
+    target = root / "out"
+    _build(source, target)
+    return target
+
+
+def _png(data):
+    with Image.open(io.BytesIO(data)) as image:
+        assert image.format == "PNG" and image.size == (1200, 675)
+        image.verify()
+
+
+def test_deterministic_bundle_and_missing_media(bundle, tmp_path_factory):
+    def hashes(root):
+        return {p.relative_to(root): hashlib.sha256(p.read_bytes()).digest()
+                for p in root.rglob("*") if p.is_file() and p.suffix != ".pyc"}
+
+    tmp_path = _build_root(tmp_path_factory)
+    target = tmp_path / "out"
+    _build(bundle.parent / "source", target)
+    assert hashes(target) == hashes(bundle)
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    failed = subprocess.run([
+        sys.executable, "-B", str(ROOT / "scripts/build_vercel_bundle.py"), "--require-media",
+        "--source-root", str(empty), "--output-dir", str(target),
+    ], capture_output=True, text=True, timeout=90)
+    assert failed.returncode != 0 and "Missing" in failed.stderr and "--source-root" in failed.stderr
+    assert hashes(target) == hashes(bundle)
+    _build(empty, target)
+    assert not list(target.rglob("*.mp4"))
+    assert not list(target.rglob("*.jpg"))
+    assert (target / "public/index.html").is_file()
+    _png((target / "public/og-card.png").read_bytes())
+    assert len(_json(target / "api/_data/samples.json")) == 4
+
+
+def test_builder_preserves_other_projects_and_rolls_back(tmp_path_factory, bundle, monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT))
+    from scripts.build_vercel_bundle import build_vercel_bundle
+
+    root = _build_root(tmp_path_factory)
+    project = root / "project"
+    project.mkdir()
+    sentinel = project / "requirements.txt"
+    sentinel.write_bytes(b"other project")
+    with pytest.raises(FileExistsError, match="unrelated"):
+        build_vercel_bundle(root, project)
+    assert list(project.iterdir()) == [sentinel] and sentinel.read_bytes() == b"other project"
+
+    output = build_vercel_bundle(bundle.parent / "source", root / "site", require_media=True)
+    original = {p.relative_to(output): p.read_bytes() for p in output.rglob("*") if p.is_file()}
+    rename = Path.rename
+
+    def interrupted(path, target):
+        if target == output / "api/_data" and path.parent.name == "api":
+            raise OSError("second swap failed")
+        return rename(path, target)
+
+    monkeypatch.setattr(Path, "rename", interrupted)
+    with pytest.raises(OSError, match="second swap failed"):
+        build_vercel_bundle(root, output)
+    assert {p.relative_to(output): p.read_bytes() for p in output.rglob("*") if p.is_file()} == original
+
+
+def test_deployment_boundary_and_routing(bundle):
+    assert not list(bundle.rglob("pyproject.toml"))
+    requirements = (bundle / "requirements.txt").read_text(encoding="utf-8")
+    packages = {re.split(r"[<>=!~\s]", line)[0].lower()
+                for line in requirements.splitlines() if line and not line.startswith("#")}
+    assert packages == {"fastapi", "httpx", "pillow", "pydantic", "python-multipart"}
+    for path in (ROOT / "src/veritas/receipts").glob("*.py"):
+        assert (bundle / "api/veritas_receipts" / path.name).read_bytes() == path.read_bytes()
+    # Loading from the full development environment can conceal accidental research imports.
+    subprocess.run([sys.executable, "-IB", "-c", """
+import sys
+sys.path.insert(0, ".")
+from api.index import app
+forbidden = {"veritas", "av", "cv2", "mediapipe", "librosa", "scipy", "sklearn", "numpy", "lightgbm"}
+assert not forbidden.intersection(sys.modules), forbidden.intersection(sys.modules)
+"""], cwd=bundle, check=True, timeout=30)
+    config = _json(bundle / "vercel.json")
+    assert config["outputDirectory"] == "public"
+    assert config["functions"]["api/index.py"]["excludeFiles"] == "public/**"
+    routes = {r["source"]: r["destination"] for r in config["rewrites"]}
+    assert routes == {"/api/(.*)": "/api/index.py", "/research": "/research/index.html",
+                      "/research/(.*)": "/research/$1"}
+    headers = {rule["source"]: {h["key"].lower(): h["value"] for h in rule["headers"]}
+               for rule in config["headers"]}
+    assert headers["/media/(.*)"]["cache-control"] == "public, max-age=31536000, immutable"
+    assert headers["/(.*)"]["x-content-type-options"] == "nosniff"
+    assert headers["/(.*)"]["x-frame-options"] == "SAMEORIGIN"
+    assert headers["/(.*)"]["referrer-policy"] == "strict-origin-when-cross-origin"
+
+
+def test_local_manifest_and_icon(tmp_path):
+    from veritas.workbench.app import create_app
+
+    local = create_app(tmp_path / "manifests", tmp_path / "reports", tmp_path / "artifacts",
+                       tmp_path / "cache", tmp_path / "uploads", config_dir=tmp_path / "config")
+    with TestClient(local) as client:
+        manifest = client.get("/site.webmanifest")
+        assert manifest.headers["content-type"] == "application/manifest+json"
+        assert manifest.json()["name"] == "Glass House"
+        icon = client.get(manifest.json()["icons"][0]["src"])
+        assert icon.headers["content-type"] == "image/svg+xml" and b"<svg" in icon.content
+        assert client.get("/license.txt").content == (ROOT / "LICENSE").read_bytes()
+
+
+def test_site_and_research_assets(bundle):
+    public = bundle / "public"
+    home = (public / "index.html").read_text(encoding="utf-8")
+    assert "/static/" not in home and "initial-auth" not in home
+    assert 'href="/license.txt"' in home and (public / "license.txt").read_bytes() == (ROOT / "LICENSE").read_bytes()
+    for name in ("app.js", "styles.css", "favicon.svg", "logo.svg", "site.webmanifest"):
+        assert f'"/{name}"' in home and (public / name).is_file()
+    assert f'<link rel="canonical" href="{SITE}/">' in home
+    meta = {}
+    for tag in re.findall(r"<meta [^>]*>", home):
+        attrs = dict(re.findall(r'(\w+)="([^"]*)"', tag))
+        meta[attrs.get("property") or attrs.get("name")] = attrs.get("content")
+    assert "Glass House" in meta["og:title"] and meta["og:description"] and meta["theme-color"]
+    assert meta["og:type"] == "website" and meta["og:url"] == SITE + "/"
+    assert meta["og:image"] == SITE + "/og-card.png" and meta["twitter:card"] == "summary_large_image"
+    assert _json(public / "site.webmanifest")["name"] == "Glass House"
+    assert SITE + "/sitemap.xml" in (public / "robots.txt").read_text(encoding="utf-8")
+    urls = {loc.text for loc in ElementTree.parse(public / "sitemap.xml").iterfind(".//{*}loc")}
+    assert {SITE + "/", SITE + "/research"} <= urls
+    research = (public / "research/index.html").read_text(encoding="utf-8")
+    assert "/static/" not in research
+    for asset in ("app.js", "styles.css"):
+        assert f'"/research/{asset}"' in research and (public / "research" / asset).is_file()
+    script = (public / "research/app.js").read_text(encoding="utf-8")
+    assert "/api/video/" not in script and "/api/artifact?" not in script
+
+
+def test_hydration_and_static_media(bundle, video):
+    public = bundle / "public"
+    html = (public / "index.html").read_text(encoding="utf-8")
+    initial, = re.findall(r'<script[^>]+id="initial-samples"[^>]*>(.*?)</script>', html, re.S)
+    samples = _json(bundle / "api/_data/samples.json")
+    details = _json(bundle / "api/_data/clips_detail.json")
+    assert json.loads(initial) == samples
+    assert "/api/video/" not in initial and "/api/artifact?" not in initial
+    assert len(details) == len(samples) == 4
+    for sample, name in zip(samples, HISTORY, strict=True):
+        cid = sample["clip_id"]
+        assert re.fullmatch(r"sample-\d+", cid)
+        assert sample["video_url"] == f"/media/historical_showcase/{name}.mp4"
+        assert (public / sample["video_url"][1:]).read_bytes() == video
+        assert sample["receipt_card_png_url"] == f"/media/cards/{cid}.png"
+        png = (public / sample["receipt_card_png_url"][1:]).read_bytes()
+        _png(png)
+        if name == HISTORY[0]:
+            assert "Clapper" in sample["speaker"]
+            assert png == (public / "og-card.png").read_bytes()
+        read = sample["consumer_read"]
+        assert details[cid]["consumer_read"] == read
+        assert details[cid]["receipt_card"] == read["receipt_card"]
+        assert details[cid]["clip"]["video_path"] == sample["video_url"]
+        crops = [m["crop_url"] for m in read["moments"] if m["crop_url"]]
+        assert bool(crops) == (name != "hist_holmes_2015_theranos")
+        for url in crops:
+            assert url.startswith(f"/media/artifacts/historical_showcase/{name}/")
+            assert (public / url[1:]).is_file()
+    for frame in (bundle.parent / "source/artifacts").rglob("*.jpg"):
+        relative = frame.relative_to(bundle.parent / "source")
+        assert (public / "media" / relative).read_bytes() == frame.read_bytes()
+    assert not list((bundle / "api").rglob("*.mp4"))
+
+
+@pytest.fixture(scope="module")
+def app(bundle):
+    with pytest.MonkeyPatch.context() as patch:
+        patch.syspath_prepend(str(bundle))
+        from api import index
+
+        assert Path(index.__file__).resolve() == bundle / "api/index.py"
+        yield index.app
+
+
+@pytest.fixture
+def client(app):
+    with TestClient(app, base_url=SITE) as session:
+        yield session
+
+
+@pytest.fixture(autouse=True)
+def upstream(monkeypatch):
+    responses, calls = {}, {}
+
+    def send(transport, request):
+        request.read()
+        url = str(request.url)
+        if url not in responses or url in calls:
+            pytest.fail(f"Unexpected request to {request.url.host}{request.url.path}")
+        calls[url] = request
+        return responses[url]
+
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", send)
+    return responses, calls
+
+
+def test_showcase_routes(client, bundle):
+    assert client.get("/api/status").json()["n_clips"] == 4
+    assert client.get("/api/leaderboard").json() == _json(ROOT / "reports/leaderboard.json")
+    samples = client.get("/api/samples").json()
+    assert samples == _json(bundle / "api/_data/samples.json")
+    assert {c["clip_id"] for c in client.get("/api/clips").json()} == {s["clip_id"] for s in samples}
+    for sample in samples:
+        cid = sample["clip_id"]
+        detail = client.get(f"/api/clips/{cid}").json()
+        assert detail["clip"]["clip_id"] == cid
+        assert detail["consumer_read"] == sample["consumer_read"]
+        card = client.get(f"/api/clips/{cid}/receipt-card").json()
+        assert card == sample["consumer_read"]["receipt_card"] and card["clip_id"] == cid
+        png = client.get(f"/api/clips/{cid}/receipt-card.png")
+        assert png.status_code == 200 and png.headers["content-type"] == "image/png"
+        _png(png.content)
+        assert client.get(f"/api/video/{cid}").status_code == 404
+    for suffix in ("", "/receipt-card", "/receipt-card.png"):
+        assert client.get("/api/clips/missing" + suffix).status_code == 404
+
+
+def _connect(client):
+    response = client.post("/api/auth/api-key", json={"api_key": KEY})
+    assert response.status_code == 200 and response.json()["mode"] == "api_key"
+    assert KEY not in response.text
+    return response
+
+
+def test_private_session(client, caplog):
+    caplog.set_level("INFO")
+    before = client.get("/api/auth/status").json()
+    assert before["mode"] == "none" and before["codex_available"] is False
+    for body in ({"api_key": "invalid"}, {"api_key": [KEY]}, [KEY]):
+        bad = client.post("/api/auth/api-key", json=body)
+        assert bad.status_code in (400, 422) and KEY not in bad.text
+    response = _connect(client)
+    cookie, = SimpleCookie(response.headers["set-cookie"]).values()
+    assert cookie["secure"] and cookie["httponly"] and cookie["samesite"].lower() == "lax"
+    assert cookie["path"] == "/api" and not cookie["domain"]
+    assert "cookie" not in client.build_request("GET", "/media/sample.mp4").headers
+    assert not cookie["max-age"] and not cookie["expires"]
+    connected = client.get("/api/auth/status")
+    assert connected.json()["mode"] == "api_key" and KEY not in connected.text
+    assert "no-store" in connected.headers["cache-control"]
+    with TestClient(client.app, base_url=SITE) as other:
+        assert other.get("/api/auth/status").json() == before
+    assert client.post("/api/auth/logout").json() == before
+    assert client.get("/api/auth/status").json() == before
+    assert KEY not in caplog.text
+
+
+@pytest.mark.parametrize("headers", [{"origin": "https://elsewhere.example"}, {"sec-fetch-site": "cross-site"}])
+def test_cross_site_actions_rejected(client, video, headers):
+    assert client.post("/api/auth/api-key", headers=headers, json={"api_key": KEY}).status_code == 403
+    _connect(client)
+    assert client.post(UPLOAD, files={"video": ("mine.mp4", video)}, headers=headers).status_code == 403
+    assert client.post("/api/auth/logout", headers=headers).status_code == 403
+    assert client.get("/api/auth/status").json()["mode"] == "api_key"
+
+
+@pytest.mark.parametrize("body", [
+    {"source": "unknown", "query": "ABC"},
+    {"source": "sec_edgar", "query": " "},
+    {"source": "usaspending_awards", "query": KEY},
+    {"source": "usaspending_awards", "query": "ABC", "limit": True},
+    {"source": "sec_edgar", "query": "ABC", "limit": 0},
+    {"source": "usaspending_agency", "query": "abc"},
+])
+def test_lookup_validation(client, body):
+    response = client.post(LOOKUP, json=body)
+    assert response.status_code == 400 and response.json()["detail"]
+
+
+@pytest.fixture
+def records(upstream):
+    responses, _ = upstream
+    recent = dict(form=["10-K"], accessionNumber=["00012-26-001"], filingDate=["2026-03-02"],
+                  primaryDocument=["report.htm"])
+    responses.update({
+        "https://www.sec.gov/files/company_tickers.json":
+            httpx.Response(200, json={"0": {"ticker": "ABC", "cik_str": 12, "title": "ABC Ltd"}}),
+        "https://data.sec.gov/submissions/CIK0000000012.json":
+            httpx.Response(200, json={"name": "ABC Ltd", "filings": {"recent": recent}}),
+        "https://data.sec.gov/api/xbrl/companyfacts/CIK0000000012.json":
+            httpx.Response(200, json={"facts": {}}),
+        "https://api.usaspending.gov/api/v2/search/spending_by_award/":
+            httpx.Response(200, json={"results": [
+                {"Award ID": "A1", "generated_internal_id": "CONT_1", "Recipient Name": "ABC"}
+            ]}),
+    })
+    return upstream
+
+
+def test_keyless_public_lookup(client, records):
+    _connect(client)
+    responses, calls = records
+    responses["https://api.usaspending.gov/api/v2/agency/012/budgetary_resources/"] = httpx.Response(
+        200, json={"agency_data_by_year": [{"fiscal_year": 2026, "agency_budgetary_resources": 1500}]},
+    )
+    for source, query, expected in (
+        ("sec_edgar", " ABC ", "sec_12_0001226001"),
+        ("usaspending_awards", "ABC", "usa_award_CONT_1"),
+        ("usaspending_agency", "012", "usa_budget_012_FY2026"),
+    ):
+        response = client.post(LOOKUP, json={"source": source, "query": query, "limit": 1})
+        assert response.status_code == 200 and response.json()["diagnostic"] is None
+        receipt, = response.json()["receipts"]
+        assert receipt["receipt_id"] == expected and receipt["url"].startswith("https://")
+        assert receipt["citation"] and receipt["excerpt"]
+    assert calls.keys() == responses.keys()
+    for request in calls.values():
+        assert "authorization" not in request.headers and "cookie" not in request.headers
+        if request.url.path.endswith("/spending_by_award/"):
+            assert request.method == "POST" and json.loads(request.content)["filters"]["keywords"] == ["ABC"]
+
+
+def test_upload_guards(client, video):
+    jobs = client.get("/api/analyze/jobs")
+    assert jobs.status_code == 401 and "OpenAI" in jobs.json()["detail"]
+    denied = client.post(UPLOAD, files={"video": ("private.mp4", video)})
+    assert denied.status_code == 401 and "OpenAI" in denied.json()["detail"]
+    _connect(client)
+    assert client.get("/api/analyze/jobs").json() == []
+    oversize = client.post(UPLOAD, files={"video": ("private.mp4", video.ljust(LIMIT + 1, b"\0"))})
+    assert oversize.status_code == 413
+    message = oversize.json()["detail"].lower()
+    assert all(term in message for term in ("4 mb", "trim", "free", "local", "on your computer"))
+    for data in ({"frame": "https://example.org/remote.jpg"}, {"frame": "data:image/jpeg;base64,/9j/xxx"},
+                 {"notes": KEY}):
+        invalid = client.post(UPLOAD, files={"video": ("private.mp4", video)}, data=data)
+        assert invalid.status_code == 400 and KEY not in invalid.text
+
+
+def _review(responses, text):
+    responses[TRANSCRIBE] = httpx.Response(200, json={"text": TRANSCRIPT})
+    content = [{"type": "output_text", "text": text}]
+    responses[RESPONSES] = httpx.Response(200, json={
+        "status": "completed", "output": [{"type": "message", "role": "assistant", "content": content}],
+    })
+
+
+def test_upload_reads_clip_and_checks_citations_at_limit(client, video, records, caplog):
+    caplog.set_level("INFO")
+    _connect(client)
+    responses, calls = records
+    _review(responses, json.dumps({
+        "audits": [AUDIT, dict(AUDIT, claim_text="We voted twice.", receipt_id="invented")],
+        "follow_up_question": QUESTION,
+    }))
+    still = io.BytesIO()
+    Image.new("RGB", (16, 9), "green").save(still, "JPEG")
+    frame = "data:image/jpeg;base64," + base64.b64encode(still.getvalue()).decode("ascii")
+    # A valid MP4 free-space box lets us hit exactly 4 MiB before multipart overhead.
+    free = LIMIT - len(video)
+    clip = video + free.to_bytes(4, "big") + b"free" + bytes(free - 8)
+    response = client.post(UPLOAD, files={"video": ("private.mp4", clip)}, data={
+        "receipts_text": "Minutes from April https://example.org/vote",
+        "enable_public_records": "true", "public_record_query": "ABC", "frame": frame,
+    })
+    assert response.status_code == 200 and KEY not in response.text and KEY not in caplog.text
+    assert calls.keys() == responses.keys()
+    for url in (TRANSCRIBE, RESPONSES):
+        assert calls[url].method == "POST" and calls[url].headers["authorization"] == "Bearer " + KEY
+        assert b"private.mp4" not in calls[url].content
+    assert clip in calls[TRANSCRIBE].content
+    payload = json.loads(calls[RESPONSES].content)
+    assert payload["store"] is False
+    assert payload["text"]["format"]["type"] == "json_schema" and payload["text"]["format"]["strict"]
+    parts = payload["input"][0]["content"]
+    assert [p["image_url"] for p in parts if p["type"] == "input_image"] == [frame]
+    for term in (TRANSCRIPT, "user_r01", "sec_12_0001226001", "usa_award_CONT_1"):
+        assert term in json.dumps(payload["input"])
+    job = response.json()
+    assert job["status"] == "completed" and job["job_id"] and job["clip_id"]
+    read = job["consumer_read"]
+    good, bad = read["receipt_audits"]
+    assert good["citation_verified"] and good["url"] == "https://example.org/vote"
+    assert good["benign_reading"] and "lied" not in good["explanation"]
+    assert not bad["citation_verified"] and bad["verdict"] == "unverifiable"
+    assert bad["citation"] is bad["url"] is None
+    assert read["receipt_card"]["verdict_stamp"] == "CONFLICTS WITH RECORD"
+    assert read["receipt_card"]["primary_url"] == good["url"]
+    assert read["receipt_card"]["quote_timestamp_label"] == "Time unavailable"
+    assert read["receipt_card"]["sharpest_follow_up"] == QUESTION
+    prefix, encoded = job["receipt_card_png"].split(",", 1)
+    assert prefix == "data:image/png;base64"
+    _png(base64.b64decode(encoded, validate=True))
+    assert client.get("/api/analyze/jobs").json() == []
+    assert client.get("/api/clips/" + job["clip_id"]).status_code == 404
+
+
+@pytest.mark.parametrize("text", [
+    "not a completed review",
+    json.dumps({"audits": [dict(AUDIT, claim_text="No vote occurred.")], "follow_up_question": QUESTION}),
+    json.dumps({"audits": [dict(AUDIT, explanation=KEY)], "follow_up_question": QUESTION}),
+])
+def test_unverified_or_private_review_never_returned(client, video, upstream, text, caplog):
+    _connect(client)
+    responses, calls = upstream
+    _review(responses, text)
+    response = client.post(UPLOAD, files={"video": ("private.mp4", video)})
+    assert calls.keys() == responses.keys()
+    assert response.status_code == 502 and set(response.json()) == {"detail"}
+    assert KEY not in caplog.text and KEY not in response.text and "No vote occurred" not in response.text
+
+
+def test_provider_error_is_private(client, video, upstream, caplog):
+    caplog.set_level("INFO")
+    _connect(client)
+    responses, _ = upstream
+    responses[TRANSCRIBE] = httpx.Response(401, json={"error": {"message": KEY + " private error"}})
+    response = client.post(UPLOAD, files={"video": ("private.mp4", video)})
+    assert response.status_code == 401 and response.json()["detail"]
+    responses["https://www.sec.gov/files/company_tickers.json"] = httpx.Response(500, text="private error")
+    lookup = client.post(LOOKUP, json={"source": "sec_edgar", "query": "ABC"})
+    assert lookup.status_code == 502 and lookup.json()["detail"]
+    for private in (KEY, "private error", "Traceback"):
+        assert private not in response.text and private not in lookup.text and private not in caplog.text

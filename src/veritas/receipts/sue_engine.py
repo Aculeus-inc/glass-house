@@ -89,6 +89,7 @@ def _first(items):
 def build_receipt_card(
     clip_dict: dict, prediction_dict: dict, consumer_read: dict, *,
     brand_name: str = "GLASS HOUSE", is_historical_showcase: bool = False,
+    timestamps_available: bool = True,
 ) -> ReceiptCard:
     """Feature the first claim in editorial order. Supply verified claim_receipt_audits
     or include known_receipts for a fresh check. Never infer a conflict from behavior.
@@ -135,7 +136,9 @@ def build_receipt_card(
     question = _first(read.get("follow_up_questions") or pred.get("follow_up_questions"))
     if isinstance(question, dict):
         question = question.get("question")
-    if audit:
+    if not timestamps_available:
+        label = "Time unavailable"
+    elif audit:
         seconds = int(audit.video_start_s)
         label = f"{seconds // 60}:{seconds % 60:02}"
     else:

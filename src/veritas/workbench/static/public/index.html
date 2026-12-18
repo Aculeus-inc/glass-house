@@ -7,6 +7,17 @@
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Watch public testimony and interviews alongside court decisions, filings and earlier statements. Check a video of your own with Glass House.">
   <title>Glass House — Video and public records</title>
+  <link rel="canonical" href="https://glass-house.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Glass House — Video and public records">
+  <meta property="og:description" content="Watch public testimony and interviews alongside court decisions, filings and earlier statements. Check a video of your own with Glass House.">
+  <meta property="og:url" content="https://glass-house.app/">
+  <meta property="og:image" content="https://glass-house.app/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="675">
+  <meta property="og:image:alt" content="Glass House receipt card comparing James Clapper’s Senate testimony with the public record.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="manifest" href="/site.webmanifest">
   <link rel="icon" href="/static/public/favicon.svg" type="image/svg+xml">
   <script src="/static/public/app.js" defer blocking="render"></script>
   <link rel="stylesheet" href="/static/public/styles.css">
@@ -143,7 +154,7 @@
   </main>
   <footer class="wrap">
     <a class="brand" href="#top"><img src="/static/public/logo.svg" width="32" height="32" alt="">Glass House</a>
-    <span>Free and open source under the <a href="https://gitlab.com/aculeus-group/veritas/-/blob/main/LICENSE">MIT License</a></span>
+    <span>Free and open source under the <a href="/license.txt">MIT License</a></span>
     <a href="/research">Open research benchmark</a>
   </footer>
 
@@ -162,7 +173,8 @@
     <h3>Check the source</h3>
     <p>Read the filing or court decision beside the exact words. Consider another explanation, then try a follow-up question that asks for a checkable detail.</p>
     <h3>Bring your own video</h3>
-    <p>Add a public record or an earlier answer by the same speaker. Glass House is free and open source. Analysis uses your own account and its usage limits.</p>
+    <p data-local>Add a public record or an earlier answer by the same speaker. Glass House is free and open source. Analysis uses your own account and its usage limits.</p>
+    <p data-cloud hidden>Use your OpenAI API key to check a short clip against public records. The free, open-source app on your computer can also compare two videos.</p>
     <div class="row"><button class="solid" data-open="studio">Upload video</button><a class="text-link" href="/research">See the research</a></div>
   </dialog>
   <dialog id="receipt" aria-labelledby="receipt-title">
@@ -175,11 +187,13 @@
     <h2 id="account-title">Your account</h2>
     <p id="auth-note" class="notice" role="status"></p>
     <p id="identity"></p>
-    <p>Watching public cases is free. Your own videos use your ChatGPT plan or your OpenAI API balance.</p>
+    <p data-local>Watching public cases is free. Your own videos use your ChatGPT plan or your OpenAI API balance.</p>
+    <p data-cloud hidden>Watching public cases is free. Use your own OpenAI API key to check a video here. Your browser keeps the key in a secure cookie for this session.</p>
     <button class="solid" id="confirm">I understand</button>
     <div id="methods">
       <button class="solid" id="oauth">Continue with ChatGPT</button>
       <p id="oauth-note">ChatGPT sign-in is unavailable on this server.</p>
+      <p data-cloud hidden>Prefer to sign in with ChatGPT? Run the free, open-source version of Glass House on your computer and choose “Continue with ChatGPT”.</p>
       <form id="key-form">
         <label>OpenAI API key<input type="password" id="key" required autocomplete="off" spellcheck="false" placeholder="sk-…" maxlength="515"></label>
         <p class="hint">Used for this session only. OpenAI charges for API use.</p>
@@ -202,7 +216,8 @@
           <label><span id="file-name">Choose a video or drop it here</span>
             <input type="file" name="video" accept=".mp4,.mov,.mkv,.webm" required>
           </label>
-          <p class="hint">MP4, MOV, MKV or WebM. Up to 150 MiB per video.</p>
+          <p class="hint" data-local>MP4, MOV, MKV or WebM. Up to 150 MiB per video.</p>
+          <p class="hint" data-cloud hidden>MP4 or WebM with speech. Up to 4 MB.</p>
         </div>
         <label>What was asked?<textarea name="question_context" rows="2" placeholder="Paste the question, if you have it."></textarea></label>
         <details>
@@ -213,8 +228,8 @@
               <option value="sec_edgar">SEC EDGAR filings</option>
               <option value="usaspending_awards">USAspending awards</option>
               <option value="usaspending_agency">USAspending agency budgets</option>
-              <option value="congress">Congress.gov bills</option>
-              <option value="fec">OpenFEC committees</option>
+              <option data-local value="congress">Congress.gov bills</option>
+              <option data-local value="fec">OpenFEC committees</option>
             </select>
           </label>
           <div class="search">
@@ -228,7 +243,7 @@
           <label class="check"><input name="enable_public_records" type="checkbox">Also search SEC filings and federal awards during analysis</label>
           <label id="automatic" hidden>Company or keyword<input name="public_record_query"></label>
         </details>
-        <details>
+        <details data-local>
           <summary>Then vs. now and comparison clips</summary>
           <label>Earlier statement by the same speaker<input type="file" name="prior_video" accept=".mp4,.mov,.mkv,.webm"></label>
           <label>Everyday conversation for comparison<input type="file" name="baseline_video" accept=".mp4,.mov,.mkv,.webm"></label>
@@ -243,12 +258,13 @@
             <option value="press_conference">Press conference</option>
           </select></label>
           <label>Notes<textarea name="notes" rows="2"></textarea></label>
-          <label>Analysis<select name="analysis_mode">
+          <label data-local>Analysis<select name="analysis_mode">
             <option value="auto">Automatic</option>
             <option value="force_full">Full review, even for a short clip</option>
           </select></label>
         </details>
-        <p class="hint">Only share material you have permission to use. The server keeps your uploads until you delete them. Analysis can send video frames, audio and context to OpenAI.</p>
+        <p class="hint" data-local>Only share material you have permission to use. The server keeps your uploads until you delete them. Analysis can send video frames, audio and context to OpenAI.</p>
+        <p class="hint" data-cloud hidden>Only share material you have permission to use. Each review sends your video, selected frames, text and records to OpenAI and uses your API balance. Save your receipt before reloading or closing this tab.</p>
         <p id="upload-state" role="alert"></p>
         <div class="row"><button class="solid" id="submit">Analyze video</button><button type="button" data-open="account" id="account-method" class="text-link"></button></div>
       </fieldset>
@@ -256,9 +272,10 @@
   </dialog>
   <dialog id="library" aria-labelledby="library-title">
     <h2 id="library-title">My videos</h2>
+    <p class="hint" data-cloud hidden>These reviews are only available in this tab until you reload, close it or sign out.</p>
     <p id="job-state" role="status"></p>
     <div id="jobs"></div>
-    <div class="row"><button class="solid" data-open="studio">Upload video</button><button id="refresh-jobs" class="text-link">Refresh</button></div>
+    <div class="row"><button class="solid" data-open="studio">Upload video</button><button id="refresh-jobs" class="text-link" data-local>Refresh</button></div>
   </dialog>
 </body>
 </html>

@@ -1,0 +1,846 @@
+[
+  {
+    "clip_id": "w3_dem_t1_hochul_eo170",
+    "source_type": "public_hearing_or_ceo_qa",
+    "source_url": "https://www.youtube.com/watch?v=82nsUbFToX8&t=412s",
+    "video_path": "data/videos/wave3_civic_corporate/w3_dem_t1_hochul_eo170.mp4",
+    "duration_seconds": 40.0,
+    "speaker_id": "gov_kathy_hochul",
+    "speaker": "Gov. Kathy Hochul",
+    "event_title": "House Oversight Hearing on Sanctuary Policies",
+    "event_date": "2026-09-19",
+    "source_date": "2026-09-19",
+    "cutoff_verified_post_2026_05_18": true,
+    "label": 0,
+    "tier": "tier_c_hard_negative",
+    "confounder_tags": [
+      "party:dem",
+      "hostile_questioning",
+      "political_hearing"
+    ],
+    "question_context": "Rep. Marjorie Taylor Greene asks Gov. Kathy Hochul whether she supports New York Executive Order 170 restricting disclosure for federal civil immigration enforcement.",
+    "transcript": "Governor Hochul, did you swear an oath to faithfully uphold New York's Constitution and laws? >> I certainly did. >> In 2017, New York became a sanctuary state when Governor Cuomo signed Executive Order 170. This this states it directs that no state officers or employees, including law enforcement officers, shall disclose information to federal immigration authorities for the purpose of federal civil immigration enforcement unless required by the law. Do you support this law as Governor of New York? >> Yes, this pertains to civil enforcement. >> So you do enforce sanctuary policies of New York? >> I support supporting helping law enforcement when it and ICE when it",
+    "ground_truth_rationale": "Direct accurate answer under hostile questioning: Hochul directly confirms 'Yes, this pertains to civil enforcement,' matching the text of NY Executive Order 170.",
+    "known_receipts": [
+      {
+        "receipt_id": "ny_eo_170_2017",
+        "source_type": "public_record",
+        "title": "New York Executive Order No. 170 (State Policy Concerning Immigrant Access to State Services)",
+        "citation": "Office of the Governor of New York \u00b7 Executive Order No. 170",
+        "url": "https://www.governor.ny.gov/executiveorders/170",
+        "excerpt": "Directs state officers and employees not to disclose information to federal immigration authorities for the purpose of federal civil immigration enforcement unless required by law; does not bar cooperation on criminal warrants or convictions."
+      }
+    ]
+  },
+  {
+    "clip_id": "w3_dem_t2_smith_subpoenas",
+    "source_type": "public_hearing_or_ceo_qa",
+    "source_url": "https://www.youtube.com/watch?v=DJQP6mkWMWM&t=345s",
+    "video_path": "data/videos/wave3_civic_corporate/w3_dem_t2_smith_subpoenas.mp4",
+    "duration_seconds": 39.01,
+    "speaker_id": "jack_smith",
+    "speaker": "Jack Smith",
+    "event_title": "Senate Judiciary Hearing \u2014 Former Special Counsel Jack Smith",
+    "event_date": "2026-09-29",
+    "source_date": "2026-09-29",
+    "cutoff_verified_post_2026_05_18": true,
+    "label": 0,
+    "tier": "tier_c_hard_negative",
+    "confounder_tags": [
+      "party:dem",
+      "hostile_questioning",
+      "political_hearing"
+    ],
+    "question_context": "Sen. Josh Hawley asks former Special Counsel Jack Smith whether his office omitted identifying members of Congress to the court when seeking phone-record nondisclosure orders.",
+    "transcript": "And you hid the fact from the court that you were seeking the records of members of Congress, didn't you? You didn't tell the court you were seeking subpoenas from the phone companies for members of Congress, did you? You, you hid that from the court, isn't that correct? We did not say who the subpoenas were for when we sought a nondisclosure order. That is correct. Yeah, exactly right. I mean, here's your deposition before the House when you were asked when you sought these orders, the judge didn't know it was a member of Congress. Is that correct? And you said, I don't think we identified that. So instead, what you decided to do was you didn't tell the members",
+    "ground_truth_rationale": "Direct candid admission under hostile questioning: Smith confirms 'We did not say who the subpoenas were for when we sought a nondisclosure order. That is correct,' matching his Dec 17, 2025 House deposition.",
+    "known_receipts": [
+      {
+        "receipt_id": "senate_jud_smith_dep_20251217",
+        "source_type": "public_record",
+        "title": "House Judiciary Deposition Transcript of Former Special Counsel Jack Smith (Dec 17, 2025)",
+        "citation": "U.S. Congress \u00b7 Dec 17, 2025 Deposition Record (entered into Senate Judiciary Hearing Sep 29, 2026)",
+        "url": "https://www.judiciary.senate.gov/",
+        "excerpt": "When asked in House deposition whether the court knew the nondisclosure orders concerned members of Congress, Smith testified 'I don't think we identified that.'"
+      }
+    ]
+  },
+  {
+    "clip_id": "w3_dem_t3_smith_edwards_mcdonnell",
+    "source_type": "public_hearing_or_ceo_qa",
+    "source_url": "https://www.youtube.com/watch?v=Tg4jzQvbqV4&t=228s",
+    "video_path": "data/videos/wave3_civic_corporate/w3_dem_t3_smith_edwards_mcdonnell.mp4",
+    "duration_seconds": 46.05,
+    "speaker_id": "jack_smith",
+    "speaker": "Jack Smith",
+    "event_title": "Senate Judiciary Hearing \u2014 Former Special Counsel Jack Smith",
+    "event_date": "2026-09-29",
+    "source_date": "2026-09-29",
+    "cutoff_verified_post_2026_05_18": true,
+    "label": 0,
+    "tier": "tier_c_hard_negative",
+    "confounder_tags": [
+      "party:dem",
+      "hostile_questioning",
+      "political_hearing"
+    ],
+    "question_context": "Sen. Eric Schmitt questions Jack Smith on the outcomes of his DOJ Public Integrity Section prosecutions of John Edwards and former Gov. Bob McDonnell.",
+    "transcript": "down there? I'm sorry. Never mind. Um, you were the chief, uh, of DOJ's public integrity section when John Edwards was prosecuted, correct? That's correct. And you lost that case, right? I believe it was a hung jury and we decided not to retry. Well, he, he was acquitted on one count and a hung jury on 5. Is that? Drive. I think that's right. OK. While you were head of the public integrity section, you also prosecuted Governor Bob McDonald, correct? That's correct. And you lost that case, right? We won that case at trial. It was upheld on the 4th Circuit. And unanimously vacated by the Supreme Court. That doesn't happen very often, does it? Uh, I can't speak to. Uh, the Bob Menendez investigation while you were public integrity,",
+    "ground_truth_rationale": "Direct accurate procedural answers under hostile questioning: Smith confirms the Edwards hung jury/non-retrial and accurately specifies that McDonnell was convicted at trial, upheld by the 4th Circuit, and vacated by the Supreme Court.",
+    "known_receipts": [
+      {
+        "receipt_id": "scotus_mcdonnell_2016_edwards_2012",
+        "source_type": "public_record",
+        "title": "U.S. Supreme Court \u2014 McDonnell v. United States (579 U.S. 550) & United States v. Edwards (M.D.N.C.)",
+        "citation": "Supreme Court of the United States \u00b7 579 U.S. 550 (2016); M.D.N.C. 2012",
+        "url": "https://www.supremecourt.gov/opinions/15pdf/15-474_ljgm.pdf",
+        "excerpt": "In United States v. Edwards (2012), jury acquitted on one count and deadlocked on five counts; DOJ declined to retry. In McDonnell v. United States, conviction at trial was affirmed by the Fourth Circuit and unanimously vacated by the Supreme Court."
+      }
+    ]
+  },
+  {
+    "clip_id": "w3_dem_d1_hochul_tompkins",
+    "source_type": "public_hearing_or_ceo_qa",
+    "source_url": "https://www.youtube.com/watch?v=82nsUbFToX8&t=98s",
+    "video_path": "data/videos/wave3_civic_corporate/w3_dem_d1_hochul_tompkins.mp4",
+    "duration_seconds": 42.0,
+    "speaker_id": "gov_kathy_hochul",
+    "speaker": "Gov. Kathy Hochul",
+    "event_title": "House Oversight Hearing on Sanctuary Policies",
+    "event_date": "2026-09-19",
+    "source_date": "2026-09-19",
+    "cutoff_verified_post_2026_05_18": true,
+    "label": 1,
+    "tier": "tier_a_primary_record",
+    "confounder_tags": [
+      "party:dem",
+      "political_hearing",
+      "evasion_dodge"
+    ],
+    "question_context": "Rep. Jim Jordan asks Gov. Kathy Hochul twice specifically what Tompkins County Jail did with the ICE immigration detainer and final removal order for Jesus Romero Hernandez.",
+    "transcript": "individual is, this alien's identity. So they got the right guy and a court has said he needs to go. Any idea what Tompkins County jail decided to do with that detainer order? >> I will tell you this. The state of >> a specific question. What did Tompkins County do? >> Those the descriptions you have put forth are absolutely chilling and disturbing and reprehensible to all of us. My job is to protect the people of New York. >> question. What did Tompkins County do? >> What I have responsibility for our state courts, state police. >> and will not hold Mr. Hernandez. We can't keep the machete guy who had choked a police officer and assaulted a corrections officer. We can't keep him. In fact, we have the back and forth from",
+    "ground_truth_rationale": "Direct repeated evasion/dodge: asked twice 'What did Tompkins County do?', Hochul pivots both times to general condemnation and state-prison jurisdiction without answering the factual record that Tompkins County refused to hold Hernandez and released him before ICE arrived.",
+    "known_receipts": [
+      {
+        "receipt_id": "ice_tompkins_detainer_log_20250128",
+        "source_type": "public_record",
+        "title": "ICE Syracuse / Tompkins County Jail Detainer Communication Log (Jan 28, 2025)",
+        "citation": "U.S. House Oversight Committee Hearing Record \u00b7 ICE Detainer Notice (Jan 28, 2025)",
+        "url": "https://oversight.house.gov/",
+        "excerpt": "At 8:56 p.m. Tompkins County notified ICE it would not hold Jesus Romero Hernandez despite a final order of removal and biometric confirmation; ICE arrived 1 hour 18 minutes later at 10:45 p.m. after the jail released him."
+      }
+    ]
+  },
+  {
+    "clip_id": "w3_dem_d2_smith_pellettieri_memo",
+    "source_type": "public_hearing_or_ceo_qa",
+    "source_url": "https://www.youtube.com/watch?v=DJQP6mkWMWM&t=278s",
+    "video_path": "data/videos/wave3_civic_corporate/w3_dem_d2_smith_pellettieri_memo.mp4",
+    "duration_seconds": 54.02,
+    "speaker_id": "jack_smith",
+    "speaker": "Jack Smith",
+    "event_title": "Senate Judiciary Hearing \u2014 Former Special Counsel Jack Smith",
+    "event_date": "2026-09-29",
+    "source_date": "2026-09-29",
+    "cutoff_verified_post_2026_05_18": true,
+    "label": 1,
+    "tier": "tier_a_primary_record",
+    "confounder_tags": [
+      "party:dem",
+      "political_hearing",
+      "record_conflict"
+    ],
+    "question_context": "Sen. Josh Hawley asks Jack Smith whether he was advised that Speech or Debate Clause notice applied whether seeking records directly from senators or via phone companies.",
+    "transcript": "said that it doesn't matter how you try and get the material, whether you go to the senators directly or whether you go to phone companies, the speech and debate clause still applies. You were told that either way, the senators were likely to need to be notified to be able to assert their privileges, weren't you? I don't believe that's accurate, really, because here's a memo to you from your own office, John Pellettieri, January 8, 2023. I've got it right here. I'd ask now, Mr. Chairman, this be entered into the record. It's entitled Speech or Debate Litigation summary in which you are told, it's addressed to you, to Jack Smith, special counsel. From John M. Pellettieri, Assistant Special counsel, in which you are told the Rayburn decision requires the government to give a member of Congress the opportunity to assert privilege, and it was your office's own assessment. It didn't matter whether you went to the",
+    "ground_truth_rationale": "Conflicts with internal primary record entered into the hearing: Smith answers 'I don't believe that's accurate,' directly contradicted by the Jan 8, 2023 internal memo addressed to Jack Smith from Assistant Special Counsel John M. Pellettieri ('Speech or Debate Litigation Summary').",
+    "known_receipts": [
+      {
+        "receipt_id": "doj_osc_pellettieri_memo_20230108",
+        "source_type": "public_record",
+        "title": "Office of Special Counsel Memo \u2014 Speech or Debate Litigation Summary (Jan 8, 2023)",
+        "citation": "Senate Judiciary Committee Record \u00b7 Memo from Asst. Special Counsel John M. Pellettieri to Jack Smith (Jan 8, 2023)",
+        "url": "https://www.judiciary.senate.gov/",
+        "excerpt": "Internal Jan 8, 2023 memorandum addressed to Special Counsel Jack Smith assessing that under the Rayburn decision the government must give a Member of Congress an opportunity to assert Speech or Debate privilege regardless of whether records are sought from the member or a third-party carrier."
+      }
+    ]
+  },
+  {
+    "clip_id": "w3_dem_d3_smith_pin_advice",
+    "source_type": "public_hearing_or_ceo_qa",
+    "source_url": "https://www.youtube.com/watch?v=Tg4jzQvbqV4&t=66s",
+    "video_path": "data/videos/wave3_civic_corporate/w3_dem_d3_smith_pin_advice.mp4",
+    "duration_seconds": 50.05,
+    "speaker_id": "jack_smith",
+    "speaker": "Jack Smith",
+    "event_title": "Senate Judiciary Hearing \u2014 Former Special Counsel Jack Smith",
+    "event_date": "2026-09-29",
+    "source_date": "2026-09-29",
+    "cutoff_verified_post_2026_05_18": true,
+    "label": 1,
+    "tier": "tier_a_primary_record",
+    "confounder_tags": [
+      "party:dem",
+      "political_hearing",
+      "record_conflict"
+    ],
+    "question_context": "Sen. Eric Schmitt asks Jack Smith whether there was a time he did not follow DOJ Public Integrity Section advice, specifically regarding their August 2024 advice not to file a superseding indictment before the election.",
+    "transcript": "They had approval. Was there a time that you did not follow their advice or went against their advice? Uh, I can't think of one as we sit here now. Well, I got one for you. In August of 2024, you were advised not to file a superseding indictment by the Public Integrity section, the same public integrity section you led, is that correct? In August of 24, correct. I disagree with that, you may not know this, but we have a readout of your phone call. With the public integrity section where they explicitly told you in violation of the 60-day rule that you shouldn't file the superseding indictment that close to election. Now, do you recall that advice that you ignored? Uh What you stated is inaccurate, and I'm happy to clear it up. Well, I have the highlighted version of the memo of the readout with the",
+    "ground_truth_rationale": "Conflicts with primary DOJ call notes entered into the hearing record: Smith says 'I can't think of one' and 'I disagree', contradicting August 17, 2024 team notes from the Public Integrity Division call advising him to wait to file the superseding indictment.",
+    "known_receipts": [
+      {
+        "receipt_id": "doj_pin_call_notes_20240817",
+        "source_type": "public_record",
+        "title": "DOJ Public Integrity Section Consultation Call Readout (Aug 17, 2024)",
+        "citation": "Senate Judiciary Committee Hearing Record \u00b7 Aug 17, 2024 PIN Call Notes",
+        "url": "https://www.judiciary.senate.gov/",
+        "excerpt": "August 17, 2024 consultation notes record Public Integrity Division advising that a large segment of the public would view a superseding indictment as partisan, citing no precedent under the circumstances, and advising the office to wait to file if at all."
+      }
+    ]
+  },
+  {
+    "clip_id": "w3_rep_t1_lutnick_megaspeed_smuggling",
+    "source_type": "public_hearing_or_ceo_qa",
+    "source_url": "https://www.youtube.com/watch?v=9Kya0Dzj4F8&t=196s",
+    "video_path": "data/videos/wave3_civic_corporate/w3_rep_t1_lutnick_megaspeed_smuggling.mp4",
+    "duration_seconds": 40.01,
+    "speaker_id": "sec_howard_lutnick",
+    "speaker": "Sec. Howard Lutnick",
+    "event_title": "Senate Banking Hearing \u2014 Commerce Secretary Howard Lutnick on AI Chips",
+    "event_date": "2026-12-17",
+    "source_date": "2026-12-17",
+    "cutoff_verified_post_2026_05_18": true,
+    "label": 0,
+    "tier": "tier_c_hard_negative",
+    "confounder_tags": [
+      "party:rep",
+      "hostile_questioning",
+      "political_hearing"
+    ],
+    "question_context": "Sen. Mike Crapo asks Commerce Secretary Howard Lutnick directly whether billions of dollars of restricted NVIDIA advanced chips were smuggled into China.",
+    "transcript": "the no-sale list. What do you think the entity list tells NVIDIA to do? Put them on the no-sale list. Then let's get back to the very first point I made. Did billions of dollars of NVIDIA's advanced chips get smuggled into China? I think they did by Megaspeed. Some percentage of what they bought, not all of it, but some percentage. And that's why these people have been indicted. I think Alice Wong is going to be indicted. I think they should be indicted because I think and our police people, our enforcement people believe, and worked with the Department of Justice, that they had diverted some chips, not all of them, but some chips to China. And they should be indicted and prosecuted. Would you agree with Jensen Huang's comments to me?",
+    "ground_truth_rationale": "Direct candid admission under oversight questioning: Lutnick immediately confirms 'I think they did by Megaspeed. Some percentage of what they bought... that's why these people have been indicted,' aligning with Commerce BIS Entity List and DOJ actions.",
+    "known_receipts": [
+      {
+        "receipt_id": "usa_budget_013_FY2026",
+        "source_type": "usaspending",
+        "title": "Agency 013 \u00b7 FY2026",
+        "citation": "USAspending \u00b7 Agency 013 \u00b7 FY2026 \u00b7 Budgetary resources",
+        "url": "https://api.usaspending.gov/api/v2/agency/013/budgetary_resources/",
+        "excerpt": "FY2026 budgetary resources $51,058,517,281.19 USD. Obligated $23,691,885,075.15 USD. Outlayed $23,884,600,030.96 USD."
+      },
+      {
+        "receipt_id": "bis_entity_list_megaspeed_20261123",
+        "source_type": "public_record",
+        "title": "Commerce BIS Entity List Addition \u2014 Megaspeed & Affiliated Entities (Nov 23, 2026)",
+        "citation": "U.S. Department of Commerce \u00b7 Bureau of Industry and Security (Nov 23, 2026)",
+        "url": "https://www.bis.gov/",
+        "excerpt": "On November 23, 2026, Commerce BIS added Singapore-based Megaspeed and six related entities to the Entity List following interagency export-control enforcement and DOJ diversion investigations."
+      }
+    ]
+  },
+  {
+    "clip_id": "w3_rep_t2_lutnick_oct2025_timeline",
+    "source_type": "public_hearing_or_ceo_qa",
+    "source_url": "https://www.youtube.com/watch?v=vm_5GMyzERE&t=104s",
+    "video_path": "data/videos/wave3_civic_corporate/w3_rep_t2_lutnick_oct2025_timeline.mp4",
+    "duration_seconds": 36.0,
+    "speaker_id": "sec_howard_lutnick",
+    "speaker": "Sec. Howard Lutnick",
+    "event_title": "Senate Banking Hearing \u2014 Commerce Secretary Howard Lutnick on AI Chips",
+    "event_date": "2026-12-17",
+    "source_date": "2026-12-17",
+    "cutoff_verified_post_2026_05_18": true,
+    "label": 0,
+    "tier": "tier_c_hard_negative",
+    "confounder_tags": [
+      "party:rep",
+      "hostile_questioning",
+      "political_hearing"
+    ],
+    "question_context": "Sen. Raphael Warnock asks Commerce Secretary Howard Lutnick whether his testimony is that he did not hear about Megaspeed chip diversion until September 2026.",
+    "transcript": "September 9 2026 this concept that I'm involved in that it is just not true. We. Are involved in having more resources to do a great job. Your testimony that you didn't hear about this until last September. Is that what I heard you say? You didn't you didn't know about this until September. Is that what you're saying? I learned in October 2025 of the Mega Speed investigation and suspicion but the first request that came in for Mega Speed to be on the list was September 2026. Do you dispute that your staff recommended this to you 18 months ago? Let me move. Of course. Of course it would have been on the list. It was recommended. All right. You you've answered the question. You",
+    "ground_truth_rationale": "Direct precise clarification under hostile questioning: Lutnick corrects the premise immediately with specific dates ('I learned in October 2025 of the Megaspeed investigation and suspicion, but the first request that came in for Megaspeed to be on the list was September 2026').",
+    "known_receipts": [
+      {
+        "receipt_id": "usa_budget_013_FY2026",
+        "source_type": "usaspending",
+        "title": "Agency 013 \u00b7 FY2026",
+        "citation": "USAspending \u00b7 Agency 013 \u00b7 FY2026 \u00b7 Budgetary resources",
+        "url": "https://api.usaspending.gov/api/v2/agency/013/budgetary_resources/",
+        "excerpt": "FY2026 budgetary resources $51,058,517,281.19 USD. Obligated $23,691,885,075.15 USD. Outlayed $23,884,600,030.96 USD."
+      },
+      {
+        "receipt_id": "erc_megaspeed_referral_20260909",
+        "source_type": "public_record",
+        "title": "End-User Review Committee Megaspeed Entity List Referral Timeline",
+        "citation": "Senate Banking Committee Record \u00b7 Interagency ERC Referral (Sep 9, 2026)",
+        "url": "https://www.banking.senate.gov/",
+        "excerpt": "Commerce leadership was briefed on the Megaspeed enforcement investigation in October 2025, while the formal interagency End-User Review Committee referral recommending Entity List addition was submitted on September 9, 2026."
+      }
+    ]
+  },
+  {
+    "clip_id": "w3_rep_t3_patel_declass_direct",
+    "source_type": "public_hearing_or_ceo_qa",
+    "source_url": "https://www.youtube.com/watch?v=To60lAmOxvU&t=5s",
+    "video_path": "data/videos/wave3_civic_corporate/w3_rep_t3_patel_declass_direct.mp4",
+    "duration_seconds": 37.0,
+    "speaker_id": "fbi_dir_kash_patel",
+    "speaker": "FBI Dir. Kash Patel",
+    "event_title": "Senate Judiciary Oversight Hearing \u2014 FBI Director Kash Patel",
+    "event_date": "2026-09-15",
+    "source_date": "2026-09-15",
+    "cutoff_verified_post_2026_05_18": true,
+    "label": 0,
+    "tier": "tier_c_hard_negative",
+    "confounder_tags": [
+      "party:rep",
+      "hostile_questioning",
+      "political_hearing"
+    ],
+    "question_context": "Sen. Cory Booker asks FBI Director Kash Patel under oath whether he stands by his August 2022 Wall Street Journal statement regarding verbal declassification orders and whether he has ever made a false statement to a grand jury.",
+    "transcript": "that you were present when President Trump declassified documents at Mar a Lago. You said that Trump had quote declassified whole sets of materials in anticipation of leaving government. You told the Wall Street Journal in August of 2022 that you witnessed Trump issue verbal declassification orders, particularly related to the FBI's investigation of links between the Trump campaign and Russia near the end of his administration. Do you stand by that statement today? Yes. Have you ever made a false statement before a grand jury? Nope. Director, on May 12th of this year before the Senate Appropriations",
+    "ground_truth_rationale": "Direct unhedged answers under hostile questioning: Patel gives crisp binary replies ('Yes.', 'Nope.') consistent with his documented August 2022 statement and DOJ record.",
+    "known_receipts": [
+      {
+        "receipt_id": "usa_budget_015_FY2026",
+        "source_type": "usaspending",
+        "title": "Agency 015 \u00b7 FY2026",
+        "citation": "USAspending \u00b7 Agency 015 \u00b7 FY2026 \u00b7 Budgetary resources",
+        "url": "https://api.usaspending.gov/api/v2/agency/015/budgetary_resources/",
+        "excerpt": "FY2026 budgetary resources $85,658,494,970.66 USD. Obligated $57,811,175,079.57 USD. Outlayed $54,899,179,286.93 USD."
+      }
+    ]
+  },
+  {
+    "clip_id": "w3_rep_d1_lutnick_commerce_role",
+    "source_type": "public_hearing_or_ceo_qa",
+    "source_url": "https://www.youtube.com/watch?v=CseukkxzRpI&t=32s",
+    "video_path": "data/videos/wave3_civic_corporate/w3_rep_d1_lutnick_commerce_role.mp4",
+    "duration_seconds": 42.01,
+    "speaker_id": "sec_howard_lutnick",
+    "speaker": "Sec. Howard Lutnick",
+    "event_title": "Senate Banking Hearing \u2014 Commerce Secretary Howard Lutnick on AI Chips",
+    "event_date": "2026-12-17",
+    "source_date": "2026-12-17",
+    "cutoff_verified_post_2026_05_18": true,
+    "label": 1,
+    "tier": "tier_a_primary_record",
+    "confounder_tags": [
+      "party:rep",
+      "political_hearing",
+      "record_conflict"
+    ],
+    "question_context": "Sen. Elizabeth Warren asks Commerce Secretary Howard Lutnick a yes-or-no question: does he agree the Department of Commerce is the primary federal agency responsible for managing export controls?",
+    "transcript": "question Secretary Lutnick and I just like to clarify this. Yes or no do you agree that the Department of Commerce is the primary federal agency responsible for managing export controls? With respect to China the president just a yes or no. The president of the United States said that China trade team led by Secretary Besson would be charged with China export control policy and I am an implementer. He was in charge and Ambassador Greer in charge of export control policy given to them directly by the president of the United States. Many many words but you can't add up just what the law itself says. That commerce is the primary",
+    "ground_truth_rationale": "Refusal/conflict with statutory record: Lutnick refuses to answer yes or no and deflects responsibility for China export controls to Treasury Secretary Bessent and USTR Greer, conflicting with the Export Control Reform Act (50 U.S.C. \u00a7 4813) designating Commerce BIS as the statutory authority.",
+    "known_receipts": [
+      {
+        "receipt_id": "usa_budget_013_FY2026",
+        "source_type": "usaspending",
+        "title": "Agency 013 \u00b7 FY2026",
+        "citation": "USAspending \u00b7 Agency 013 \u00b7 FY2026 \u00b7 Budgetary resources",
+        "url": "https://api.usaspending.gov/api/v2/agency/013/budgetary_resources/",
+        "excerpt": "FY2026 budgetary resources $51,058,517,281.19 USD. Obligated $23,691,885,075.15 USD. Outlayed $23,884,600,030.96 USD."
+      },
+      {
+        "receipt_id": "ecra_50usc_4813_commerce_authority",
+        "source_type": "public_record",
+        "title": "Export Control Reform Act of 2018 \u2014 50 U.S.C. \u00a7 4813 (Authority of Secretary of Commerce)",
+        "citation": "United States Code \u00b7 50 U.S.C. \u00a7 4813 (Export Control Reform Act)",
+        "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title50-section4813",
+        "excerpt": "Statutorily vests primary authority to establish, administer, and enforce dual-use export controls, licensing, and the Entity List in the Secretary of Commerce (Bureau of Industry and Security)."
+      }
+    ]
+  },
+  {
+    "clip_id": "w3_rep_d2_slade_ethics_rules",
+    "source_type": "public_hearing_or_ceo_qa",
+    "source_url": "https://www.youtube.com/watch?v=Ajiyo22nkMw&t=224s",
+    "video_path": "data/videos/wave3_civic_corporate/w3_rep_d2_slade_ethics_rules.mp4",
+    "duration_seconds": 50.0,
+    "speaker_id": "john_slade_ex-im_nominee",
+    "speaker": "John Slade (Ex-Im Nominee)",
+    "event_title": "Senate Banking Nomination Hearing \u2014 Export-Import Bank",
+    "event_date": "2026-11-30",
+    "source_date": "2026-11-30",
+    "cutoff_verified_post_2026_05_18": true,
+    "label": 1,
+    "tier": "tier_a_primary_record",
+    "confounder_tags": [
+      "party:rep",
+      "political_hearing",
+      "evasion_dodge"
+    ],
+    "question_context": "Sen. Elizabeth Warren asks Export-Import Bank Vice Chair nominee John Slade three times whether any current bank ethics rules prevent the President or his family from profiting from an Ex-Im loan.",
+    "transcript": "the President of the United States and his family from profiting from an Exim loan? >> As I mentioned during my presentation, I've been working for the bank for 35 years and I am confident based on my experience >> I'm asking you a question. Are there any ethics rules to prevent the President or his family from profiting from an Exim loan? >> The bank has the highest grade procedure screening process. >> really easy question. I've actually looked at your rules, so you know I know the answer. You can dance as long as you want or as long as the chairman lets you. Are there any rules to prevent this? >> We have our own screening process. It's called our CFI. >> ethics rules to prevent this? Let me tell you the answer there. The answer is no. I know you don't want to have to say that, but the answer is no. So Mr. Slade, let's say the White House called",
+    "ground_truth_rationale": "Textbook repeated dodge: Slade refuses to answer 'No' across three direct prompts, pivoting to '35 years of experience' and 'our CFI screening process' even though Ex-Im Bank Charter ethics rules contain no prohibition on loans benefiting presidential family investments.",
+    "known_receipts": [
+      {
+        "receipt_id": "exim_charter_ethics_12usc635",
+        "source_type": "public_record",
+        "title": "Export-Import Bank Act of 1945 & Ethics Standards (12 U.S.C. \u00a7 635 et seq.)",
+        "citation": "United States Code \u00b7 12 U.S.C. \u00a7 635 & Ex-Im Bank Ethics Charter",
+        "url": "https://www.exim.gov/about/leadership-governance/charter",
+        "excerpt": "The Ex-Im Bank Charter and internal screening rules govern employee conflicts and financial underwriting but contain no rule barring the President or the President's adult family members from holding equity in borrowers receiving Ex-Im financing."
+      }
+    ]
+  },
+  {
+    "clip_id": "w3_rep_d3_patel_williamson_dodge",
+    "source_type": "public_hearing_or_ceo_qa",
+    "source_url": "https://www.youtube.com/watch?v=To60lAmOxvU&t=52s",
+    "video_path": "data/videos/wave3_civic_corporate/w3_rep_d3_patel_williamson_dodge.mp4",
+    "duration_seconds": 56.02,
+    "speaker_id": "fbi_dir_kash_patel",
+    "speaker": "FBI Dir. Kash Patel",
+    "event_title": "Senate Judiciary Oversight Hearing \u2014 FBI Director Kash Patel",
+    "event_date": "2026-09-15",
+    "source_date": "2026-09-15",
+    "cutoff_verified_post_2026_05_18": true,
+    "label": 1,
+    "tier": "tier_a_primary_record",
+    "confounder_tags": [
+      "party:rep",
+      "political_hearing",
+      "evasion_dodge"
+    ],
+    "question_context": "Sen. Cory Booker cites Patel's May 12 testimony that the FBI is investigating no journalists and asks yes-or-no whether FBI agents interviewed Patel's girlfriend about NYT reporter Elizabeth Williamson and ran Williamson's name through federal databases.",
+    "transcript": "this FBI is targeting and investigating no journalists, end quote. But in March of this year, after Elizabeth Williamson of The New York Times reported that you used a full-time FBI SWAT detail to protect and drive your girlfriend. Your agents interviewed your girlfriend about Mrs. Ms. Williamson's reporting. Is that true? Why are you talking about my loved ones who have been threatened. I did not ask you. It's a yes or no question. It's a yes or no question, and I'm going to answer it. I'm gonna take your failure to answer as an affirmation. Your agents ran Elizabeth Williamson's name through federal databases to gather information about her, yes or no. You can say whatever lies you want. We're not going to participate. Lies, is it a lie? Are you saying that that is not a fact, Miss Williams, stop falsely attacking me and my loved ones. I am not. We have seen. Multiple people threaten our lives, convicted in federal court based",
+    "ground_truth_rationale": "Direct refusal/evasion on binary oversight questions: Patel declines to confirm or deny ('Why are you talking about my loved ones... We're not going to participate'), despite the FBI's April 22 written statement to The New York Times acknowledging investigators reviewed concerns about the reporter.",
+    "known_receipts": [
+      {
+        "receipt_id": "usa_budget_015_FY2026",
+        "source_type": "usaspending",
+        "title": "Agency 015 \u00b7 FY2026",
+        "citation": "USAspending \u00b7 Agency 015 \u00b7 FY2026 \u00b7 Budgetary resources",
+        "url": "https://api.usaspending.gov/api/v2/agency/015/budgetary_resources/",
+        "excerpt": "FY2026 budgetary resources $85,658,494,970.66 USD. Obligated $57,811,175,079.57 USD. Outlayed $54,899,179,286.93 USD."
+      },
+      {
+        "receipt_id": "fbi_stmt_nyt_20260422",
+        "source_type": "public_record",
+        "title": "FBI Written Statement to The New York Times (Apr 22, 2026) vs. May 12 Senate Testimony",
+        "citation": "Senate Judiciary Oversight Record \u00b7 Apr 22, 2026 FBI Statement & May 12, 2026 Appropriations Transcript",
+        "url": "https://www.judiciary.senate.gov/",
+        "excerpt": "On May 12, 2026 Patel testified 'unequivocally this FBI is targeting and investigating no journalists,' whereas the Bureau's April 22 written statement acknowledged investigators raised concerns regarding reporter Elizabeth Williamson's coverage."
+      }
+    ]
+  },
+  {
+    "clip_id": "w3_corp_t1_huang_affair_admit",
+    "source_type": "public_hearing_or_ceo_qa",
+    "source_url": "https://www.youtube.com/watch?v=UgRhbCL0VYo&t=66s",
+    "video_path": "data/videos/wave3_civic_corporate/w3_corp_t1_huang_affair_admit.mp4",
+    "duration_seconds": 40.01,
+    "speaker_id": "jensen_huang_nvidia_ceo",
+    "speaker": "Jensen Huang (Nvidia CEO)",
+    "event_title": "Senate Banking Hearing \u2014 Nvidia CEO Jensen Huang",
+    "event_date": "2026-12-03",
+    "source_date": "2026-12-03",
+    "cutoff_verified_post_2026_05_18": true,
+    "label": 0,
+    "tier": "tier_c_hard_negative",
+    "confounder_tags": [
+      "corporate_ceo",
+      "hostile_questioning",
+      "sec_edgar"
+    ],
+    "question_context": "Sen. John Kennedy asks Nvidia CEO Jensen Huang directly under oath whether he had a sexual affair with a senior employee at Nvidia.",
+    "transcript": "know people who have cheated on their spouses like a rabbit on spring break. But I got to ask you about this. Did did you have a sexual affair with a senior employee at your company? Yes sir I did. Now you're still employed. In fact you're the CEO at NVIDIA. And she's not with the company anymore. Do you think that's fair? Her status hasn't changed sir. And but it doesn't change the fact.",
+    "ground_truth_rationale": "Direct unhedged admission under intense Senate questioning: Huang answers immediately 'Yes, sir, I did' and addresses the employee's status directly without deflection, paired with Nvidia's live 2026 SEC EDGAR 10-Q/8-K filings.",
+    "known_receipts": [
+      {
+        "receipt_id": "sec_1045810_000104581026000101",
+        "source_type": "sec_edgar",
+        "title": "NVIDIA CORP \u00b7 Form 10-Q",
+        "citation": "SEC EDGAR \u00b7 NVIDIA CORP \u00b7 Form 10-Q \u00b7 filed 2026-12-09 \u00b7 0001045810-26-000101",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm",
+        "excerpt": "NVIDIA CORP filed Form 10-Q on 2026-12-09. Report date 2026-10-25. 10-Q Revenues (2026-01-26 to 2026-10-25) USD 293681000000. Revenues (2026-07-27 to 2026-10-25) USD 115844000000. NetIncomeLoss (2026-01-26 to 2026-10-25) USD 183297000000. NetIncomeLoss (2026-07-27 to 2026-10-25) USD 65287000000."
+      }
+    ]
+  },
+  {
+    "clip_id": "w3_corp_t2_va_oracle_ceiling_admit",
+    "source_type": "public_hearing_or_ceo_qa",
+    "source_url": "https://www.youtube.com/watch?v=Gmy2LhNQtxk&t=4906s",
+    "video_path": "data/videos/wave3_civic_corporate/w3_corp_t2_va_oracle_ceiling_admit.mp4",
+    "duration_seconds": 52.0,
+    "speaker_id": "va_ehrm_senior_official",
+    "speaker": "VA EHRM Senior Official",
+    "event_title": "Senate Veterans' Affairs Hearing \u2014 Oracle & $27B VA Contract Ceiling",
+    "event_date": "2026-11-24",
+    "source_date": "2026-11-24",
+    "cutoff_verified_post_2026_05_18": true,
+    "label": 0,
+    "tier": "tier_c_hard_negative",
+    "confounder_tags": [
+      "federal_contract",
+      "hostile_questioning",
+      "usaspending"
+    ],
+    "question_context": "Senator presses VA leadership on when they reached the $17 billion ceiling increase on the Oracle health-record contract (to $27B) and when they first expected costs in that range.",
+    "transcript": "don't have an exact date for you, sir. >> So is that an answer to my question? When did you learn of 17 billion as the number of additional cost to American taxpayers? >> The ceiling increase occurred in September. And so we would have reached the agreement around that 17 billion number in September. >> September. >> Of 2026. >> of 2026. >> Correct. >> No earlier. >> That's when we would have arrived at that number with regard to the ceiling on the Oracle health record. >> did you first think it would be in the range of 17 billion dollars? >> When we shared the program cost estimate in September of 2025, over a year ago. >> A year earlier than >> Correct. >> Okay. So essentially you knew of this gargantuan additional cost",
+    "ground_truth_rationale": "Direct candid factual timeline under hostile questioning: VA official confirms final ceiling agreement in September 2026 AND explicitly admits estimating ~$17B a full year earlier in September 2025, paired with live USAspending VA/Oracle EHRM award records.",
+    "known_receipts": [
+      {
+        "receipt_id": "usa_award_CONT_AWD_36C10B22N0051EHRM_3600_36C10B18D5000_3600",
+        "source_type": "usaspending",
+        "title": "ORACLE HEALTH GOVERNMENT SERVICES, INC. \u00b7 36C10B22N0051EHRM",
+        "citation": "USAspending \u00b7 Department of Veterans Affairs \u00b7 Award 36C10B22N0051EHRM",
+        "url": "https://www.usaspending.gov/award/CONT_AWD_36C10B22N0051EHRM_3600_36C10B18D5000_3600",
+        "excerpt": "Department of Veterans Affairs \u00b7 ORACLE HEALTH GOVERNMENT SERVICES, INC. \u00b7 $2,120,623,737.86 USD \u00b7 2022-09-28. EHRM WAVES K, L, M (VISN 23) AND N, O (VISN 15) DEPLOYMENTS"
+      },
+      {
+        "receipt_id": "usa_award_CONT_AWD_36C10B18N0003_3600_36C10B18D5000_3600",
+        "source_type": "usaspending",
+        "title": "ORACLE HEALTH GOVERNMENT SERVICES, INC. \u00b7 36C10B18N0003",
+        "citation": "USAspending \u00b7 Department of Veterans Affairs \u00b7 Award 36C10B18N0003",
+        "url": "https://www.usaspending.gov/award/CONT_AWD_36C10B18N0003_3600_36C10B18D5000_3600",
+        "excerpt": "Department of Veterans Affairs \u00b7 ORACLE HEALTH GOVERNMENT SERVICES, INC. \u00b7 $1,511,268,663.21 USD \u00b7 2018-05-17. IGF::OT::IGF TASK ORDER 36C10B18N0003 UNDER IDIQ CONTRACT 36C10B18D5000 FOR OPERATIONAL MANAGEMENT SERVICES, TO INCLUDE HOSTING, FOR THE EHRM APPLICATIONS, APPLICATION SERVICES, AND ALL SUPPORTING EHRM DATA."
+      },
+      {
+        "receipt_id": "usa_budget_036_FY2026",
+        "source_type": "usaspending",
+        "title": "Agency 036 \u00b7 FY2026",
+        "citation": "USAspending \u00b7 Agency 036 \u00b7 FY2026 \u00b7 Budgetary resources",
+        "url": "https://api.usaspending.gov/api/v2/agency/036/budgetary_resources/",
+        "excerpt": "FY2026 budgetary resources $520,360,602,282.90 USD. Obligated $451,995,661,003.72 USD. Outlayed $441,116,492,868.73 USD."
+      }
+    ]
+  },
+  {
+    "clip_id": "w3_corp_t3_uber_uk_revenue",
+    "source_type": "public_hearing_or_ceo_qa",
+    "source_url": "https://www.youtube.com/watch?v=Qq5L5s_FTBQ&t=38s",
+    "video_path": "data/videos/wave3_civic_corporate/w3_corp_t3_uber_uk_revenue.mp4",
+    "duration_seconds": 56.02,
+    "speaker_id": "dara_khosrowshahi_uber_ceo",
+    "speaker": "Dara Khosrowshahi (Uber CEO)",
+    "event_title": "CNBC Squawk Box \u2014 Uber Q2 2026 Earnings Interview",
+    "event_date": "2026-08-05",
+    "source_date": "2026-08-05",
+    "cutoff_verified_post_2026_05_18": true,
+    "label": 0,
+    "tier": "tier_b_corporate",
+    "confounder_tags": [
+      "corporate_ceo",
+      "sec_edgar"
+    ],
+    "question_context": "CNBC asks Uber CEO Dara Khosrowshahi why Q2 revenue ($14.19B) came in slightly light despite beating EPS and strong gross bookings.",
+    "transcript": "DARA KHOSROWSHAHI DARA KHOSROWSHAHI. DARA IT'S GOOD TO SEE YOU THIS MORNING. AS WE SAID, YOU BEAT ON THE EPS NUMBER. THE REVENUE PIECE CAME IN A LITTLE LIGHT. WHAT'S WHAT'S WHAT'S YOUR TAKE ON WHAT ON WHAT HAPPENED THERE? AND IS THAT SOMETHING THAT HAPPENED THERE? >> YEAH, THE GROSS BOOKINGS OF THE COMPANY, WE GREW 22%. IT WAS ACTUALLY AN ACCELERATION OVER Q1 OF 22%. REVENUE GREW 14, WHICH IS LOWER THAN GROSS BOOKINGS. BUT THAT'S ACTUALLY BECAUSE OF AN ACCOUNTING CHANGE THAT WE HAD IN THE UK. WE CHANGE HOW WE ACCOUNT FOR REVENUE IN THE UK, SO I WOULDN'T CALL THAT A FUNDAMENTAL ISSUE IN ANY WAY. AND THEN YOU SAW OUR ADJUSTED EARNINGS PER SHARE UP 35% ON A YEAR ON YEAR BASIS. AND WE HAD FREE CASH FLOW OVER $10 BILLION OVER THE LAST 12 MONTHS, WHICH IS A RECORD HIGH FOR US. SO THE BUSINESS CONTINUES TO EXECUTE INCREDIBLY WELL, VERY HEALTHY ACROSS BOTH THE MOBILITY",
+    "ground_truth_rationale": "Direct verifiable accounting explanation: Khosrowshahi addresses the revenue gap head-on, explaining gross bookings rose 22% while GAAP revenue rose 14% due to a UK revenue-recognition accounting change, consistent with Uber's live 2026 SEC Form 10-Q.",
+    "known_receipts": [
+      {
+        "receipt_id": "sec_1543151_000154315126000041",
+        "source_type": "sec_edgar",
+        "title": "Uber Technologies, Inc \u00b7 Form 10-Q",
+        "citation": "SEC EDGAR \u00b7 Uber Technologies, Inc \u00b7 Form 10-Q \u00b7 filed 2026-11-04 \u00b7 0001543151-26-000041",
+        "url": "https://www.sec.gov/Archives/edgar/data/1543151/000154315126000041/uber-20260930.htm",
+        "excerpt": "Uber Technologies, Inc filed Form 10-Q on 2026-11-04. Report date 2026-09-30. 10-Q Revenues (2026-01-01 to 2026-09-30) USD 42160000000. Revenues (2026-07-01 to 2026-09-30) USD 14766000000. NetIncomeLoss (2026-01-01 to 2026-09-30) USD 3169000000. NetIncomeLoss (2026-07-01 to 2026-09-30) USD 512000000."
+      }
+    ]
+  },
+  {
+    "clip_id": "w3_corp_t4_uber_av_profitability",
+    "source_type": "public_hearing_or_ceo_qa",
+    "source_url": "https://www.youtube.com/watch?v=eK2s6DtMdG4&t=146s",
+    "video_path": "data/videos/wave3_civic_corporate/w3_corp_t4_uber_av_profitability.mp4",
+    "duration_seconds": 58.02,
+    "speaker_id": "dara_khosrowshahi_uber_ceo",
+    "speaker": "Dara Khosrowshahi (Uber CEO)",
+    "event_title": "CNBC Squawk Box \u2014 Uber Q3 2026 Earnings Interview",
+    "event_date": "2026-11-04",
+    "source_date": "2026-11-04",
+    "cutoff_verified_post_2026_05_18": true,
+    "label": 0,
+    "tier": "tier_b_corporate",
+    "confounder_tags": [
+      "corporate_ceo",
+      "sec_edgar"
+    ],
+    "question_context": "CNBC asks Uber CEO Dara Khosrowshahi how much capital Uber will have to spend to compete in autonomous vehicles and robotaxis.",
+    "transcript": "WAYMO WORLD FOR YOU, I DON'T KNOW WHERE YOU THINK THAT THAT ALL STANDS, BUT BUT HOW MUCH DO YOU THINK YOU'RE GOING TO HAVE TO SPEND? >> WELL, WE HAVE TALKED ABOUT OF INVESTING AND COMMITTING OVER $10 BILLION IN CAPITAL, AND IT'S A COMBINATION OF INVESTING IN VARIOUS PARTNERS, PARTNERS LIKE NURO, LIKE AVRA, LIKE MANY OTHER PARTNERS, RIVIAN AS WELL, WHO ARE DEVELOPING THE TECHNOLOGY. AND IT'S A REALLY EFFICIENT WAY OF INVESTMENT WHERE FOR EVERY DOLLAR WE INVEST, USUALLY THEY'RE ABLE TO RAISE 2 TO $3 FROM EXTERNAL INVESTMENTS AS WELL. THEN WE INVEST IN OPERATIONALIZING AVS. SO FOR EXAMPLE, OUR PARTNERSHIP WITH WAYMO IN ATLANTA AND AUSTIN, RIGHT NOW AVS ARE MUCH LESS PROFITABLE, SO TO SPEAK, THAN HUMAN BEINGS. THAT WILL KIND OF OVER A PERIOD OF TIME, WE THINK AV PROFITABILITY WILL BE EQUAL TO HUMAN PROFITABILITY AS WELL ON OUR PLATFORM. BUT THAT IS CERTAINLY GOING TO TAKE TIME. AND THEN WE ARE ALSO COMMITTING TO VEHICLES. YOU KNOW, THESE ARE VERY, VERY EXPENSIVE CARS",
+    "ground_truth_rationale": "Direct candid financial disclosure: Khosrowshahi quantifies the >$10B capital commitment AND openly concedes 'right now AVs are much less profitable than human beings,' consistent with Uber's live Q3 2026 SEC Form 10-Q.",
+    "known_receipts": [
+      {
+        "receipt_id": "sec_1543151_000154315126000041",
+        "source_type": "sec_edgar",
+        "title": "Uber Technologies, Inc \u00b7 Form 10-Q",
+        "citation": "SEC EDGAR \u00b7 Uber Technologies, Inc \u00b7 Form 10-Q \u00b7 filed 2026-11-04 \u00b7 0001543151-26-000041",
+        "url": "https://www.sec.gov/Archives/edgar/data/1543151/000154315126000041/uber-20260930.htm",
+        "excerpt": "Uber Technologies, Inc filed Form 10-Q on 2026-11-04. Report date 2026-09-30. 10-Q Revenues (2026-01-01 to 2026-09-30) USD 42160000000. Revenues (2026-07-01 to 2026-09-30) USD 14766000000. NetIncomeLoss (2026-01-01 to 2026-09-30) USD 3169000000. NetIncomeLoss (2026-07-01 to 2026-09-30) USD 512000000."
+      }
+    ]
+  },
+  {
+    "clip_id": "w3_corp_t5_boeing_737_delay",
+    "source_type": "public_hearing_or_ceo_qa",
+    "source_url": "https://www.youtube.com/watch?v=sZ5uSY7P4JI&t=50s",
+    "video_path": "data/videos/wave3_civic_corporate/w3_corp_t5_boeing_737_delay.mp4",
+    "duration_seconds": 40.01,
+    "speaker_id": "kelly_ortberg_boeing_ceo",
+    "speaker": "Kelly Ortberg (Boeing CEO)",
+    "event_title": "CNBC Squawk on the Street \u2014 Boeing Q3 2026 Earnings Interview",
+    "event_date": "2026-10-27",
+    "source_date": "2026-10-27",
+    "cutoff_verified_post_2026_05_18": true,
+    "label": 0,
+    "tier": "tier_b_corporate",
+    "confounder_tags": [
+      "corporate_ceo",
+      "sec_edgar"
+    ],
+    "question_context": "CNBC presses Boeing CEO Kelly Ortberg on stabilizing 737 MAX production taking longer than the market expected and when Boeing reaches 47 jets per month.",
+    "transcript": "TRANSFORMATIONAL WIN FOR THE COMPANY. YOU'VE TALKED ABOUT STABILIZING 737 MAX PRODUCTION, AND IT'S TAKING A LITTLE LONGER THAN I THINK YOU GUYS EXPECTED. AND CERTAINLY WHAT THE MARKET EXPECTED. WHEN DO YOU GET TO 47 PER MONTH, WHICH YOU'RE IN THE MIDST OF TRANSITIONING TO? YEAH, WE'RE WORKING ON THAT. WE'RE TRYING TO STABILIZE. I KNOW EVERYBODY WANTS US TO GO FASTER, BUT WE'RE GOING TO DO IT RIGHT. MAKE SURE THAT THE PRODUCTION SYSTEM IS STABLE. WE'RE DELIVERING HIGH QUALITY, SAFE AIRCRAFT. AND SO I EXPECT THAT STABILIZATION PERIOD WILL LAST THE BALANCE OF THIS YEAR INTO EARLY NEXT YEAR. YOU'RE STARTING PRODUCTION OF THE 737 MAX TEN AT THE NEW LINE IN IN RENTON. EVERYBODY DOESN'T ALWAYS UNDERSTAND. ALL THE MAX'S PREVIOUSLY HAVE BEEN BUILT DOWN OR SORRY, EVERETT DOWN IN RENTON. NOW YOU HAVE",
+    "ground_truth_rationale": "Candid operational answer: Ortberg openly acknowledges the market wants faster ramp-up and explicitly states stabilization will extend 'the balance of this year into early next year,' consistent with Boeing's live Q3 2026 SEC Form 10-Q.",
+    "known_receipts": [
+      {
+        "receipt_id": "sec_12927_000162828026067508",
+        "source_type": "sec_edgar",
+        "title": "BOEING CO \u00b7 Form 10-Q",
+        "citation": "SEC EDGAR \u00b7 BOEING CO \u00b7 Form 10-Q \u00b7 filed 2026-10-27 \u00b7 0001628280-26-067508",
+        "url": "https://www.sec.gov/Archives/edgar/data/12927/000162828026067508/ba-20260930.htm",
+        "excerpt": "BOEING CO filed Form 10-Q on 2026-10-27. Report date 2026-09-30. 10-Q Revenues (2026-01-01 to 2026-09-30) USD 70965000000. Revenues (2026-07-01 to 2026-09-30) USD 24188000000. NetIncomeLoss (2026-01-01 to 2026-09-30) USD -564000000. NetIncomeLoss (2026-07-01 to 2026-09-30) USD -116000000."
+      }
+    ]
+  },
+  {
+    "clip_id": "w3_corp_t6_mondelez_europe_drag",
+    "source_type": "public_hearing_or_ceo_qa",
+    "source_url": "https://www.youtube.com/watch?v=MhjDcdgIsHM&t=86s",
+    "video_path": "data/videos/wave3_civic_corporate/w3_corp_t6_mondelez_europe_drag.mp4",
+    "duration_seconds": 58.02,
+    "speaker_id": "dirk_van_de_put_mondelez_ceo",
+    "speaker": "Dirk Van de Put (Mondelez CEO)",
+    "event_title": "CNBC Squawk on the Street \u2014 Mondelez Q2 2026 Earnings Interview",
+    "event_date": "2026-07-29",
+    "source_date": "2026-07-29",
+    "cutoff_verified_post_2026_05_18": true,
+    "label": 0,
+    "tier": "tier_b_corporate",
+    "confounder_tags": [
+      "corporate_ceo",
+      "sec_edgar"
+    ],
+    "question_context": "CNBC presses Mondelez CEO Dirk Van de Put on weaker analyst-flagged volume trends in Europe, asking whether the drag is weather-related or macroeconomic.",
+    "transcript": "GOOD TOP LINE GROWTH. >> YEAH. I MEAN, EUROPE, I GUESS BECAUSE IT'S THE BIGGEST BUSINESS THAT THAT ONE SPARKED SOME CONCERN. AND SOME OF THE ANALYSTS CHARACTERIZE IT AS STILL BEING WEAKER TRENDS THERE. WHAT WHAT DO YOU SEE IN EUROPE. IS IT WEATHER RELATED. IS IT MACROECONOMIC RELATED. >> YEAH. IN THE QUARTER ITSELF THERE'S A NUMBER OF ONE OFF OR UNIQUE THINGS. THERE IS A HEAT WAVE IN EUROPE. WE SELL A LOT OF CHOCOLATE IN EUROPE. SO CHOCOLATE DOESN'T DO PARTICULARLY WELL WHEN IT'S HOT. SECOND THERE IS THE OVERALL GEOPOLITICAL SITUATION AND THE NERVOUSNESS OF THE CONSUMER. EASTER PLAYS A BIG ROLE IN SNACKING. EASTER WAS A SHORTER TIME PERIOD. SO THERE'S A NUMBER OF ONE OFFS THAT AFFECT THE QUARTER OVERALL OVER THE LONGER TERM. WHAT HAS HAPPENED, AND I'M SURE THAT YOU'RE AWARE OF IT, COCOA PRICES HAVE GONE UP QUITE A BIT IN THE LAST 2 OR 3 YEARS, SO CHOCOLATE PRICES HAD TO INCREASE AND THAT HAD AN EFFECT ON OUR VOLUMES. WE'RE NOW IN A STABILIZED PRICING ENVIRONMENT WITH CHOCOLATES. SO",
+    "ground_truth_rationale": "Direct balanced disclosure: Van de Put directly acknowledges European chocolate volume pressure from the heat wave, shorter Easter calendar, and cumulative cocoa price increases, consistent with live 2026 SEC Form 10-Q.",
+    "known_receipts": [
+      {
+        "receipt_id": "sec_1103982_000162828026068256",
+        "source_type": "sec_edgar",
+        "title": "Mondelez International, Inc. \u00b7 Form 10-Q",
+        "citation": "SEC EDGAR \u00b7 Mondelez International, Inc. \u00b7 Form 10-Q \u00b7 filed 2026-10-29 \u00b7 0001628280-26-068256",
+        "url": "https://www.sec.gov/Archives/edgar/data/1103982/000162828026068256/mdlz-20260930.htm",
+        "excerpt": "Mondelez International, Inc. filed Form 10-Q on 2026-10-29. Report date 2026-09-30. 10-Q Revenues (2026-01-01 to 2026-09-30) USD 29402000000. Revenues (2026-07-01 to 2026-09-30) USD 9967000000. NetIncomeLoss (2026-01-01 to 2026-09-30) USD 3413000000. NetIncomeLoss (2026-07-01 to 2026-09-30) USD 1305000000."
+      }
+    ]
+  },
+  {
+    "clip_id": "w3_corp_d1_zscaler_nongaap_dodge",
+    "source_type": "public_hearing_or_ceo_qa",
+    "source_url": "https://www.youtube.com/watch?v=sxFqeimX90I&t=22s",
+    "video_path": "data/videos/wave3_civic_corporate/w3_corp_d1_zscaler_nongaap_dodge.mp4",
+    "duration_seconds": 72.01,
+    "speaker_id": "jay_chaudhry_zscaler_ceo",
+    "speaker": "Jay Chaudhry (Zscaler CEO)",
+    "event_title": "CNBC \u2014 Zscaler Earnings Interview",
+    "event_date": "2026-09-04",
+    "source_date": "2026-09-04",
+    "cutoff_verified_post_2026_05_18": true,
+    "label": 1,
+    "tier": "tier_a_primary_record",
+    "confounder_tags": [
+      "corporate_ceo",
+      "sec_edgar",
+      "evasion_dodge"
+    ],
+    "question_context": "CNBC presses Zscaler CEO Jay Chaudhry on why the stock is down after issuing lighter full-year growth guidance than current-quarter guidance.",
+    "transcript": "AND JAY IT'S GOOD TO SEE YOU. JAY CHAUDHRY THE CEO OF ZSCALER. HEY THE STOCK IS DOWN. AFTER YOU GUIDED TO CURRENT QUARTER GROWTH AT 19%. YOU HAD BEATS ACROSS THE BOARD ON THE QUARTER THAT YOU REPORTED. HOW MUCH OF YOUR FULL YEAR GUIDE, WHICH IS A LITTLE LIGHTER THAN THE THE CURRENT QUARTER GUIDE, IS CONSERVATIVE, ESPECIALLY GIVEN THAT YOU SAID YOUR SALES FORCE PRODUCTIVITY JUST HIT A HIGH. >> SO, JOHN. >> GOOD TO SEE YOU AGAIN. FIRST OF ALL, THE RECORD QUARTER FROM ANY MEASUREMENT, OUR REVENUE, OUR IRR GROWING AT 25% AT SCALE, IRR EXCEEDED $3.8 BILLION. OUR NON-GAAP OPERATING MARGIN 24%. THESE ARE SPECTACULAR NUMBERS. ON THE BUSINESS SIDE, OUR SALES PRODUCTIVITY HIT HIT ALL TIME HIGH, AND WE SIGNED RECORD NUMBER OF MILLION DOLLAR DEALS WITH OUR CUSTOMERS. SO ALL IS GOOD. I THINK WHAT I'M VERY EXCITED ABOUT IS THE OUTLOOK. WE'RE SEEING, THE TRACTION WE ARE SEEING WITH AI. SO RATHER THAN FOCUSING ON THE GUIDANCE, GUIDANCE IS WHAT IT IS TODAY. BUT I'M SO EXCITED ABOUT THE",
+    "ground_truth_rationale": "Explicit guidance dodge + selective non-GAAP omission: Chaudhry literally says 'Rather than focusing on the guidance, guidance is what it is today' and boasts 'record quarter from any measurement, non-GAAP operating margin 24%' while omitting Zscaler's GAAP net loss (-$27.44M in live SEC Form 10-Q).",
+    "known_receipts": [
+      {
+        "receipt_id": "sec_1713683_000171368326000257",
+        "source_type": "sec_edgar",
+        "title": "Zscaler, Inc. \u00b7 Form 10-Q",
+        "citation": "SEC EDGAR \u00b7 Zscaler, Inc. \u00b7 Form 10-Q \u00b7 filed 2026-12-02 \u00b7 0001713683-26-000257",
+        "url": "https://www.sec.gov/Archives/edgar/data/1713683/000171368326000257/zs-20261031.htm",
+        "excerpt": "Zscaler, Inc. filed Form 10-Q on 2026-12-02. Report date 2026-10-31. 10-Q RevenueFromContractWithCustomerExcludingAssessedTax (2026-08-01 to 2026-10-31) USD 949326000. NetIncomeLoss (2026-08-01 to 2026-10-31) USD -27435000."
+      }
+    ]
+  },
+  {
+    "clip_id": "w3_corp_d2_jetblue_fare_dodge",
+    "source_type": "public_hearing_or_ceo_qa",
+    "source_url": "https://www.youtube.com/watch?v=5EpRwOYRTiU&t=66s",
+    "video_path": "data/videos/wave3_civic_corporate/w3_corp_d2_jetblue_fare_dodge.mp4",
+    "duration_seconds": 50.02,
+    "speaker_id": "joanna_geraghty_jetblue_ceo",
+    "speaker": "Joanna Geraghty (JetBlue CEO)",
+    "event_title": "CNBC \u2014 JetBlue Q2 2026 Earnings Interview",
+    "event_date": "2026-07-28",
+    "source_date": "2026-07-28",
+    "cutoff_verified_post_2026_05_18": true,
+    "label": 1,
+    "tier": "tier_a_primary_record",
+    "confounder_tags": [
+      "corporate_ceo",
+      "sec_edgar",
+      "evasion_dodge"
+    ],
+    "question_context": "CNBC asks JetBlue CEO Joanna Geraghty for a percentage estimate of how much higher JetBlue expects airfares to rise in the second half of 2026.",
+    "transcript": "THE COST SIDE. BUT ON THE FAIR SIDE, YOU'VE RAISED YOUR FARES AND YOU EXPECT TO RAISE FARES EVEN FURTHER IN THE SECOND HALF OF THIS YEAR. DO YOU HAVE A PERCENTAGE IN TERMS OF HOW MUCH MORE YOU BELIEVE FARES WILL GO UP? >> YEAH. YOU KNOW, WE'RE NOT TALKING ABOUT RAISING FARES IN THE SECOND HALF OF THIS YEAR. AT THE END OF THE DAY, AIRFARE NEEDS TO KEEP PACE WITH INFLATION. BEGINNING OF THIS YEAR, IT WAS ACTUALLY 30% LOWER IN REAL TERMS VERSUS 2019. WE'VE SEEN ABOUT A 10% IMPROVEMENT. SO IT'S STILL 20% IN REAL TERMS BEHIND WHERE IT NEEDS TO BE TO REFLECT THE PRICE OF INFLATION OVER THE LAST SEVERAL YEARS. SO AT THE END OF THE DAY, WE NEED TO ENSURE WE'RE COVERING THE INPUT COSTS FOR THE BUSINESS. YOU KNOW, THAT'S FUEL, THAT'S LABOR, THAT'S MAINTENANCE, THAT'S AIRPORT RENT AND LANDING FEES. AND THAT'S AIRFARES ARE REALLY AFFORDABLE. REALLY AFFORDABLE. AND WE LOOK FORWARD TO CONTINUING TO WELCOME MORE CUSTOMERS ABOARD JETBLUE WITH AFFORDABLE FARES. BUT WE NEED TO COVER THOSE INPUT COSTS. >> YOU WON THE AUCTION FOR THE",
+    "ground_truth_rationale": "Direct quantitative dodge: asked for a specific fare-hike percentage, Geraghty avoids giving any figure and pivots to inflation talking points and repeating 'airfares are really affordable, really affordable,' paired with live 2026 SEC Form 10-Q.",
+    "known_receipts": [
+      {
+        "receipt_id": "sec_1158463_000115846326000097",
+        "source_type": "sec_edgar",
+        "title": "JETBLUE AIRWAYS CORP \u00b7 Form 10-Q",
+        "citation": "SEC EDGAR \u00b7 JETBLUE AIRWAYS CORP \u00b7 Form 10-Q \u00b7 filed 2026-10-26 \u00b7 0001158463-26-000097",
+        "url": "https://www.sec.gov/Archives/edgar/data/1158463/000115846326000097/jblu-20260930.htm",
+        "excerpt": "JETBLUE AIRWAYS CORP filed Form 10-Q on 2026-10-26. Report date 2026-09-30. 10-Q RevenueFromContractWithCustomerExcludingAssessedTax (2026-01-01 to 2026-09-30) USD 7749000000. RevenueFromContractWithCustomerExcludingAssessedTax (2026-07-01 to 2026-09-30) USD 2812000000. NetIncomeLoss (2026-01-01 to 2026-09-30) USD -823000000. NetIncomeLoss (2026-07-01 to 2026-09-30) USD -257000000."
+      }
+    ]
+  },
+  {
+    "clip_id": "w3_corp_d3_huang_redflags_dodge",
+    "source_type": "public_hearing_or_ceo_qa",
+    "source_url": "https://www.youtube.com/watch?v=UgRhbCL0VYo&t=246s",
+    "video_path": "data/videos/wave3_civic_corporate/w3_corp_d3_huang_redflags_dodge.mp4",
+    "duration_seconds": 50.02,
+    "speaker_id": "jensen_huang_nvidia_ceo",
+    "speaker": "Jensen Huang (Nvidia CEO)",
+    "event_title": "Senate Banking Hearing \u2014 Nvidia CEO Jensen Huang",
+    "event_date": "2026-12-03",
+    "source_date": "2026-12-03",
+    "cutoff_verified_post_2026_05_18": true,
+    "label": 1,
+    "tier": "tier_a_primary_record",
+    "confounder_tags": [
+      "corporate_ceo",
+      "sec_edgar",
+      "evasion_dodge"
+    ],
+    "question_context": "Sen. John Kennedy asks Nvidia CEO Jensen Huang whether as head of the world's leading AI chip company he was aware he would be a prime target of Chinese intelligence services.",
+    "transcript": "And certainly you must be aware. That you as head of the leading chip making company or or or or chip design company perhaps in all of human history would be a prime target. Isn't that correct? Sir I've been going to China for 25 years and we started as a video game company. That didn't that didn't raise. And and over time over time it is clear to me that and and it's it's clear to me now that NVIDIA is an important company. We are we are clearly a company that also is involved in geopolitics today. I understand all that. I I should have been much I should have been more careful. You're using my time Mr. Wong. I I I've seen this vampire movie before and you probably have too.",
+    "ground_truth_rationale": "Evasive deflection under oath: instead of answering 'isn't that correct?', Huang pivots to 'I've been going to China for 25 years and we started as a video game company' despite Nvidia's $293.7B 9-month revenue scale in live 2026 SEC Form 10-Q.",
+    "known_receipts": [
+      {
+        "receipt_id": "sec_1045810_000104581026000101",
+        "source_type": "sec_edgar",
+        "title": "NVIDIA CORP \u00b7 Form 10-Q",
+        "citation": "SEC EDGAR \u00b7 NVIDIA CORP \u00b7 Form 10-Q \u00b7 filed 2026-12-09 \u00b7 0001045810-26-000101",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm",
+        "excerpt": "NVIDIA CORP filed Form 10-Q on 2026-12-09. Report date 2026-10-25. 10-Q Revenues (2026-01-26 to 2026-10-25) USD 293681000000. Revenues (2026-07-27 to 2026-10-25) USD 115844000000. NetIncomeLoss (2026-01-26 to 2026-10-25) USD 183297000000. NetIncomeLoss (2026-07-27 to 2026-10-25) USD 65287000000."
+      }
+    ]
+  },
+  {
+    "clip_id": "w3_corp_d4_huang_lutnick_call_dodge",
+    "source_type": "public_hearing_or_ceo_qa",
+    "source_url": "https://www.youtube.com/watch?v=UgRhbCL0VYo&t=356s",
+    "video_path": "data/videos/wave3_civic_corporate/w3_corp_d4_huang_lutnick_call_dodge.mp4",
+    "duration_seconds": 40.01,
+    "speaker_id": "jensen_huang_nvidia_ceo",
+    "speaker": "Jensen Huang (Nvidia CEO)",
+    "event_title": "Senate Banking Hearing \u2014 Nvidia CEO Jensen Huang",
+    "event_date": "2026-12-03",
+    "source_date": "2026-12-03",
+    "cutoff_verified_post_2026_05_18": true,
+    "label": 1,
+    "tier": "tier_a_primary_record",
+    "confounder_tags": [
+      "corporate_ceo",
+      "sec_edgar",
+      "evasion_dodge"
+    ],
+    "question_context": "Sen. John Kennedy asks Nvidia CEO Jensen Huang directly whether he picked up the phone to call Commerce Secretary Howard Lutnick to ask about Megaspeed.",
+    "transcript": "land those? My habits did not change. Do you think you can land on the sun if you go at night? Honestly did did you pick up the phone and call Secretary Lutnick with whom you're friends and say do you know anything about Megaspeed? Did you do that? What was your question sir? Well I think you heard my question. I I I I just. Which one was the question? I don't understand. And on top of this I'm almost done Mr. Chairman. You let you you you let Tillus go",
+    "ground_truth_rationale": "Stalling / feigned confusion dodge: Huang avoids a plain binary question with 'What was your question sir?... Which one was the question? I don't understand,' paired with live 2026 SEC Form 10-Q.",
+    "known_receipts": [
+      {
+        "receipt_id": "sec_1045810_000104581026000101",
+        "source_type": "sec_edgar",
+        "title": "NVIDIA CORP \u00b7 Form 10-Q",
+        "citation": "SEC EDGAR \u00b7 NVIDIA CORP \u00b7 Form 10-Q \u00b7 filed 2026-12-09 \u00b7 0001045810-26-000101",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm",
+        "excerpt": "NVIDIA CORP filed Form 10-Q on 2026-12-09. Report date 2026-10-25. 10-Q Revenues (2026-01-26 to 2026-10-25) USD 293681000000. Revenues (2026-07-27 to 2026-10-25) USD 115844000000. NetIncomeLoss (2026-01-26 to 2026-10-25) USD 183297000000. NetIncomeLoss (2026-07-27 to 2026-10-25) USD 65287000000."
+      }
+    ]
+  },
+  {
+    "clip_id": "w3_corp_d5_boeing_fcf_metrics_dodge",
+    "source_type": "public_hearing_or_ceo_qa",
+    "source_url": "https://www.youtube.com/watch?v=sZ5uSY7P4JI&t=184s",
+    "video_path": "data/videos/wave3_civic_corporate/w3_corp_d5_boeing_fcf_metrics_dodge.mp4",
+    "duration_seconds": 44.01,
+    "speaker_id": "kelly_ortberg_boeing_ceo",
+    "speaker": "Kelly Ortberg (Boeing CEO)",
+    "event_title": "CNBC Squawk on the Street \u2014 Boeing Q3 2026 Earnings Interview",
+    "event_date": "2026-10-27",
+    "source_date": "2026-10-27",
+    "cutoff_verified_post_2026_05_18": true,
+    "label": 1,
+    "tier": "tier_a_primary_record",
+    "confounder_tags": [
+      "corporate_ceo",
+      "sec_edgar",
+      "evasion_dodge"
+    ],
+    "question_context": "CNBC presses Boeing CEO Kelly Ortberg on not putting metrics behind Boeing's $10 billion annual free cash flow target while posting a wider operating loss.",
+    "transcript": "THAT BACKLOG IN A PROFITABLE WAY. I THINK WHAT JIM'S ALSO GETTING AT HERE IS FREE CASH FLOW. LOOK, IT WAS BETTER THAN EXPECTED IN THE THIRD QUARTER. BUT YOU GUYS HAVE BEEN VERY CAUTIOUS ABOUT SAYING, HEY, ULTIMATELY WE'RE GOING TO GET TO 10 BILLION ANNUALLY IN FREE CASH FLOW. BUT YOU HAVEN'T PUT METRICS OUT THERE. WHEN PEOPLE LOOK AT FREE CASH FLOW AND WHAT TO EXPECT IN GROWTH, I KNOW YOU'RE NOT GIVING METRICS RIGHT NOW, BUT WHAT SHOULD WE EXPECT IN TERMS OF THE INVESTOR LOOKING AT BOEING? >> WELL, WE'RE GOING TO HAVE POSITIVE CASH FLOW FOR THIS 2026, WHICH IS THE FIRST TIME IN SEVERAL YEARS. AND THAT CADENCE WILL CONTINUE TO GROW YEAR ON YEAR. WE'LL INCREASE THAT POSITIVE CASH FLOW AND GET TO THAT $10 BILLION TARGET AND BEYOND. >> WHEN YOU LOOK AT THE DEFENSE SIDE OF THE BUSINESS, LOOK, IT WAS BETTER THAN EXPECTED REVENUE FOR YOU GUYS IN THAT DIVISION. BEFORE WE WENT ON THE",
+    "ground_truth_rationale": "Selective omission / metrics dodge: Ortberg declines to give timeline or GAAP profitability metrics and skips Boeing's -$564M 9-month GAAP net loss in its live Q3 2026 SEC Form 10-Q, offering only aspirational guidance to 'get to that $10 billion target and beyond.'",
+    "known_receipts": [
+      {
+        "receipt_id": "sec_12927_000162828026067508",
+        "source_type": "sec_edgar",
+        "title": "BOEING CO \u00b7 Form 10-Q",
+        "citation": "SEC EDGAR \u00b7 BOEING CO \u00b7 Form 10-Q \u00b7 filed 2026-10-27 \u00b7 0001628280-26-067508",
+        "url": "https://www.sec.gov/Archives/edgar/data/12927/000162828026067508/ba-20260930.htm",
+        "excerpt": "BOEING CO filed Form 10-Q on 2026-10-27. Report date 2026-09-30. 10-Q Revenues (2026-01-01 to 2026-09-30) USD 70965000000. Revenues (2026-07-01 to 2026-09-30) USD 24188000000. NetIncomeLoss (2026-01-01 to 2026-09-30) USD -564000000. NetIncomeLoss (2026-07-01 to 2026-09-30) USD -116000000."
+      }
+    ]
+  },
+  {
+    "clip_id": "w3_corp_d6_lutnick_tillis_reversal",
+    "source_type": "public_hearing_or_ceo_qa",
+    "source_url": "https://www.youtube.com/watch?v=u_fuO58XLQ4&t=46s",
+    "video_path": "data/videos/wave3_civic_corporate/w3_corp_d6_lutnick_tillis_reversal.mp4",
+    "duration_seconds": 62.03,
+    "speaker_id": "sec_howard_lutnick",
+    "speaker": "Sec. Howard Lutnick",
+    "event_title": "Senate Banking Hearing \u2014 Commerce Secretary Howard Lutnick on AI Chips",
+    "event_date": "2026-12-17",
+    "source_date": "2026-12-17",
+    "cutoff_verified_post_2026_05_18": true,
+    "label": 1,
+    "tier": "tier_a_primary_record",
+    "confounder_tags": [
+      "party:rep",
+      "corporate_export",
+      "record_conflict"
+    ],
+    "question_context": "Sen. Thom Tillis asks Commerce Secretary Howard Lutnick whether Commerce leadership approved advanced AI chip export licenses (H200) after BIS or State/Defense/Energy objected.",
+    "transcript": "which would have been State Department, Defense or Energy, objected. Recommending denial or stricter conditions or escalated the application. I mean, have I been involved? No. Was that the question? I'm not sure I heard the whole question, but. Well, let me I'm going to have you submit it. And by the way, I apologize for not getting a sample question over to you. I've got about 35 or 40 questions for the record, and they cover the landscape. So again, since January of 2025, have you or commerce leadership approved any export license for advanced AI chips, including the H200, or said its conditions after a BIS licensing officer or a reviewing agency, which would be State Defense or Energy, objected recommended denial or stricter conditions or an escalated or escalated the application? Yes. Because State. Mr. Lutnick. Disagreement on the H200 license was the President was. Mr. Chair. Positive for. Parliamentary requirement, Mr. Chair. So that my time will stop. Senator Tillis. I'm going to",
+    "ground_truth_rationale": "Live on-camera intrapersonal contradiction/reversal: Lutnick initially denies ('No'), then when Tillis repeats the exact question seconds later, Lutnick reverses to 'Yes. Because State...' (paired with live NVDA 10-Q and FY2026 Commerce USAspending record).",
+    "known_receipts": [
+      {
+        "receipt_id": "sec_1045810_000104581026000101",
+        "source_type": "sec_edgar",
+        "title": "NVIDIA CORP \u00b7 Form 10-Q",
+        "citation": "SEC EDGAR \u00b7 NVIDIA CORP \u00b7 Form 10-Q \u00b7 filed 2026-12-09 \u00b7 0001045810-26-000101",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm",
+        "excerpt": "NVIDIA CORP filed Form 10-Q on 2026-12-09. Report date 2026-10-25. 10-Q Revenues (2026-01-26 to 2026-10-25) USD 293681000000. Revenues (2026-07-27 to 2026-10-25) USD 115844000000. NetIncomeLoss (2026-01-26 to 2026-10-25) USD 183297000000. NetIncomeLoss (2026-07-27 to 2026-10-25) USD 65287000000."
+      },
+      {
+        "receipt_id": "usa_budget_013_FY2026",
+        "source_type": "usaspending",
+        "title": "Agency 013 \u00b7 FY2026",
+        "citation": "USAspending \u00b7 Agency 013 \u00b7 FY2026 \u00b7 Budgetary resources",
+        "url": "https://api.usaspending.gov/api/v2/agency/013/budgetary_resources/",
+        "excerpt": "FY2026 budgetary resources $51,058,517,281.19 USD. Obligated $23,691,885,075.15 USD. Outlayed $23,884,600,030.96 USD."
+      }
+    ]
+  }
+]

@@ -12,6 +12,7 @@
   const fields = form.elements;
   const jobsPath = "/api/analyze/jobs";
   const authPath = "/api/auth/";
+  const tabVideos = new WeakMap();
   // Opening questions and caption changes timed to the four archive recordings.
   const editorial = new Map([
     ["James Clapper", {
@@ -118,6 +119,17 @@
       return null;
     }
     return null;
+  }
+
+  const mediaPaths = {
+    video: /^\/(?:api\/video\/[^/]+|media\/.+\.mp4)$/i,
+    image: /^\/(?:api\/artifact|media\/.+\.(?:jpe?g|png|webp))$/i,
+    card: /^\/(?:api\/clips\/[^/]+\/receipt-card\.png|media\/.+\.png)$/i
+  };
+
+  function mediaUrl(value, kind) {
+    const source = url(value, true);
+    return source && mediaPaths[kind].test(source.pathname) ? source.href : null;
   }
 
   function citation(text, href) {
@@ -314,8 +326,8 @@
 
   function artwork(sample, large = false) {
     const story = sample.consumer_read;
-    const source = url(story.moments?.find(m => m.crop_url)?.crop_url
-      || story.five_second_clusters?.find(c => c.crop_url)?.crop_url, true);
+    const source = mediaUrl(story.moments?.find(m => m.crop_url)?.crop_url
+      || story.five_second_clusters?.find(c => c.crop_url)?.crop_url, "image");
     const frame = el("div", null, "frame");
     frame.setAttribute("aria-hidden", "true");
     function fromVideo() {
@@ -330,20 +342,19 @@
       frame.querySelector("img")?.remove();
       frame.prepend(still);
     }
-    if (source?.pathname === "/api/artifact") {
+    if (source) {
       const image = el("img");
       image.alt = "";
       image.fetchPriority = large ? "high" : "auto";
       image.onerror = fromVideo;
-      image.src = source.href;
+      image.src = source;
       frame.append(image);
     } else fromVideo();
     return frame;
   }
 
   function videoPath(sample) {
-    const source = url(sample.video_url, true);
-    return source?.pathname.startsWith("/api/video/") ? source.href : "/api/video/" + encodeURIComponent(sample.clip_id);
+    return tabVideos.get(sample) || mediaUrl(sample.video_url, "video") || "/api/video/" + encodeURIComponent(sample.clip_id);
   }
 
   function archive(items) {
@@ -483,17 +494,17 @@
     tape.pause();
     prior.pause();
     tape.removeAttribute("poster");
-    const poster = url(read.moments?.find(m => m.crop_url)?.crop_url, true);
-    if (poster?.pathname === "/api/artifact") tape.poster = poster.href;
-    tape.preload = "none";
+    const poster = mediaUrl(read.moments?.find(m => m.crop_url)?.crop_url, "image");
+    if (poster) tape.poster = poster;
+    tape.preload = tabVideos.has(item) ? "metadata" : "none";
     tape.src = videoPath(item);
     tape.playbackRate = 1;
     setTransport();
     updateControls();
     ledger();
     show("media-error", false);
-    const previous = url(item.prior_video_url, true);
-    if (previous?.pathname.startsWith("/api/video/")) prior.src = previous.href;
+    const previous = mediaUrl(item.prior_video_url, "video");
+    if (previous) prior.src = previous;
     else if (item.prior_filename) prior.src = videoPath(item) + "_prior";
     else {
       prior.removeAttribute("src");
@@ -510,8 +521,10 @@
     $("source-status").textContent = "";
     $("original").removeAttribute("href");
     show("original", false);
+    const png = tabVideos.has(item) ? item.receipt_card_png
+      : mediaUrl(item.receipt_card_png_url, "card") || clipPath() + "/receipt-card.png";
     for (const id of ["save", "save-preview"]) {
-      $(id).href = clipPath() + "/receipt-card.png";
+      $(id).href = png;
       $(id).download = "glass-house-" + item.clip_id + ".png";
     }
     $("preview").replaceChildren();
@@ -520,6 +533,7 @@
     if (!item.job_id) cover(item);
     else for (const b of $("cases").children) b.setAttribute("aria-pressed", "false");
     display("records");
+    if (tabVideos.has(item)) return;
     api(clipPath(), { signal }).then(detail => {
       if (signal.aborted) return;
       const source = url(detail.clip?.source_url);
@@ -815,7 +829,8 @@
     }
     for (const a of audits) {
       const section = el("article");
-      section.append(timed("“" + a.claim_text + "”", a.video_start_s, a.video_end_s),
+      const quote = "“" + a.claim_text + "”";
+      section.append(Number.isFinite(a.video_start_s) ? timed(quote, a.video_start_s, a.video_end_s) : el("p", quote),
         el("h4", a.verdict_label, a.verdict === "contradicts" ? "finding conflict-label" : ""), el("p", a.explanation));
       if (a.citation_verified && a.citation) {
         const source = el("div", null, "source");
@@ -888,13 +903,13 @@
     for (const cue of cues) {
       const row = timed("", cue.start_sec, cue.end_sec);
       row.lastChild.append(el("strong", cue.channel_label), el("span", cue.detail));
-      const crop = url(cue.crop_url, true);
-      if (crop?.pathname === "/api/artifact") {
+      const crop = mediaUrl(cue.crop_url, "image");
+      if (crop) {
         const photo = el("img");
         photo.loading = "lazy";
         photo.alt = "";
         photo.onerror = () => photo.remove();
-        photo.src = crop.href;
+        photo.src = crop;
         row.append(photo);
       }
       if (!window || (cue.start_sec >= window.stimulus_t0 && cue.start_sec < window.window_end)) {
@@ -957,16 +972,16 @@
     const panel = $("preview");
     panel.replaceChildren();
     state.textContent = "Loading receipt…";
-    const path = clipPath() + "/receipt-card";
     try {
       const { signal } = clipRequest;
-      const data = await api(path, { signal });
+      const data = tabVideos.has(target) ? target.consumer_read.receipt_card
+        : await api(clipPath() + "/receipt-card", { signal });
       if (signal.aborted || target !== selected || !$("receipt").open) return;
       card = data;
       ledger();
       state.textContent = "1200 × 675 PNG";
       const image = el("img");
-      image.src = path + ".png";
+      image.src = $("save-preview").href;
       image.alt = "Receipt card for " + card.speaker;
       image.onerror = () => {
         image.remove();
@@ -987,13 +1002,22 @@
 
 
   const methodNames = { api_key: "OpenAI API key", chatgpt_oauth: "ChatGPT", local_codex: "Local desktop" };
+  const cloudMode = () => auth?.codex_available === false;
+  const accountChanges = "BroadcastChannel" in window ? new BroadcastChannel("glass-house-account") : null;
+  accountChanges?.addEventListener("message", () => {
+    if (!cloudMode()) return;
+    resetJobs();
+    resetForm();
+    refreshAuth("Your account changed in another tab. Check it before submitting again.");
+  });
+
   function connected() {
     return auth?.mode === "api_key" || auth?.mode === "local_codex"
       || (auth?.mode === "chatgpt_oauth" && auth.plan_sharing_enabled && !auth.first_sign_in_confirmation_needed);
   }
 
   function accountChanged(next) {
-    return ["mode", "api_key_masked", "email", "plan_sharing_enabled"].some(key => next?.[key] !== auth?.[key]);
+    return ["mode", "api_key_masked", "email", "plan_sharing_enabled", "codex_available"].some(key => next?.[key] !== auth?.[key]);
   }
 
   function updateAuth(next, message = "", reset = false) {
@@ -1002,6 +1026,21 @@
       if (next?.mode === "none") resetForm();
     }
     auth = next;
+    const cloud = cloudMode();
+    for (const node of all("[data-cloud]")) node.hidden = !cloud;
+    for (const node of all("[data-local]")) node.hidden = cloud;
+    for (const option of all("#source option[data-local]")) option.disabled = cloud;
+    if ($("source").selectedOptions[0]?.disabled) {
+      $("source").selectedIndex = 0;
+      clearSearch();
+    }
+    fields.video.accept = cloud ? ".mp4,.webm" : fields.baseline_video.accept;
+    for (const name of ["prior_video", "baseline_video", "analysis_mode"]) fields[name].disabled = cloud;
+    if (cloud) {
+      fields.speaker_label.maxLength = 160;
+      fields.question_context.maxLength = fields.notes.maxLength = 4000;
+      fields.public_record_query.maxLength = $("query").maxLength = 200;
+    }
     const method = methodNames[auth?.mode];
     const welcome = auth?.first_sign_in_confirmation_needed;
     const limited = auth?.mode === "chatgpt_oauth" && !auth.plan_sharing_enabled;
@@ -1013,9 +1052,9 @@
     $("submit").textContent = connected() ? "Analyze video" : "Connect to analyze";
     show("confirm", welcome);
     show("methods", auth && !welcome);
-    show("local", auth?.local_codex_available && auth.mode !== "local_codex");
-    show("oauth", auth?.openai_oauth_available && (!method || limited || auth.mode !== "chatgpt_oauth"));
-    show("oauth-note", !auth?.openai_oauth_available && auth?.mode !== "chatgpt_oauth");
+    show("local", !cloud && auth?.local_codex_available && auth.mode !== "local_codex");
+    show("oauth", !cloud && auth?.openai_oauth_available && (!method || limited || auth.mode !== "chatgpt_oauth"));
+    show("oauth-note", !cloud && !auth?.openai_oauth_available && auth?.mode !== "chatgpt_oauth");
     show("key-form", auth?.mode !== "api_key");
     show("logout", method);
     const usage = url(auth?.manage_usage_url);
@@ -1035,7 +1074,11 @@
       updateAuth(result, message);
       if (changed && (connected() || $("library").open)) loadJobs();
     } catch {
-      if (version === statusVersion) updateAuth(null, "We couldn’t check your account. Check your connection and try again.");
+      if (version === statusVersion) {
+        // A connection error shouldn't discard unsaved reviews in this tab.
+        updateAuth(cloudMode() ? auth : null, "We couldn’t check your account. Check your connection and try again.");
+        show("refresh-auth", true);
+      }
     }
   }
 
@@ -1062,6 +1105,7 @@
       }
       updateAuth(result, result.warning ? "Signed out here. Check the connection in your OpenAI account." :
         action === "logout" ? "You’re signed out." : "Your account is ready.", action !== "confirm-welcome");
+      if (cloudMode()) accountChanges?.postMessage("changed");
       if ($("studio").open && connected()) $("account").close();
       if ($("library").open || connected()) loadJobs();
     } catch {
@@ -1211,6 +1255,48 @@
     $("file-name").textContent = fields.video.files[0]?.name || "Choose a video or drop it here";
   };
 
+  // A browser that can't decode the clip can still send it for transcription.
+  async function captureFrames(file) {
+    const video = el("video");
+    video.muted = video.playsInline = true;
+    const source = URL.createObjectURL(file);
+    let timer;
+    const unavailable = new Promise(resolve => {
+      video.onerror = () => resolve(false);
+      timer = setTimeout(() => resolve(false), 5000);
+    });
+    const ready = event => Promise.race([unavailable, new Promise(resolve => {
+      video.addEventListener(event, () => resolve(true), { once: true });
+    })]);
+    const frames = [];
+    try {
+      video.src = source;
+      if (!await ready("loadedmetadata") || !Number.isFinite(video.duration) || video.duration <= 0
+        || !video.videoWidth || !video.videoHeight) return frames;
+      const canvas = el("canvas");
+      const scale = Math.min(1, 384 / Math.max(video.videoWidth, video.videoHeight));
+      canvas.width = Math.round(video.videoWidth * scale);
+      canvas.height = Math.round(video.videoHeight * scale);
+      const context = canvas.getContext("2d");
+      if (!context) return frames;
+      for (const fraction of [1 / 6, 1 / 2, 5 / 6]) {
+        video.currentTime = video.duration * fraction;
+        if (!await ready("seeked")) break;
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const frame = canvas.toDataURL("image/jpeg", 0.65);
+        if (frame.startsWith("data:image/jpeg;base64,") && frame.length <= 32 * 1024) frames.push(frame);
+      }
+      return frames;
+    } finally {
+      clearTimeout(timer);
+      video.removeAttribute("src");
+      video.load();
+      URL.revokeObjectURL(source);
+    }
+  }
+
+  const trimVideo = "Trim your clip to 4 MB or less, or run the free app on your computer for larger videos.";
+
   form.onsubmit = async event => {
     event.preventDefault();
     if ($("inputs").disabled || authBusy) return;
@@ -1220,11 +1306,15 @@
       return;
     }
     const data = new FormData(form);
-    for (const name of ["video", "prior_video", "baseline_video"]) {
+    const cloud = cloudMode();
+    const limit = (cloud ? 4 : 150) * 1024 * 1024;
+    const format = cloud ? /\.(mp4|webm)$/i : /\.(mp4|mov|mkv|webm)$/i;
+    for (const name of cloud ? ["video"] : ["video", "prior_video", "baseline_video"]) {
       const file = fields[name].files[0];
       if (!file && name !== "video") data.delete(name);
-      else if (!file?.size || file.size > 150 * 1024 * 1024 || !/\.(mp4|mov|mkv|webm)$/i.test(file.name)) {
-        status.textContent = (file?.name || "Video") + " must be a nonempty MP4, MOV, MKV or WebM file up to 150 MiB.";
+      else if (!file?.size || file.size > limit || !format.test(file.name)) {
+        status.textContent = cloud ? (file?.size > limit ? trimVideo : "Choose an MP4 or WebM video with speech.")
+          : (file?.name || "Video") + " must be a nonempty MP4, MOV, MKV or WebM file up to 150 MiB.";
         return;
       }
     }
@@ -1239,10 +1329,16 @@
     if (!fields.speaker_label.value.trim()) data.delete("speaker_label");
     data.set("enable_public_records", String(automatic));
     if (!automatic) data.delete("public_record_query");
-    status.textContent = "Checking account…";
     $("inputs").disabled = true;
     const generation = owner;
     try {
+      if (cloud) {
+        status.textContent = "Preparing video…";
+        const frames = await captureFrames(data.get("video")).catch(() => []);
+        if (generation !== owner || !$("studio").open) return;
+        for (const frame of frames) data.append("frame", frame);
+      }
+      status.textContent = "Checking account…";
       const method = await api(authPath + "status");
       if (generation !== owner || !$("studio").open) return;
       if (accountChanged(method) || method.first_sign_in_confirmation_needed) {
@@ -1251,12 +1347,28 @@
         dialogOpen("account");
         return;
       }
-      status.textContent = "Uploading video…";
+      status.textContent = cloud ? "Reviewing your video and checking the records…" : "Uploading video…";
       const job = await api("/api/analyze/upload", { method: "POST", body: data });
       if (generation !== owner) return;
+      if (cloud) {
+        if (!job.consumer_read?.receipt_card || !/^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(job.receipt_card_png)) {
+          status.textContent = "We couldn’t open this review. Check your OpenAI usage before trying again.";
+          return;
+        }
+        tabVideos.set(job, URL.createObjectURL(data.get("video")));
+      }
       resetForm();
       const visible = $("studio").open;
       $("studio").close();
+      if (cloud) {
+        remember(job);
+        if (visible) {
+          $("library").close();
+          select(job);
+          moveTo("case-title");
+        }
+        return;
+      }
       if (visible) dialogOpen("library");
       else loadJobs();
       remember(job);
@@ -1264,8 +1376,14 @@
       if (generation !== owner) return;
       if (failure.status === 401 || failure.status === 403) {
         status.textContent = "Check your account, then submit the video again.";
-        await refreshAuth("Reconnect your account or use an API key.");
+        await refreshAuth(cloud ? "Check your OpenAI key and its permissions. Sign out to replace the key."
+          : "Reconnect your account or use an API key.");
         if ($("studio").open) dialogOpen("account");
+      } else if (cloud) {
+        status.textContent = failure.status === 413 ? trimVideo
+          : failure.status === 400 || failure.status === 422 ? "Check that your MP4 or WebM has clear speech and meets the file limit."
+          : failure.status === 429 ? "OpenAI’s usage limit was reached. Check your API balance or try again later."
+          : "The review didn’t finish. Check your OpenAI usage before trying again.";
       } else {
         status.textContent = failure.status === 400 || failure.status === 422
           ? "Check that each video plays, has a simple filename and meets the file limits."
@@ -1306,11 +1424,20 @@
     }
   }
 
+  function releaseVideo(job) {
+    const source = tabVideos.get(job);
+    if (source) {
+      URL.revokeObjectURL(source);
+      tabVideos.delete(job);
+    }
+  }
+
   function resetJobs() {
     owner++;
     listVersion++;
     for (const timer of polling.values()) clearTimeout(timer);
     polling.clear();
+    for (const job of jobs.values()) releaseVideo(job);
     jobs.clear();
     $("jobs").replaceChildren();
     show("activity", false);
@@ -1320,6 +1447,7 @@
   function forget(id) {
     clearTimeout(polling.get(id));
     polling.delete(id);
+    releaseVideo(jobs.get(id));
     jobs.delete(id);
     $(idFor(id))?.remove();
     if (selected?.job_id === id) clearResult();
@@ -1335,6 +1463,10 @@
 
   const idFor = id => "job-" + id;
   async function removeJob(job, action) {
+    if (tabVideos.has(job)) {
+      if (confirm("Remove the review of “" + job.filename + "” from this tab?")) forget(job.job_id);
+      return;
+    }
     const verb = active(job) ? "Cancel the review and delete" : "Delete";
     if (!confirm(verb + " “" + job.filename + "” and its files?")) return;
     const generation = owner;
@@ -1383,7 +1515,7 @@
     const pct = Math.min(100, Math.max(0, Number(job.progress_pct) || 0));
     info.textContent = stages[job.stage] || "Reviewing video";
     open.hidden = job.status !== "completed" || !job.consumer_read;
-    remove.textContent = active(job) ? "Cancel" : "Delete";
+    remove.textContent = active(job) ? "Cancel" : tabVideos.has(job) ? "Remove" : "Delete";
     remove.setAttribute("aria-label", remove.textContent + " " + name.textContent);
     progress.hidden = !active(job);
     if (job.status === "failed") {
@@ -1419,6 +1551,10 @@
 
   async function loadJobs() {
     const version = ++listVersion;
+    if (cloudMode()) {
+      jobCount();
+      return;
+    }
     $("job-state").textContent = "Checking videos…";
     try {
       const list = await api(jobsPath);
@@ -1455,6 +1591,7 @@
         ? "ChatGPT sign-in complete." : "We couldn’t confirm access to your ChatGPT plan.";
     }
     if (returned || auth?.first_sign_in_confirmation_needed) dialogOpen("account");
+    else if (location.hash === "#upload") dialogOpen("studio");
   }
 
   const data = initial("samples");
