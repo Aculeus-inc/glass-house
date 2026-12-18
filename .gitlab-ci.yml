@@ -4,9 +4,23 @@ stages:
 test_harness:
   stage: verify
   image: python:3.12-slim
+  variables:
+    GLOG_minloglevel: "2"
+    TF_CPP_MIN_LOG_LEVEL: "3"
+    UV_CACHE_DIR: "$CI_PROJECT_DIR/.cache/uv"
+  cache:
+    key: veritas-py312-v1
+    paths:
+      - .cache/uv
+      - models/face_landmarker.task
   before_script:
     - apt-get update -qq && apt-get install -y -qq ffmpeg libgl1 libglib2.0-0 > /dev/null
     - pip install -q uv
     - uv sync --frozen || uv sync
+    - |
+      if [ ! -s models/face_landmarker.task ]; then
+        mkdir -p models
+        uv run python -c "import urllib.request; urllib.request.urlretrieve('https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task', 'models/face_landmarker.task')"
+      fi
   script:
     - uv run pytest -v

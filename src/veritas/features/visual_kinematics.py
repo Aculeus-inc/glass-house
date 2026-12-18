@@ -95,6 +95,10 @@ def _rotation_matrix_to_euler(mat: np.ndarray) -> tuple[float, float, float]:
 
 
 _LANDMARKER_CACHE: dict[str, mp_vision.FaceLandmarker] = {}
+FACE_LANDMARKER_URL = (
+    "https://storage.googleapis.com/mediapipe-models/face_landmarker/"
+    "face_landmarker/float16/latest/face_landmarker.task"
+)
 
 
 def _get_landmarker(model_path: Optional[Path] = None) -> mp_vision.FaceLandmarker:
@@ -102,6 +106,17 @@ def _get_landmarker(model_path: Optional[Path] = None) -> mp_vision.FaceLandmark
     key = str(mpath)
     if key in _LANDMARKER_CACHE:
         return _LANDMARKER_CACHE[key]
+    if not mpath.exists() and model_path is None:
+        import urllib.request
+
+        mpath.parent.mkdir(parents=True, exist_ok=True)
+        tmp_path = mpath.with_suffix(".task.tmp")
+        try:
+            urllib.request.urlretrieve(FACE_LANDMARKER_URL, tmp_path)
+            if tmp_path.stat().st_size > 100_000:
+                tmp_path.replace(mpath)
+        except Exception:
+            tmp_path.unlink(missing_ok=True)
     if not mpath.exists():
         raise FileNotFoundError(
             f"MediaPipe FaceLandmarker model missing at {mpath}. "
