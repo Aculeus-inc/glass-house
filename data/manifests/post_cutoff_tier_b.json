@@ -1,0 +1,134 @@
+[
+  {
+    "clip_id": "pc26_betrayal_s1_c1_truth",
+    "dataset": "post_cutoff_2026_bluff",
+    "tier": "tier_b_post_cutoff",
+    "domain": "two_truths_and_a_lie",
+    "speaker_id": "pc26_gloucester_cast1",
+    "label": 0,
+    "video_path": "data/videos/post_cutoff/pc26_betrayal_s1_c1_truth.mp4",
+    "duration_seconds": 3.9,
+    "transcript": "I have watched Killers of the Flower Moon with Ed Sheeran.",
+    "source_url": "https://www.youtube.com/watch?v=q_jpXP6UYMA&t=22s",
+    "source_date": "2026-07-02",
+    "baseline_window": null,
+    "target_window": null,
+    "confounder_tags": [
+      "post_cutoff_zero_contamination",
+      "trained_stage_actor"
+    ],
+    "memorization_quarantined": false,
+    "quarantine_reason": null,
+    "notes": "Strictly post-2026-05-18 (uploaded 2026-07-02), pre-reveal trimmed, verbatim reveal verified in subtitles."
+  },
+  {
+    "clip_id": "pc26_betrayal_s1_c2_lie",
+    "dataset": "post_cutoff_2026_bluff",
+    "tier": "tier_b_post_cutoff",
+    "domain": "two_truths_and_a_lie",
+    "speaker_id": "pc26_gloucester_cast1",
+    "label": 1,
+    "video_path": "data/videos/post_cutoff/pc26_betrayal_s1_c2_lie.mp4",
+    "duration_seconds": 2.2667,
+    "transcript": "I have done CrossFit with John Krasinski.",
+    "source_url": "https://www.youtube.com/watch?v=q_jpXP6UYMA&t=26s",
+    "source_date": "2026-07-02",
+    "baseline_window": null,
+    "target_window": null,
+    "confounder_tags": [
+      "post_cutoff_zero_contamination",
+      "trained_stage_actor"
+    ],
+    "memorization_quarantined": false,
+    "quarantine_reason": null,
+    "notes": "Strictly post-2026-05-18 (uploaded 2026-07-02), pre-reveal trimmed, verbatim reveal verified in subtitles."
+  },
+  {
+    "clip_id": "pc26_betrayal_s1_c3_truth",
+    "dataset": "post_cutoff_2026_bluff",
+    "tier": "tier_b_post_cutoff",
+    "domain": "two_truths_and_a_lie",
+    "speaker_id": "pc26_gloucester_cast1",
+    "label": 0,
+    "video_path": "data/videos/post_cutoff/pc26_betrayal_s1_c3_truth.mp4",
+    "duration_seconds": 3.4667,
+    "transcript": "And I've hung out on the beach with Jennifer Lawrence.",
+    "source_url": "https://www.youtube.com/watch?v=q_jpXP6UYMA&t=28s",
+    "source_date": "2026-07-02",
+    "baseline_window": null,
+    "target_window": null,
+    "confounder_tags": [
+      "post_cutoff_zero_contamination",
+      "trained_stage_actor"
+    ],
+    "memorization_quarantined": false,
+    "quarantine_reason": null,
+    "notes": "Strictly post-2026-05-18 (uploaded 2026-07-02), pre-reveal trimmed, verbatim reveal verified in subtitles."
+  },
+  {
+    "clip_id": "pc26_betrayal_s2_c1_lie",
+    "dataset": "post_cutoff_2026_bluff",
+    "tier": "tier_b_post_cutoff",
+    "domain": "two_truths_and_a_lie",
+    "speaker_id": "pc26_gloucester_cast2",
+    "label": 1,
+    "video_path": "data/videos/post_cutoff/pc26_betrayal_s2_c1_lie.mp4",
+    "duration_seconds": 3.2333,
+    "transcript": "Technically, I was born in international waters.",
+    "source_url": "https://www.youtube.com/watch?v=q_jpXP6UYMA&t=45s",
+    "source_date": "2026-07-02",
+    "baseline_window": null,
+    "target_window": null,
+    "confounder_tags": [
+      "post_cutoff_zero_contamination",
+      "trained_stage_actor"
+    ],
+    "memorization_quarantined": false,
+    "quarantine_reason": null,
+    "notes": "Strictly post-2026-05-18 (uploaded 2026-07-02), pre-reveal trimmed, verbatim reveal verified in subtitles."
+  },
+  {
+    "clip_id": "pc26_betrayal_s2_c2_truth",
+    "dataset": "post_cutoff_2026_bluff",
+    "tier": "tier_b_post_cutoff",
+    "domain": "two_truths_and_a_lie",
+    "speaker_id": "pc26_gloucester_cast2",
+    "label": 0,
+    "video_path": "data/videos/post_cutoff/pc26_betrayal_s2_c2_truth.mp4",
+    "duration_seconds": 2.8667,
+    "transcript": "I can swallow my own tongue.",
+    "source_url": "https://www.youtube.com/watch?v=q_jpXP6UYMA&t=49s",
+    "source_date": "2026-07-02",
+    "baseline_window": null,
+    "target_window": null,
+    "confounder_tags": [
+      "post_cutoff_zero_contamination",
+      "trained_stage_actor"
+    ],
+    "memorization_quarantined": false,
+    "quarantine_reason": null,
+    "notes": "Strictly post-2026-05-18 (uploaded 2026-07-02), pre-reveal trimmed, verbatim reveal verified in subtitles."
+  },
+  {
+    "clip_id": "pc26_betrayal_s2_c3_truth",
+    "dataset": "post_cutoff_2026_bluff",
+    "tier": "tier_b_post_cutoff",
+    "domain": "two_truths_and_a_lie",
+    "speaker_id": "pc26_gloucester_cast2",
+    "label": 0,
+    "video_path": "data/videos/post_cutoff/pc26_betrayal_s2_c3_truth.mp4",
+    "duration_seconds": 5.2,
+    "transcript": "And uh I'm the only person in my entire family that is right-handed.",
+    "source_url": "https://www.youtube.com/watch?v=q_jpXP6UYMA&t=52s",
+    "source_date": "2026-07-02",
+    "baseline_window": null,
+    "target_window": null,
+    "confounder_tags": [
+      "post_cutoff_zero_contamination",
+      "trained_stage_actor"
+    ],
+    "memorization_quarantined": false,
+    "quarantine_reason": null,
+    "notes": "Strictly post-2026-05-18 (uploaded 2026-07-02), pre-reveal trimmed, verbatim reveal verified in subtitles."
+  }
+]

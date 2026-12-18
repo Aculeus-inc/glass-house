@@ -1,0 +1,14 @@
+{
+  "timestamp_utc": "2026-12-18T13:18:00Z",
+  "model": "gpt-6.3-astra",
+  "status": "blocked_auth_401",
+  "error": "openai.AuthenticationError: Error code: 401 - Incorrect API key provided (local env OPENAI_API_KEY ending in REMA).",
+  "action_required": "Set a valid OPENAI_API_KEY in environment or .env and re-run `uv run python scripts/day0_probe.py`.",
+  "synthetic_av_clip_generated": "artifacts/day0_probe_clip.mp4",
+  "sdk_schema_verified": {
+    "openai_version": "3.73.0",
+    "client_video_read_supported": true,
+    "structured_outputs_supported": true,
+    "logprobs_include_field": "message.output_text.logprobs"
+  }
+}

@@ -1,0 +1,33 @@
+[project]
+name = "veritas"
+version = "0.1.0"
+description = "Contamination-proof multimodal video deception-signal benchmark, calibrated confidence engine, and forensic workbench powered by GPT-6.3 Astra"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "av>=19.1.0",
+    "fastapi>=0.115.0",
+    "lightgbm>=4.7.0",
+    "mediapipe>=1.4.0",
+    "numpy>=2.0.0",
+    "openai>=3.73.0",
+    "opencv-python-headless>=4.10.0",
+    "pillow>=11.0.0",
+    "pydantic>=2.10.0",
+    "pytest>=8.3.0",
+    "scikit-learn>=1.6.0",
+    "scipy>=1.14.0",
+    "soundfile>=0.13.0",
+    "uvicorn>=0.34.0",
+    "yt-dlp>=2026.12.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/veritas"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

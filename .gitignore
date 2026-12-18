@@ -1,0 +1,32 @@
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Local secrets & env
+.env
+.env.*
+
+# Heavy binary media, raw datasets, and model weights (tracked via manifests/hashes only)
+artifacts/
+data/raw/
+data/videos/
+data/cache/
+models/*.task
+*.mp4
+*.mkv
+*.webm
+*.mov
+*.avi
+*.wav
+*.mp3
+*.m4a
+*.pcm
+*.zip
+
+# Keep reports & manifests tracked
+!reports/**
+!data/manifests/**

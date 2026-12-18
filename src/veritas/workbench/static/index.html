@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VERITAS — Forensic Deception-Signal & Calibration Workbench</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #121722;
+      --panel-alt: #171e2c;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #eef2f8;
+      --muted: #8b97ad;
+      --truth: #22c55e;
+      --truth-bg: rgba(34, 197, 94, 0.14);
+      --decept: #ef4444;
+      --decept-bg: rgba(239, 68, 68, 0.15);
+      --abstain: #f59e0b;
+      --abstain-bg: rgba(245, 158, 11, 0.15);
+      --cyan: #38bdf8;
+      --cyan-bg: rgba(56, 189, 248, 0.14);
+      --mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 14, 20, 0.92);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .brand span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .tab-btn.active {
+      background: var(--panel-alt);
+      color: var(--text);
+      border-color: var(--cyan);
+    }
+    .notice-bar {
+      background: #101521;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 24px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+    .pill-truth { color: var(--truth); background: var(--truth-bg); }
+    .pill-decept { color: var(--decept); background: var(--decept-bg); }
+    .pill-abstain { color: var(--abstain); background: var(--abstain-bg); }
+    .pill-cyan { color: var(--cyan); background: var(--cyan-bg); }
+    .pill-muted { color: var(--muted); background: rgba(255,255,255,0.06); }
+
+    /* Layout */
+    .workbench {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      min-height: calc(100vh - 96px);
+    }
+    .sidebar {
+      border-right: 1px solid var(--border);
+      background: var(--panel);
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 96px);
+    }
+    .sidebar-controls {
+      padding: 14px;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      gap: 8px;
+    }
+    .sidebar-controls select, .sidebar-controls input {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 12px;
+    }
+    .clip-list {
+      overflow-y: auto;
+      flex: 1;
+    }
+    .clip-item {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .clip-item:hover { background: rgba(255,255,255,0.03); }
+    .clip-item.selected {
+      background: var(--panel-alt);
+      border-left: 3px solid var(--cyan);
+      padding-left: 11px;
+    }
+    .clip-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .clip-id {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .clip-meta {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Main Inspector */
+    .inspector {
+      padding: 20px 24px;
+      overflow-y: auto;
+      max-height: calc(100vh - 96px);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .top-grid {
+      display: grid;
+      grid-template-columns: minmax(340px, 1.15fr) minmax(300px, 0.85fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .card-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    video {
+      width: 100%;
+      max-height: 340px;
+      background: #000;
+      border-radius: 8px;
+      display: block;
+    }
+
+    /* Interactive Cue Timeline (multi-lane to prevent overlap) */
+    .timeline-wrap {
+      margin-top: 12px;
+    }
+    .timeline-bar {
+      position: relative;
+      min-height: 44px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      padding: 4px 0;
+    }
+    .cue-marker {
+      position: absolute;
+      height: 11px;
+      border-radius: 3px;
+      cursor: pointer;
+      opacity: 0.88;
+      border: 1px solid rgba(0, 0, 0, 0.35);
+      transition: transform 0.1s, opacity 0.1s;
+    }
+    .cue-marker:hover { opacity: 1; transform: scaleY(1.25); z-index: 5; }
+    .cue-marker.visual { background: var(--cyan); }
+    .cue-marker.acoustic { background: #a855f7; }
+    .cue-marker.cross_modal { background: var(--decept); }
+    .cue-marker.verbal { background: var(--truth); }
+    .playhead {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #fff;
+      pointer-events: none;
+    }
+
+    /* Calibrated Confidence Ruler */
+    .prob-headline {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .prob-num {
+      font-family: var(--mono);
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .ruler {
+      position: relative;
+      height: 22px;
+      background: linear-gradient(90deg, rgba(34,197,94,0.22) 0%, rgba(245,158,11,0.18) 42%, rgba(245,158,11,0.18) 58%, rgba(239,68,68,0.25) 100%);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin: 10px 0 6px;
+    }
+    .ruler-ci {
+      position: absolute;
+      top: 4px;
+      height: 12px;
+      background: rgba(56, 189, 248, 0.42);
+      border: 1px solid var(--cyan);
+      border-radius: 3px;
+    }
+    .ruler-point {
+      position: absolute;
+      top: -2px;
+      width: 4px;
+      height: 24px;
+      background: #fff;
+      border-radius: 2px;
+      transform: translateX(-2px);
+    }
+    .ruler-labels {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .kv {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+    .kv label { display: block; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .kv span { font-family: var(--mono); font-size: 13px; font-weight: 600; }
+
+    /* Evidence Deck */
+    .evidence-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 18px;
+    }
+    .cue-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: border-color 0.12s;
+    }
+    .cue-card:hover { border-color: var(--cyan); }
+    .cue-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .cue-thumbs {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .cue-thumbs img {
+      height: 68px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      object-fit: cover;
+    }
+    .defense-box {
+      background: rgba(245, 158, 11, 0.07);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .transcript-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 13px;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+    }
+
+    /* Leaderboard view */
+    .leaderboard-view {
+      padding: 24px;
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th {
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: var(--panel-alt);
+    }
+    .hidden { display: none !important; }
+    .empty-state {
+      color: var(--muted);
+      padding: 28px;
+      text-align: center;
+    }
+    @media (max-width: 980px) {
+      .workbench { grid-template-columns: 1fr; }
+      .top-grid, .evidence-grid { grid-template-columns: 1fr; }
+      .sidebar, .inspector { max-height: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>VERITAS</h1>
+      <span>Calibrated Audiovisual Deception-Signal &amp; Falsification Workbench</span>
+    </div>
+    <div class="nav-tabs">
+      <button class="tab-btn active" id="tab-inspector" onclick="switchTab('inspector')">Forensic Inspector</button>
+      <button class="tab-btn" id="tab-leaderboard" onclick="switchTab('leaderboard')">Tournament Leaderboard &amp; Gate</button>
+    </div>
+  </header>
+
+  <div class="notice-bar">
+    <div id="lawful-notice">Loading scope &amp; system telemetry...</div>
+    <div id="api-status-badge"></div>
+  </div>
+
+  <!-- VIEW 1: FORENSIC INSPECTOR -->
+  <div id="view-inspector" class="workbench">
+    <aside class="sidebar">
+      <div class="sidebar-controls">
+        <select id="contender-select" onchange="reloadClips()"></select>
+        <select id="dataset-select" onchange="reloadClips()">
+          <option value="">All datasets</option>
+        </select>
+        <select id="tier-select" onchange="reloadClips()">
+          <option value="">All tiers</option>
+          <option value="tier_a_public">Tier A — Public Cross-Domain</option>
+          <option value="tier_b_post_cutoff">Tier B — Post-Cutoff Zero-Contamination</option>
+          <option value="tier_c_hard_negative">Tier C — Hard-Negative Stress Controls</option>
+        </select>
+        <input id="search-input" type="text" placeholder="Filter by clip or speaker ID..." oninput="renderClipList()" />
+      </div>
+      <div id="clip-list" class="clip-list"></div>
+    </aside>
+
+    <main id="inspector-main" class="inspector">
+      <div class="empty-state">Select a benchmark clip from the left rail to inspect calibrated confidence, conformal intervals, verified frame crops, and benign counter-explanations.</div>
+    </main>
+  </div>
+
+  <!-- VIEW 2: TOURNAMENT LEADERBOARD -->
+  <div id="view-leaderboard" class="leaderboard-view hidden">
+    <div class="card">
+      <div class="card-title">
+        <span>VERITAS 5-Contender Scientific Tournament &amp; Automated Rejection Gate</span>
+        <span id="lb-meta" class="pill pill-cyan"></span>
+      </div>
+      <div id="lb-table-wrap"></div>
+    </div>
+    <div class="card" style="margin-top: 18px;">
+      <div class="card-title"><span>Cross-Domain (Leave-One-Dataset-Out) &amp; Gate Audit Details</span></div>
+      <div id="lb-details"></div>
+    </div>
+  </div>
+
+  <script>
+    let allClips = [];
+    let selectedClipId = null;
+
+    function switchTab(tab) {
+      document.getElementById('tab-inspector').classList.toggle('active', tab === 'inspector');
+      document.getElementById('tab-leaderboard').classList.toggle('active', tab === 'leaderboard');
+      document.getElementById('view-inspector').classList.toggle('hidden', tab !== 'inspector');
+      document.getElementById('view-leaderboard').classList.toggle('hidden', tab !== 'leaderboard');
+      if (tab === 'leaderboard') loadLeaderboard();
+    }
+
+    function decisionPill(dec) {
+      if (dec === 'DECEPTIVE') return '<span class="pill pill-decept">DECEPTIVE</span>';
+      if (dec === 'TRUTHFUL') return '<span class="pill pill-truth">TRUTHFUL</span>';
+      return '<span class="pill pill-abstain">ABSTAIN</span>';
+    }
+
+    function labelPill(lbl) {
+      return lbl === 1
+        ? '<span class="pill pill-decept">GT: DECEPTIVE</span>'
+        : '<span class="pill pill-truth">GT: TRUTHFUL</span>';
+    }
+
+    async function init() {
+      const status = await (await fetch('/api/status')).json();
+      document.getElementById('lawful-notice').textContent = status.lawful_use_notice;
+
+      const day0Status = status.day0_probe?.status || 'untested';
+      const badge = document.getElementById('api-status-badge');
+      if (day0Status === 'blocked_auth_401') {
+        badge.innerHTML = '<span class="pill pill-abstain">ASTRA 6.3 API: 401 KEY ROTATION NEEDED</span> <span class="pill pill-cyan">LOCAL BASELINE 1 LIVE</span>';
+      } else {
+        badge.innerHTML = `<span class="pill pill-cyan">${status.n_clips} CLIPS · ${status.n_speakers} SPEAKERS</span>`;
+      }
+
+      const cSel = document.getElementById('contender-select');
+      cSel.innerHTML = (status.contenders_available || []).map(c => `<option value="${c}">${c}</option>`).join('') || '<option value="">No predictions yet</option>';
+
+      const dSel = document.getElementById('dataset-select');
+      (status.datasets || []).forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d;
+        opt.textContent = d;
+        dSel.appendChild(opt);
+      });
+
+      await reloadClips();
+      await loadLeaderboard();
+    }
+
+    async function reloadClips() {
+      const c = document.getElementById('contender-select').value;
+      const d = document.getElementById('dataset-select').value;
+      const t = document.getElementById('tier-select').value;
+      const qs = new URLSearchParams();
+      if (c) qs.set('contender_id', c);
+      if (d) qs.set('dataset', d);
+      if (t) qs.set('tier', t);
+      allClips = await (await fetch('/api/clips?' + qs.toString())).json();
+      renderClipList();
+      if (allClips.length > 0 && (!selectedClipId || !allClips.some(x => x.clip_id === selectedClipId))) {
+        selectClip(allClips[0].clip_id);
+      }
+    }
+
+    function renderClipList() {
+      const q = (document.getElementById('search-input').value || '').toLowerCase();
+      const filtered = allClips.filter(c =>
+        c.clip_id.toLowerCase().includes(q) ||
+        c.speaker_id.toLowerCase().includes(q) ||
+        c.dataset.toLowerCase().includes(q)
+      );
+      const wrap = document.getElementById('clip-list');
+      if (!filtered.length) {
+        wrap.innerHTML = '<div class="empty-state">No matching clips.</div>';
+        return;
+      }
+      wrap.innerHTML = filtered.map(c => {
+        const p = c.prediction_summary;
+        const probTxt = p && p.calibrated_prob !== null ? `${(p.calibrated_prob * 100).toFixed(1)}%` : '—';
+        const decHtml = p ? decisionPill(p.decision) : '<span class="pill pill-muted">PENDING</span>';
+        const tierBadge = c.tier === 'tier_c_hard_negative' ? '<span class="pill pill-abstain">STRESS CTRL</span>' : '';
+        return `
+          <div class="clip-item ${c.clip_id === selectedClipId ? 'selected' : ''}" onclick="selectClip('${c.clip_id}')">
+            <div class="clip-item-top">
+              <span class="clip-id">${c.clip_id}</span>
+              ${decHtml}
+            </div>
+            <div class="clip-meta">
+              <span>${c.dataset} · ${c.speaker_id} · ${c.duration_seconds.toFixed(1)}s</span>
+              <span>P(dec)=${probTxt}</span>
+            </div>
+            <div style="margin-top:4px; display:flex; gap:5px; flex-wrap:wrap;">
+              ${labelPill(c.label)} ${tierBadge}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function selectClip(clipId) {
+      selectedClipId = clipId;
+      renderClipList();
+      const c = document.getElementById('contender-select').value;
+      const qs = c ? `?contender_id=${encodeURIComponent(c)}` : '';
+      const data = await (await fetch(`/api/clips/${encodeURIComponent(clipId)}${qs}`)).json();
+      renderInspector(data);
+    }
+
+    function jumpTo(sec) {
+      const v = document.getElementById('main-video');
+      if (v) {
+        v.currentTime = Math.max(0, sec);
+        v.play().catch(() => {});
+      }
+    }
+
+    function renderInspector(data) {
+      const clip = data.clip;
+      const pred = data.prediction;
+      const tel = data.local_telemetry;
+      const main = document.getElementById('inspector-main');
+
+      const prob = pred?.calibrated_prob ?? pred?.raw_score ?? 0.5;
+      const ciLo = pred?.ci_low ?? Math.max(0, prob - 0.15);
+      const ciHi = pred?.ci_high ?? Math.min(1, prob + 0.15);
+      const dur = Math.max(clip.duration_seconds, 0.5);
+
+      // Greedy interval lane packing so overlapping cue windows never occlude one another
+      const laneEnds = [];
+      const sortedCues = (pred?.cues || []).slice().sort((a, b) => a.start_s - b.start_s);
+      const positionedMarkers = sortedCues.map((cue) => {
+        let lane = laneEnds.findIndex(endT => endT <= cue.start_s + 0.02);
+        if (lane === -1) {
+          lane = laneEnds.length;
+          laneEnds.push(cue.end_s);
+        } else {
+          laneEnds[lane] = cue.end_s;
+        }
+        const left = Math.min(97.5, (cue.start_s / dur) * 100);
+        const width = Math.max(2.5, ((cue.end_s - cue.start_s) / dur) * 100);
+        const topPx = 5 + lane * 14;
+        return `<div class="cue-marker ${cue.channel}" style="top:${topPx}px;left:${left}%;width:${Math.min(width, 100-left)}%;" title="[${cue.start_s.toFixed(2)}s-${cue.end_s.toFixed(2)}s] ${cue.cue_type}" onclick="jumpTo(${cue.start_s})"></div>`;
+      });
+      const timelineHeight = Math.max(40, 10 + Math.max(1, laneEnds.length) * 14);
+      const markersHtml = positionedMarkers.join('');
+
+      const cuesHtml = (pred?.cues || []).length
+        ? pred.cues.map(cue => {
+            const vBadge = cue.verified === true
+              ? '<span class="pill pill-truth">VERIFIED</span>'
+              : (cue.verified === false ? '<span class="pill pill-decept">UNVERIFIED</span>' : '<span class="pill pill-muted">UNAUDITED</span>');
+            const thumbs = (cue.frame_artifact_paths || []).map(p =>
+              `<img src="/api/artifact?path=${encodeURIComponent(p)}" alt="Verified frame crop" />`
+            ).join('');
+            return `
+              <div class="cue-card" onclick="jumpTo(${cue.start_s})">
+                <div class="cue-head">
+                  <div>
+                    <span class="pill pill-cyan">${cue.channel}</span>
+                    <strong style="margin-left:6px;">${cue.cue_type}</strong>
+                    <span style="font-family:var(--mono); color:var(--muted); font-size:12px; margin-left:6px;">[${cue.start_s.toFixed(2)}s – ${cue.end_s.toFixed(2)}s]</span>
+                  </div>
+                  ${vBadge}
+                </div>
+                <div style="font-size:13px; color:#dce4f0;">${cue.description}</div>
+                <div style="font-size:12px; color:var(--muted); margin-top:4px;"><strong>Benign alt:</strong> ${cue.benign_alternative}</div>
+                ${cue.verification_note ? `<div style="font-size:11px; color:var(--muted); margin-top:3px;">Grounding check: ${cue.verification_note}</div>` : ''}
+                ${thumbs ? `<div class="cue-thumbs">${thumbs}</div>` : ''}
+              </div>
+            `;
+          }).join('')
+        : '<div class="empty-state">No timestamped cues emitted for this clip.</div>';
+
+      const f = tel?.features || {};
+      const telemetryHtml = tel ? `
+        <div class="kv-grid">
+          <div class="kv"><label>Face Visibility</label><span>${((f.vis_face_detected_ratio || 0) * 100).toFixed(0)}%</span></div>
+          <div class="kv"><label>Blink Rate / Burst</label><span>${(f.vis_blink_rate_per_min || 0).toFixed(1)}/m (max ${(f.vis_blink_burst_max_5s || 0).toFixed(0)})</span></div>
+          <div class="kv"><label>Smile Asymmetry</label><span>${(f.vis_smile_asymmetry_mean || 0).toFixed(3)}</span></div>
+          <div class="kv"><label>Head Freeze Ratio</label><span>${((f.vis_head_freeze_ratio || 0) * 100).toFixed(0)}%</span></div>
+          <div class="kv"><label>Pitch F0 Mean ± Std</label><span>${(f.ac_f0_mean_hz || 0).toFixed(0)} ± ${(f.ac_f0_std_hz || 0).toFixed(1)} Hz</span></div>
+          <div class="kv"><label>Jitter / Shimmer</label><span>${(f.ac_jitter_rel || 0).toFixed(4)} / ${(f.ac_shimmer_rel || 0).toFixed(4)}</span></div>
+          <div class="kv"><label>Pause Rate / Max</label><span>${(f.ac_pause_count_per_min || 0).toFixed(1)}/m (${(f.ac_pause_max_s || 0).toFixed(2)}s)</span></div>
+          <div class="kv"><label>AV Sync Corr / Lag</label><span>${(f.xm_av_motion_rms_corr || 0).toFixed(3)} (${(f.xm_av_lag_peak_s || 0).toFixed(2)}s)</span></div>
+        </div>
+      ` : '<div class="empty-state">Local feature telemetry not cached yet.</div>';
+
+      main.innerHTML = `
+        <div class="top-grid">
+          <div class="card">
+            <div class="card-title">
+              <span>${clip.clip_id} · ${clip.domain} · Speaker ${clip.speaker_id}</span>
+              <div>${labelPill(clip.label)}</div>
+            </div>
+            <video id="main-video" controls preload="metadata" src="/api/video/${encodeURIComponent(clip.clip_id)}"></video>
+            <div class="timeline-wrap">
+              <div style="font-size:11px; color:var(--muted); margin-bottom:4px; display:flex; justify-content:space-between;">
+                <span>Auditable Cue Timeline (click markers to jump)</span>
+                <span>0.0s – ${dur.toFixed(1)}s</span>
+              </div>
+              <div class="timeline-bar" id="timeline-bar" style="height:${timelineHeight}px;">
+                ${markersHtml}
+                <div class="playhead" id="playhead" style="left:0%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>Calibrated Deception-Signal Posterior</span>
+              ${pred ? decisionPill(pred.decision) : '<span class="pill pill-muted">NO PREDICTION</span>'}
+            </div>
+            <div class="prob-headline">
+              <div class="prob-num">${(prob * 100).toFixed(1)}%</div>
+              <div style="text-align:right; font-family:var(--mono); font-size:12px; color:var(--muted);">
+                80% Conformal Band: [${(ciLo * 100).toFixed(1)}%, ${(ciHi * 100).toFixed(1)}%]<br/>
+                Raw Score: ${pred ? (pred.raw_score * 100).toFixed(1) + '%' : '—'}
+                ${pred?.logit_score !== null && pred?.logit_score !== undefined ? ' · Logit: ' + (pred.logit_score * 100).toFixed(1) + '%' : ''}
+              </div>
+            </div>
+            <div class="ruler">
+              <div class="ruler-ci" style="left:${ciLo * 100}%; width:${Math.max(2, (ciHi - ciLo) * 100)}%;"></div>
+              <div class="ruler-point" style="left:${prob * 100}%;"></div>
+            </div>
+            <div class="ruler-labels">
+              <span>0% Truthful</span>
+              <span>50% Abstain Zone</span>
+              <span>100% Deceptive</span>
+            </div>
+
+            <div class="kv-grid">
+              <div class="kv"><label>Contender</label><span>${pred?.contender_id || '—'}</span></div>
+              <div class="kv"><label>API Cost / Latency</label><span>$${(pred?.cost_usd || 0).toFixed(4)} / ${(pred?.latency_seconds || 0).toFixed(2)}s</span></div>
+              <div class="kv"><label>Peak Input Tokens</label><span>${(pred?.peak_request_input_tokens || 0).toLocaleString()} (&lt;272K)</span></div>
+              <div class="kv"><label>Confounder Tags</label><span>${(clip.confounder_tags || []).join(', ') || 'none'}</span></div>
+            </div>
+            <div style="margin-top:12px; font-size:13px; color:#dce4f0;">${pred?.summary || ''}</div>
+          </div>
+        </div>
+
+        <div class="evidence-grid">
+          <div class="card">
+            <div class="card-title">
+              <span>Verified Timestamped Audiovisual Cues</span>
+              <span class="pill pill-cyan">${(pred?.cues || []).length} cues</span>
+            </div>
+            <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+              <strong>Within-Subject Baseline:</strong> ${pred?.within_subject_baseline_summary || 'Not logged.'}
+            </div>
+            ${cuesHtml}
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:18px;">
+            <div class="card">
+              <div class="card-title"><span>Defense Steel-Man (Strongest Benign Alternative)</span></div>
+              <div class="defense-box">${pred?.strongest_benign_explanation || 'No benign alternative recorded.'}</div>
+              <div class="card-title" style="margin-top:14px;"><span>Local 15-30fps FACS &amp; 100Hz Prosody Telemetry</span></div>
+              ${telemetryHtml}
+            </div>
+            <div class="card">
+              <div class="card-title"><span>Transcript &amp; Provenance</span></div>
+              <div class="transcript-box">${clip.transcript || 'No transcript stored for this clip.'}</div>
+              <div style="font-size:11px; color:var(--muted); margin-top:8px;">
+                Date: ${clip.source_date || 'unknown'} · Tier: ${clip.tier} · ${clip.notes || ''}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const vid = document.getElementById('main-video');
+      const ph = document.getElementById('playhead');
+      if (vid && ph) {
+        vid.addEventListener('timeupdate', () => {
+          ph.style.left = `${Math.min(100, (vid.currentTime / dur) * 100)}%`;
+        });
+      }
+    }
+
+    async function loadLeaderboard() {
+      const lb = await (await fetch('/api/leaderboard')).json();
+      const meta = document.getElementById('lb-meta');
+      meta.textContent = lb.n_clips
+        ? `${lb.n_clips} clips · ${lb.n_speakers} speakers · $${(lb.total_api_spend_usd || 0).toFixed(4)} spend`
+        : 'No run logged yet';
+
+      const wrap = document.getElementById('lb-table-wrap');
+      if (!lb.contenders || !lb.contenders.length) {
+        wrap.innerHTML = '<div class="empty-state">Run `uv run python scripts/run_tournament.py` to populate leaderboard results.</div>';
+        return;
+      }
+
+      const rows = lb.contenders.map(m => {
+        const auc = m.auroc_uncontaminated !== null ? m.auroc_uncontaminated.toFixed(3) : 'n/a';
+        const ci = (m.auroc_ci_low !== null && m.auroc_ci_high !== null)
+          ? ` (${m.auroc_ci_low.toFixed(2)}–${m.auroc_ci_high.toFixed(2)})` : '';
+        const sa = m.selective_accuracy_at_coverage || {};
+        const saStr = `${sa['30%'] ?? '—'} / ${sa['50%'] ?? '—'} / ${sa['100%'] ?? '—'}`;
+        const fpr = m.hard_negative_fpr !== null ? (m.hard_negative_fpr * 100).toFixed(1) + '%' : 'n/a';
+        const grd = m.grounding_verified_rate !== null ? (m.grounding_verified_rate * 100).toFixed(1) + '%' : 'n/a';
+        const gate = m.gate_passed
+          ? '<span class="pill pill-truth">PASS</span>'
+          : '<span class="pill pill-decept">FAIL</span>';
+        return `
+          <tr>
+            <td><strong>${m.contender_id}</strong></td>
+            <td>${auc}${ci}</td>
+            <td>${m.ece_uncontaminated !== null ? m.ece_uncontaminated.toFixed(3) : 'n/a'}</td>
+            <td>${m.brier_skill_score !== null ? (m.brier_skill_score >= 0 ? '+' : '') + m.brier_skill_score.toFixed(3) : 'n/a'}</td>
+            <td>${saStr}</td>
+            <td>${fpr}</td>
+            <td>${grd}</td>
+            <td>$${(m.cost_per_video_minute_usd || 0).toFixed(3)}</td>
+            <td>${gate}</td>
+          </tr>
+        `;
+      }).join('');
+
+      wrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Contender</th>
+              <th>AUROC (95% CI)</th>
+              <th>ECE (&le;0.05)</th>
+              <th>Brier Skill (&gt;0)</th>
+              <th>Sel Acc (30/50/100%)</th>
+              <th>Stress FPR (&le;15%)</th>
+              <th>Grounding (&ge;95%)</th>
+              <th>$/min</th>
+              <th>Gate</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+
+      const details = document.getElementById('lb-details');
+      let html = '';
+      lb.contenders.forEach(m => {
+        const ds = Object.entries(m.auroc_by_dataset || {}).map(([k, v]) => `${k}: ${v ?? 'n/a'}`).join(' · ');
+        const fails = (m.gate_failures || []).map(f => `<li style="color:var(--decept);">${f}</li>`).join('');
+        html += `
+          <div style="margin-bottom:14px;">
+            <div><strong>${m.contender_id}</strong> — Per-dataset AUROC: <span style="font-family:var(--mono); color:var(--cyan);">${ds || 'none'}</span></div>
+            ${fails ? `<ul style="margin:6px 0 0 18px; font-size:12px;">${fails}</ul>` : '<div style="color:var(--truth); font-size:12px; margin-top:4px;">All rejection gates passed.</div>'}
+          </div>
+        `;
+      });
+      const lodo = lb.cross_dataset_diagnostics || {};
+      Object.entries(lodo).forEach(([k, dm]) => {
+        const ds = Object.entries(dm.auroc_by_dataset || {}).map(([dk, dv]) => `${dk}: ${dv ?? 'n/a'}`).join(' · ');
+        html += `
+          <div style="padding-top:10px; border-top:1px solid var(--border);">
+            <strong>Leave-One-Dataset-Out (${k}):</strong>
+            <span style="font-family:var(--mono); color:var(--abstain);">Overall AUROC=${dm.auroc_uncontaminated ?? 'n/a'} · ECE=${dm.ece_uncontaminated ?? 'n/a'} · Brier Skill=${dm.brier_skill_score ?? 'n/a'} · Per-dataset: ${ds}</span>
+          </div>
+        `;
+      });
+      details.innerHTML = html;
+    }
+
+    init();
+  </script>
+</body>
+</html>

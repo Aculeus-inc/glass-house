@@ -1,0 +1,12 @@
+stages:
+  - verify
+
+test_harness:
+  stage: verify
+  image: python:3.12-slim
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq ffmpeg libgl1 libglib2.0-0 > /dev/null
+    - pip install -q uv
+    - uv sync --frozen || uv sync
+  script:
+    - uv run pytest -v

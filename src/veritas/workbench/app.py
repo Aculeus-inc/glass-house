@@ -1,0 +1,198 @@
+"""FastAPI backend serving the VERITAS Forensic Workbench, video streaming, verified cue crops, and leaderboard."""
+
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+from typing import Any, Optional
+
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.staticfiles import StaticFiles
+
+from veritas.config import (
+    ARTIFACTS_DIR,
+    CACHE_DIR,
+    LAWFUL_USE_NOTICE,
+    MANIFESTS_DIR,
+    PROJECT_ROOT,
+    REPORTS_DIR,
+)
+from veritas.eval.datasets import load_all_manifests
+from veritas.schemas import ClipRecord
+
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+
+
+def create_app(
+    manifests_dir: Path = MANIFESTS_DIR,
+    reports_dir: Path = REPORTS_DIR,
+    artifacts_dir: Path = ARTIFACTS_DIR,
+    cache_dir: Path = CACHE_DIR,
+) -> FastAPI:
+    app = FastAPI(title="VERITAS Forensic Workbench", version="0.1.0")
+    if STATIC_DIR.exists():
+        app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+    def _load_clips_map() -> dict[str, ClipRecord]:
+        clips = load_all_manifests(manifests_dir)
+        for c in clips:
+            if c.label == 0 and "high_stakes_courtroom_stress" in c.confounder_tags:
+                c.tier = "tier_c_hard_negative"
+        return {c.clip_id: c for c in clips}
+
+    def _load_predictions(contender_id: str) -> dict[str, dict[str, Any]]:
+        pfile = reports_dir / "predictions" / f"{contender_id}.json"
+        if not pfile.exists():
+            return {}
+        items = json.loads(pfile.read_text(encoding="utf-8"))
+        return {item["clip_id"]: item for item in items}
+
+    @app.get("/", response_class=HTMLResponse)
+    def index() -> HTMLResponse:
+        idx_file = STATIC_DIR / "index.html"
+        if not idx_file.exists():
+            raise HTTPException(status_code=404, detail="Workbench UI not found")
+        return HTMLResponse(idx_file.read_text(encoding="utf-8"))
+
+    @app.get("/api/status")
+    def get_status() -> dict[str, Any]:
+        day0 = {}
+        day0_path = reports_dir / "day0_probe_report.json"
+        if day0_path.exists():
+            day0 = json.loads(day0_path.read_text(encoding="utf-8"))
+        preds_dir = reports_dir / "predictions"
+        contenders = sorted(p.stem for p in preds_dir.glob("*.json")) if preds_dir.exists() else []
+        clips = _load_clips_map()
+        return {
+            "lawful_use_notice": LAWFUL_USE_NOTICE,
+            "n_clips": len(clips),
+            "n_speakers": len({c.speaker_id for c in clips.values()}),
+            "datasets": sorted({c.dataset for c in clips.values()}),
+            "contenders_available": contenders,
+            "openai_key_present": bool(os.environ.get("OPENAI_API_KEY")),
+            "day0_probe": day0,
+        }
+
+    @app.get("/api/leaderboard")
+    def get_leaderboard() -> dict[str, Any]:
+        lb_path = reports_dir / "leaderboard.json"
+        if not lb_path.exists():
+            return {"contenders": [], "cross_dataset_diagnostics": {}, "note": "No tournament run yet."}
+        return json.loads(lb_path.read_text(encoding="utf-8"))
+
+    @app.get("/api/clips")
+    def list_clips(
+        contender_id: Optional[str] = Query(default=None),
+        dataset: Optional[str] = Query(default=None),
+        tier: Optional[str] = Query(default=None),
+    ) -> list[dict[str, Any]]:
+        clips_map = _load_clips_map()
+        preds_dir = reports_dir / "predictions"
+        if contender_id is None and preds_dir.exists():
+            avail = sorted(p.stem for p in preds_dir.glob("*.json"))
+            contender_id = avail[0] if avail else None
+        preds = _load_predictions(contender_id) if contender_id else {}
+
+        out: list[dict[str, Any]] = []
+        for cid, clip in sorted(clips_map.items()):
+            if dataset and clip.dataset != dataset:
+                continue
+            if tier and clip.tier != tier:
+                continue
+            pred = preds.get(cid)
+            out.append(
+                {
+                    "clip_id": clip.clip_id,
+                    "dataset": clip.dataset,
+                    "tier": clip.tier,
+                    "domain": clip.domain,
+                    "speaker_id": clip.speaker_id,
+                    "label": clip.label,
+                    "duration_seconds": clip.duration_seconds,
+                    "confounder_tags": clip.confounder_tags,
+                    "memorization_quarantined": clip.memorization_quarantined,
+                    "prediction_summary": (
+                        {
+                            "contender_id": pred["contender_id"],
+                            "calibrated_prob": pred.get("calibrated_prob"),
+                            "raw_score": pred.get("raw_score"),
+                            "ci_low": pred.get("ci_low"),
+                            "ci_high": pred.get("ci_high"),
+                            "decision": pred.get("decision"),
+                            "n_cues": len(pred.get("cues", [])),
+                        }
+                        if pred
+                        else None
+                    ),
+                }
+            )
+        return out
+
+    @app.get("/api/clips/{clip_id}")
+    def get_clip_detail(
+        clip_id: str,
+        contender_id: Optional[str] = Query(default=None),
+    ) -> dict[str, Any]:
+        clips_map = _load_clips_map()
+        clip = clips_map.get(clip_id)
+        if clip is None:
+            raise HTTPException(status_code=404, detail=f"Clip {clip_id} not found")
+
+        preds_dir = reports_dir / "predictions"
+        all_contender_preds: dict[str, Any] = {}
+        if preds_dir.exists():
+            for pfile in sorted(preds_dir.glob("*.json")):
+                pmap = _load_predictions(pfile.stem)
+                if clip_id in pmap:
+                    all_contender_preds[pfile.stem] = pmap[clip_id]
+
+        selected_pred = None
+        if contender_id and contender_id in all_contender_preds:
+            selected_pred = all_contender_preds[contender_id]
+        elif all_contender_preds:
+            selected_pred = next(iter(all_contender_preds.values()))
+
+        # Load cached local kinematic/prosodic telemetry if present
+        telemetry: Optional[dict[str, Any]] = None
+        feat_file = cache_dir / "features" / f"{clip_id}.json"
+        if feat_file.exists():
+            telemetry = json.loads(feat_file.read_text(encoding="utf-8"))
+
+        return {
+            "clip": clip.model_dump(),
+            "prediction": selected_pred,
+            "available_predictions": sorted(all_contender_preds.keys()),
+            "local_telemetry": telemetry,
+        }
+
+    @app.get("/api/video/{clip_id}")
+    def stream_video(clip_id: str) -> FileResponse:
+        clips_map = _load_clips_map()
+        clip = clips_map.get(clip_id)
+        if clip is None:
+            raise HTTPException(status_code=404, detail="Clip not found")
+        vpath = Path(clip.video_path)
+        if not vpath.exists():
+            raise HTTPException(status_code=404, detail="Video file missing on disk")
+        return FileResponse(str(vpath), media_type="video/mp4")
+
+    @app.get("/api/artifact")
+    def get_artifact_image(path: str = Query(...)) -> FileResponse:
+        """Serve verified cue crop thumbnails strictly inside project artifacts_dir."""
+        p = Path(path)
+        resolved = (p if p.is_absolute() else (PROJECT_ROOT / p)).resolve()
+        root_allowed = artifacts_dir.resolve()
+        try:
+            resolved.relative_to(root_allowed)
+        except ValueError:
+            raise HTTPException(status_code=403, detail="Artifact path outside allowed artifacts directory")
+        if not resolved.exists() or resolved.suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp"):
+            raise HTTPException(status_code=404, detail="Artifact image not found")
+        return FileResponse(str(resolved), media_type="image/jpeg")
+
+    return app
+
+
+app = create_app()
