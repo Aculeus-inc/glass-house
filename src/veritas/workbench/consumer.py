@@ -12,9 +12,14 @@ from urllib.parse import quote
 
 from veritas.config import ARTIFACTS_DIR, REPORTS_DIR
 from veritas.contenders.c6_veritas_v4_tba import CONTENDER_ID
+from veritas.contenders.c7_veritas_v5_sue import CONTENDER_ID as SUE_ID
+from veritas.receipts import (
+    ClaimReceiptAudit, QaTurn, ReceiptItem, ThenVsNowPair, build_receipt_card,
+    enforce_steel_man_invariant, verify_receipt_citations,
+)
 
 _INTERNAL = re.compile(
-    r"auroc|ece|platt|facs|delong|tier[ _][abc]|contender|conformal|promax|telemetry|brier|oof|"
+    r"\b(?:auroc|ece|platt|facs|delong|brier|oof|sue)\b|tier[ _][abc]|contender|conformal|promax|telemetry|"
     r"au\d+|c4_veritas_v2|abstain|deceptive|truthful|[<>_]|"
     r"\b(?:tba|veritas|stimulus|multimodal|autonomic|elicitation|verifiability|latency|grooming)\b|"
     r"\b(?:hz|rms|f0|sd|fps|ms|z-score|logit|calibrat\w*|kinematic\w*|prosod\w*|"
@@ -27,6 +32,16 @@ _VERDICTS = {
     "DECEPTIVE": ("closer_look", "Worth a closer look"),
     "TRUTHFUL": ("consistent", "Direct & consistent"),
     "ABSTAIN": ("too_close", "Too close to call"),
+}
+_RECORD_LABELS = {
+    "contradicts": "Conflicts with record", "matches": "Matches record", "dodged": "Dodged the question",
+    "qualified_or_omitted": "Qualified or omitted", "unverifiable": "Needs a receipt",
+}
+_SHOWCASE = {
+    "hist_clapper_2013_nsa": ("congressional_hearing", "James Clapper"),
+    "hist_tobacco_1994_nicotine": ("congressional_hearing", "Tobacco company executives"),
+    "hist_holmes_2015_theranos": ("ceo_qa", "Elizabeth Holmes"),
+    "hist_sbf_2022_ftx": ("ceo_qa", "Sam Bankman-Fried"),
 }
 _CHANNELS = {"visual": "Expression", "facial": "Expression", "acoustic": "Voice",
              "audio": "Voice", "verbal": "Wording", "language": "Wording",
@@ -296,6 +311,76 @@ def _crop(cue: dict, root: Path) -> str | None:
     return None
 
 
+def _historical(clip):
+    return bool(clip.get("is_historical_showcase") or clip.get("dataset") == "historical_showcase")
+
+
+def checked_receipt_audits(rows: list[dict], records: list[ReceiptItem]) -> list[ClaimReceiptAudit]:
+    # A precomputed report can include derived citation fields. Resolve them from the records only.
+    audits = [ClaimReceiptAudit.model_validate({k: v for k, v in row.items()
+                                               if k in ClaimReceiptAudit.model_fields}) for row in rows]
+    checked, _ = verify_receipt_citations(audits, records)
+    for audit in checked:
+        if audit.verdict == "unverifiable" and not audit.citation_verified:
+            audit.explanation = "The attached records do not verify this statement."
+    return enforce_steel_man_invariant(checked)
+
+
+def _record_read(clip, pred, read):
+    """Bind citations to attached records again, including for precomputed reports."""
+    cid = clip.get("clip_id") or pred.get("clip_id")
+    historical = _historical(clip)
+    arena, name = _SHOWCASE.get(cid, (None, None))
+    speaker = clip.get("speaker") or clip.get("speaker_name") or name or clip.get("speaker_id")
+    if not speaker or speaker == "uploaded_speaker":
+        speaker = "Unidentified speaker"
+    else:
+        speaker = speaker.replace("_", " ")
+    records = [ReceiptItem.model_validate(item) for item in
+               (clip.get("known_receipts") or pred.get("known_receipts") or [])]
+    rows = (pred.get("receipt_audits") or pred.get("claim_receipt_audits")
+            or (pred.get("extra") or {}).get("receipt_audits") or [])
+    checked = checked_receipt_audits(rows, records)
+    cards = []
+    for audit in checked:
+        audit.explanation = _plain(audit.explanation)
+        audit.benign_reading = _plain(audit.benign_reading)
+        cards.append(dict(
+            claim_text=audit.claim_text, timestamp_label=_stamp(audit.video_start_s),
+            video_start_s=audit.video_start_s, video_end_s=audit.video_end_s,
+            verdict=audit.verdict, verdict_label=_RECORD_LABELS[audit.verdict],
+            citation=audit.receipt_citation, url=audit.receipt_url, citation_verified=audit.citation_verified,
+            explanation=audit.explanation, benign_reading=audit.benign_reading,
+        ))
+    pairs = []
+    for item in pred.get("then_vs_now_pairs") or []:
+        pair = ThenVsNowPair.model_validate(item).model_dump()
+        for key in ("topic", "explanation", "benign_reading"):
+            pair[key] = _plain(pair[key])
+        pairs.append(pair)
+    turns = []
+    for item in pred.get("qa_turns") or []:
+        turn = QaTurn.model_validate(item).model_dump()
+        turn["text_summary"] = _plain(turn["text_summary"])
+        turns.append(turn)
+    read.update(
+        receipt_audits=cards, then_vs_now_pairs=pairs, qa_turns=turns,
+        known_receipts=[r.model_dump(exclude={"metadata", "timestamp_s"}) for r in records],
+        is_historical_showcase=historical, arena=clip.get("arena") or arena, speaker=speaker,
+        speaker_role=clip.get("speaker_role"), event_title=clip.get("event_title"),
+        event_date=clip.get("event_date") or clip.get("source_date"),
+    )
+    # Public samples use opaque IDs. Benchmark filenames and transcripts may contain answer labels.
+    public_id = cid if not cid or cid.startswith(("upload_", "sample-")) else sample_id(cid)
+    card_clip = dict(clip_id=public_id, speaker=speaker, event_title=read["event_title"],
+                     event_date=read["event_date"], transcript=clip.get("transcript") if historical else None)
+    card_pred = dict(known_receipts=records, receipt_audits=checked)
+    read["receipt_card"] = build_receipt_card(
+        card_clip, card_pred, read, is_historical_showcase=historical,
+    ).model_dump()
+    return read
+
+
 def translate_prediction_to_consumer_read(
     clip_dict, prediction_dict, telemetry_dict=None, has_baseline=False, *, artifacts_dir=ARTIFACTS_DIR,
     reports_dir=REPORTS_DIR,
@@ -358,14 +443,14 @@ def translate_prediction_to_consumer_read(
     moments.sort(key=lambda m: m["start_sec"])
     cid = clip_dict.get("clip_id") or pred.get("clip_id")
     direct, details, questions = _audits(pred, cid, moments)
-    if (pred.get("tba_clusters") or pred.get("stimulus_events") or pred.get("contender_id") == CONTENDER_ID
+    if (pred.get("tba_clusters") or pred.get("stimulus_events") or pred.get("contender_id") in (CONTENDER_ID, SUE_ID)
             or any(c.get("indicator_code") for c in pred.get("cues") or [])):
         clusters = _cluster_replays(pred, verified, duration, other_side[0])
     else:
         clusters = _legacy_replays(pred, verified, duration, other_side[0], reports_dir)
     if clusters and key == "closer_look":
         label = "5-second cluster spotted"
-    return {
+    read = {
         "verdict_key": key, "verdict_label": label, "confidence_label": confidence,
         "moments": moments, "directness_read": direct, "verifiability_read": details,
         "five_second_clusters": clusters, "follow_up_questions": questions,
@@ -377,6 +462,7 @@ def translate_prediction_to_consumer_read(
         "holdback_reason": ("This clip is under 15 seconds. Add a little more of the conversation "
                             "or a clip of the same person talking normally so we can compare.") if short else None,
     }
+    return _record_read(clip_dict, pred, read)
 
 
 def sample_id(clip_id: str) -> str:
@@ -385,17 +471,36 @@ def sample_id(clip_id: str) -> str:
 
 def build_curated_samples(clips_map, predictions_map, artifacts_dir, *, reports_dir=REPORTS_DIR) -> list[dict]:
     pool = []
+    historical = {}
     for cid, record in clips_map.items():
         pred = predictions_map.get(cid)
-        if not pred or pred.get("decision") not in _VERDICTS or pred.get("error") or pred.get("refused"):
+        if not pred or pred.get("error") or pred.get("refused"):
             continue
         clip = record.model_dump() if hasattr(record, "model_dump") else record
+        if not _historical(clip) and pred.get("decision") not in _VERDICTS:
+            continue
         if clip.get("dataset") == "user_uploads" or not Path(clip["video_path"]).is_file():
             continue
         read = translate_prediction_to_consumer_read(clip, pred, artifacts_dir=artifacts_dir, reports_dir=reports_dir)
+        if _historical(clip):
+            public_id = sample_id(cid)
+            card_url = f"/api/clips/{public_id}/receipt-card"
+            historical[cid] = {
+                "clip_id": public_id, "title": read["event_title"] or read["speaker"],
+                "subtitle": _plain(clip.get("notes")) or read["speaker"], "consumer_read": read,
+                "duration_seconds": clip["duration_seconds"], "video_url": f"/api/video/{public_id}",
+                "receipt_card_url": card_url, "receipt_card_png_url": card_url + ".png",
+                **{k: read[k] for k in ("is_historical_showcase", "arena", "speaker", "speaker_role",
+                                        "event_title", "event_date")},
+            }
+            continue
         has_crop = any(m["crop_url"] for m in read["moments"])
         paired = bool(pred.get("reference_clip_ids")) or "interview" in clip.get("domain", "")
         pool.append((cid, clip, read, has_crop, paired))
+
+    if historical:
+        order = [*_SHOWCASE, *sorted(historical.keys() - _SHOWCASE.keys())]
+        return [historical[cid] for cid in order if cid in historical][:4]
 
     result, speakers, datasets = [], set(), set()
     for key, title, subtitle in [

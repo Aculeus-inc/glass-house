@@ -100,12 +100,20 @@ def test_strict_schemas_and_taxonomy():
     assert set(codes) == {code for group in TBA_INDICATOR_TAXONOMY.values() for code in group}
 
 
+_PROTOCOL_KEYS = {
+    "receipt_id", "source_type", "verdict", "arena", "shift_type",
+    "speaker_role", "turn_type", "clip_id", "url", "primary_url", "repro_hash",
+}
+
+
 def _check_copy(value):
     if isinstance(value, dict):
         for key, item in value.items():
             if key == "verdict_key":
                 # Stable protocol values contain underscores. Never display these as copy.
                 assert item in ("closer_look", "consistent", "too_close")
+            elif key in _PROTOCOL_KEYS:
+                continue
             else:
                 _check_copy(item)
     elif isinstance(value, list):

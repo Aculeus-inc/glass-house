@@ -1,0 +1,202 @@
+[
+  {
+    "clip_id": "hist_clapper_2013_nsa",
+    "dataset": "historical_showcase",
+    "tier": "tier_a_public",
+    "domain": "congressional_hearing",
+    "speaker_id": "hist_clapper_2013_nsa",
+    "label": 1,
+    "video_path": "data/videos/historical_showcase/hist_clapper_2013_nsa.mp4",
+    "duration_seconds": 32.03,
+    "transcript": "Wyden explains the ambiguity of dossier, requests a yes-or-no answer and expressly asks about any type of data collected on millions of Americans. Clapper answers, \"No, sir.\" Wyden asks, \"It does not?\" Clapper answers \"Not wittingly,\" pauses, describes possible inadvertent collection and repeats the qualification. Wyden acknowledges the response.",
+    "source_url": "https://www.youtube.com/watch?v=QwiUVUJmGjs",
+    "source_date": "2013-03-12",
+    "confounder_tags": [
+      "historical_showcase",
+      "congressional_hearing",
+      "public_record_confirmed"
+    ],
+    "memorization_quarantined": true,
+    "quarantine_reason": "Historical pre-2026 public-record showcase clip; strictly excluded from uncontaminated benchmark AUROC.",
+    "notes": "Sen. Ron Wyden asks for a direct yes-or-no answer: Does the NSA collect any type of data at all on millions or hundreds of millions of Americans?",
+    "is_historical_showcase": true,
+    "arena": "congressional_hearing",
+    "speaker_role": "Director of National Intelligence",
+    "event_title": "U.S. Senate Select Committee on Intelligence \u2014 Worldwide Threat Assessment Hearing",
+    "event_date": "2013-03-12",
+    "known_receipts": [
+      {
+        "receipt_id": "fisc_br13_80",
+        "source_type": "public_record",
+        "title": "FISC Primary Order BR 13-80 (Declassified by ODNI)",
+        "citation": "Foreign Intelligence Surveillance Court \u00b7 Docket BR 13-80 \u00b7 April 25, 2013 (ODNI Declassified Release)",
+        "url": "https://www.dni.gov/files/documents/1118/CLEANEDPRTT%202.pdf",
+        "excerpt": "Court order under Section 215 of the USA PATRIOT Act compelling ongoing daily production to the NSA of telephony metadata on millions of U.S. subscribers.",
+        "period_or_date": "2013-04-25",
+        "timestamp_s": null,
+        "metadata": {}
+      },
+      {
+        "receipt_id": "clapper_2013_retraction",
+        "source_type": "public_record",
+        "title": "DNI James Clapper Public Retraction & Apology Letter to Senate Intelligence Committee",
+        "citation": "ODNI Letter to Chairwoman Dianne Feinstein \u00b7 June 21, 2013 & NBC Interview \u00b7 June 8, 2013",
+        "url": "https://www.dni.gov/index.php/newsroom/press-releases/press-releases-2013",
+        "excerpt": "In his June 21, 2013 letter to Chairwoman Feinstein, Clapper formally apologized for his March 12 testimony and called his answer clearly erroneous.",
+        "period_or_date": "2013-06-21",
+        "timestamp_s": null,
+        "metadata": {}
+      }
+    ]
+  },
+  {
+    "clip_id": "hist_tobacco_1994_nicotine",
+    "dataset": "historical_showcase",
+    "tier": "tier_a_public",
+    "domain": "congressional_hearing",
+    "speaker_id": "hist_tobacco_1994_nicotine",
+    "label": 1,
+    "video_path": "data/videos/historical_showcase/hist_tobacco_1994_nicotine.mp4",
+    "duration_seconds": 53.02,
+    "transcript": "Wyden announces that he will go down the row, asks about each executive's belief concerning nicotine addiction and repeats the question in yes-or-no form. The first executive, William Campbell, says he believes nicotine is not addictive and adds yes. Wyden calls on Mr. Johnston. James Johnston says cigarettes and nicotine do not meet the classic definitions of addiction and begins discussing the absence of intoxication. Wyden talks over the end of his answer. Wyden accepts Johnston's response as a negative, cites limited time and asks the remaining executives to state their positions for the record. The third executive says he does not believe nicotine or the company's products are addictive. A brief acknowledgment follows the third answer. The fourth executive states that he believes nicotine is not addictive. The fifth executive states that he believes nicotine is not addictive. The sixth executive states that he believes nicotine is not addictive. The seventh executive begins with \"And I too\" and expresses the same belief. Wyden acknowledges the last answer and begins moving on as the clip ends.",
+    "source_url": "https://www.youtube.com/watch?v=e_ZDQKq2F08",
+    "source_date": "1994-04-14",
+    "confounder_tags": [
+      "historical_showcase",
+      "congressional_hearing",
+      "public_record_confirmed"
+    ],
+    "memorization_quarantined": true,
+    "quarantine_reason": "Historical pre-2026 public-record showcase clip; strictly excluded from uncontaminated benchmark AUROC.",
+    "notes": "Rep. Ron Wyden goes down the row of seven sworn tobacco CEOs asking for a yes-or-no answer: Do you believe nicotine is not addictive?",
+    "is_historical_showcase": true,
+    "arena": "congressional_hearing",
+    "speaker_role": "Chief Executives (Philip Morris, R.J. Reynolds, Brown & Williamson, Lorillard, Liggett, U.S. Tobacco, American Tobacco)",
+    "event_title": "U.S. House Subcommittee on Health and the Environment \u2014 Regulation of Tobacco Products",
+    "event_date": "1994-04-14",
+    "known_receipts": [
+      {
+        "receipt_id": "us_v_philip_morris_2006",
+        "source_type": "court_record",
+        "title": "United States v. Philip Morris USA Inc., 449 F. Supp. 2d 1 (D.D.C. 2006)",
+        "citation": "U.S. District Court for D.C. \u00b7 449 F. Supp. 2d 1 \u00b7 August 17, 2006 (Federal RICO Final Opinion)",
+        "url": "https://www.justice.gov/civil/case-4",
+        "excerpt": "Federal court ruled the major tobacco companies engaged in a decades-long RICO conspiracy to publicly deny that nicotine is addictive while internal research confirmed addiction.",
+        "period_or_date": "2006-08-17",
+        "timestamp_s": null,
+        "metadata": {}
+      },
+      {
+        "receipt_id": "bw_yeaman_1963_memo",
+        "source_type": "public_record",
+        "title": "Brown & Williamson General Counsel Addison Yeaman Internal Memorandum (1963)",
+        "citation": "UCSF Truth Tobacco Industry Documents \u00b7 Yeaman Memo \u00b7 July 17, 1963",
+        "url": "https://www.industrydocuments.ucsf.edu/tobacco/",
+        "excerpt": "Internal executive memo written 31 years before the hearing: Moreover, nicotine is addictive. We are, then, in the business of selling nicotine, an addictive drug.",
+        "period_or_date": "1963-07-17",
+        "timestamp_s": null,
+        "metadata": {}
+      }
+    ]
+  },
+  {
+    "clip_id": "hist_holmes_2015_theranos",
+    "dataset": "historical_showcase",
+    "tier": "tier_a_public",
+    "domain": "executive_qa",
+    "speaker_id": "hist_holmes_2015_theranos",
+    "label": 1,
+    "video_path": "data/videos/historical_showcase/hist_holmes_2015_theranos.mp4",
+    "duration_seconds": 40.04,
+    "transcript": "Cramer asks how many tests Edison can perform and cites the Wall Street Journal's report of 15 out of 240. Holmes discusses communications with the newspaper, more than 130 FDA pre-submissions, proprietary devices, universal test capability and prioritization by ordering frequency. The footage ends during her next point.",
+    "source_url": "https://www.youtube.com/watch?v=rGfaJZAdfNE",
+    "source_date": "2015-10-15",
+    "confounder_tags": [
+      "historical_showcase",
+      "ceo_qa",
+      "public_record_confirmed"
+    ],
+    "memorization_quarantined": true,
+    "quarantine_reason": "Historical pre-2026 public-record showcase clip; strictly excluded from uncontaminated benchmark AUROC.",
+    "notes": "Jim Cramer directly challenges Holmes: How many tests can your device Edison do? The Wall Street Journal says it can only do 15 out of 240.",
+    "is_historical_showcase": true,
+    "arena": "ceo_qa",
+    "speaker_role": "Founder & CEO, Theranos Inc.",
+    "event_title": "CNBC Mad Money Live CEO Interview Following WSJ Investigation",
+    "event_date": "2015-10-15",
+    "known_receipts": [
+      {
+        "receipt_id": "sec_v_theranos_2018",
+        "source_type": "sec_edgar",
+        "title": "SEC v. Theranos, Inc. and Elizabeth Holmes \u2014 Enforcement Complaint",
+        "citation": "U.S. Securities and Exchange Commission \u00b7 Press Release 2018-41 \u00b7 Case No. 5:18-cv-01602 \u00b7 March 14, 2018",
+        "url": "https://www.sec.gov/news/press-release/2018-41",
+        "excerpt": "SEC proved Theranos proprietary analyzer could complete only about 12 of over 200 tests offered to patients, relying on modified third-party Siemens commercial analyzers for the vast majority.",
+        "period_or_date": "2018-03-14",
+        "timestamp_s": null,
+        "metadata": {}
+      },
+      {
+        "receipt_id": "us_v_holmes_2022",
+        "source_type": "court_record",
+        "title": "United States v. Elizabeth A. Holmes \u2014 Federal Wire Fraud Conviction",
+        "citation": "U.S. District Court N.D. Cal. \u00b7 Case No. 5:18-cr-00258-EJD \u00b7 Verdict Jan 3, 2022",
+        "url": "https://www.justice.gov/usao-ndca/us-v-elizabeth-holmes-et-al",
+        "excerpt": "Federal jury convicted Elizabeth Holmes on 4 counts of wire fraud and conspiracy to commit wire fraud against investors regarding Theranos blood-testing capabilities.",
+        "period_or_date": "2022-01-03",
+        "timestamp_s": null,
+        "metadata": {}
+      }
+    ]
+  },
+  {
+    "clip_id": "hist_sbf_2022_ftx",
+    "dataset": "historical_showcase",
+    "tier": "tier_a_public",
+    "domain": "executive_qa",
+    "speaker_id": "hist_sbf_2022_ftx",
+    "label": 1,
+    "video_path": "data/videos/historical_showcase/hist_sbf_2022_ftx.mp4",
+    "duration_seconds": 40.01,
+    "transcript": "Stephanopoulos says he wants to finish this subject with a yes-or-no question. Bankman-Fried briefly acknowledges the interviewer while the introduction continues. Bankman-Fried says \"Yep\" in response to the proposed question format. Stephanopoulos attributes a statement to Caroline Ellison about Bankman-Fried knowing FTX funds were being funneled to Alameda and asks whether he knew. Bankman-Fried acknowledges an open margin position and begins explaining that it involved a dollar borrow. The interviewer interrupts. Stephanopoulos says that the explanation does not answer what he is asking. Stephanopoulos describes both parties being under oath and repeats the question about knowledge of funds being funneled to Alameda. Bankman-Fried briefly acknowledges the hypothetical oath while the interviewer continues. After an extended silence, Bankman-Fried denies knowing there was any improper use of customer funds, with an audible hesitation before the word use. Stephanopoulos begins a new question about a one-billion-dollar transaction. The clip ends before the question is complete.",
+    "source_url": "https://www.youtube.com/watch?v=0Hxf4Vf54PI",
+    "source_date": "2022-12-01",
+    "confounder_tags": [
+      "historical_showcase",
+      "ceo_qa",
+      "public_record_confirmed"
+    ],
+    "memorization_quarantined": true,
+    "quarantine_reason": "Historical pre-2026 public-record showcase clip; strictly excluded from uncontaminated benchmark AUROC.",
+    "notes": "George Stephanopoulos asks a direct yes-or-no question: Caroline Ellison says you knew that FTX customer funds were being funneled to Alameda. Did you know that?",
+    "is_historical_showcase": true,
+    "arena": "ceo_qa",
+    "speaker_role": "Founder & Former CEO, FTX Trading Ltd.",
+    "event_title": "ABC News Good Morning America \u2014 First Network Interview After FTX Collapse",
+    "event_date": "2022-12-01",
+    "known_receipts": [
+      {
+        "receipt_id": "us_v_sbf_2023",
+        "source_type": "court_record",
+        "title": "United States v. Samuel Bankman-Fried \u2014 7-Count Federal Fraud Conviction",
+        "citation": "U.S. District Court S.D.N.Y. \u00b7 Case No. 22-cr-00673-LAK \u00b7 Verdict Nov 2, 2023",
+        "url": "https://www.justice.gov/usao-sdny/pr/samuel-bankman-fried-sentenced-25-years-his-orchestration-multiple-fraudulent-schemes",
+        "excerpt": "Federal jury convicted Bankman-Fried on all 7 counts of wire fraud, commodities fraud, securities fraud, and money laundering for knowingly directing the diversion of billions in FTX customer deposits to Alameda Research.",
+        "period_or_date": "2023-11-02",
+        "timestamp_s": null,
+        "metadata": {}
+      },
+      {
+        "receipt_id": "sec_v_sbf_2022",
+        "source_type": "sec_edgar",
+        "title": "SEC v. Samuel Bankman-Fried \u2014 Civil Fraud Complaint & FTX Bankruptcy Filing",
+        "citation": "U.S. Securities and Exchange Commission \u00b7 Lit. Rel. 25591 \u00b7 Case No. 22-cv-10501 \u00b7 Dec 13, 2022",
+        "url": "https://www.sec.gov/news/press-release/2022-219",
+        "excerpt": "SEC complaint and FTX Chapter 11 filings documented over $8 billion in customer funds routed to Alameda Research through a hidden negative-balance credit line exempting Alameda from auto-liquidation.",
+        "period_or_date": "2022-12-13",
+        "timestamp_s": null,
+        "metadata": {}
+      }
+    ]
+  }
+]

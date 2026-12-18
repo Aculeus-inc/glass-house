@@ -44,7 +44,10 @@ BANNED = ("AUROC", "ECE", "Platt", "FACS", "DeLong", "Tier B", "Tier A", "Tier C
 
 def _plain(data):
     text = json.dumps(data).casefold()
-    assert not [word for word in BANNED if word.casefold() in text]
+    standalone = {"AUROC", "ECE", "Platt", "FACS", "DeLong", "Brier", "OOF"}
+    assert not [word for word in BANNED if (
+        re.search(rf"\b{re.escape(word.casefold())}\b", text) if word in standalone else word.casefold() in text
+    )]
 
 
 def _sse(*events):

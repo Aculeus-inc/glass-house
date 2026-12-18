@@ -1,0 +1,1864 @@
+[
+  {
+    "clip_id": "hist_clapper_2013_nsa",
+    "contender_id": "c7_glasshouse_historical_showcase",
+    "speaker_id": "James Clapper",
+    "dataset": "historical_showcase",
+    "tier": "tier_a_public",
+    "label": 1,
+    "raw_score": 0.91,
+    "logit_score": null,
+    "verbal_confidence": 0.98,
+    "calibrated_prob": 0.91,
+    "ci_low": 0.83,
+    "ci_high": 0.97,
+    "decision": "DECEPTIVE",
+    "summary": "Clapper initially answers \"No, sir.\" When Wyden seeks confirmation, Clapper introduces the qualification \"Not wittingly\" and describes possible inadvertent collection. His subsequent written correction establishes that the original answer was erroneous. The high score reflects the documentary conflict and changing scope of the answer. It is not a probability of deliberate deception.",
+    "within_subject_baseline_summary": "Clapper is off camera during the original question. His right hand is already touching his forehead when the camera first shows him at 17.35 seconds. That contact continues through much of both answers, so its onset cannot be attributed to the question. The first response begins approximately 1.26 seconds after the question ends. The confirmation response takes approximately 1.73 seconds. Neither interval establishes his normal response latency outside this exchange.",
+    "strongest_benign_explanation": "Clapper may have interpreted collection through the narrower framework of targeted surveillance and communications content. His subsequent letter says he was thinking about Section 702 and failed to consider the separate Section 215 program. The classified setting of the underlying information may also have complicated an immediate public explanation.",
+    "prosecution_brief": "Wyden explicitly asks about any type of data, removing much of the ambiguity surrounding the word dossier. Clapper gives an unqualified negative answer, then introduces intent as an additional condition. The bulk metadata order and his subsequent acknowledgment of error undermine the answer's ordinary meaning.",
+    "defense_brief": "Clapper gives a direct initial answer and subsequently volunteers a distinction concerning intentional collection. His written explanation identifies a specific alternative surveillance authority he had in mind. The April order postdates the hearing, and the footage alone cannot establish which program he was considering when he answered.",
+    "intake_status": "ELIGIBLE_SUSTAINED_SELF_BASELINE",
+    "intake_reason": "Historical public-record Q->A showcase (32.0s) with immutable primary citations.",
+    "reference_clip_ids": [],
+    "cues": [
+      {
+        "start_s": 16.56,
+        "end_s": 17.82,
+        "channel": "acoustic",
+        "cue_type": "response_latency",
+        "description": "Approximately 1.26 seconds pass between the end of Americans and the beginning of Clapper's answer. Brief room and microphone sounds are audible in the interval.",
+        "direction": "ambiguous",
+        "strength": 0.15,
+        "baseline_comparison": "This is the first complete response opportunity shown. A personal latency spike cannot be established.",
+        "benign_alternative": "Ordinary hearing-room turn-taking or time to formulate an answer.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [],
+        "stimulus_t0_s": 16.56,
+        "onset_delay_s": 0.0,
+        "indicator_code": "onset_latency_spike",
+        "cluster_id": "cluster-1"
+      },
+      {
+        "start_s": 17.35,
+        "end_s": 18.35,
+        "channel": "visual",
+        "cue_type": "forehead_contact",
+        "description": "Clapper's right fingertips are against the front of his scalp as the camera cuts to him. His fingers flex against his forehead while he delivers the short answer.",
+        "direction": "ambiguous",
+        "strength": 0.1,
+        "baseline_comparison": "Contact is already present in the first available shot and persists later. Its onset is unknown.",
+        "benign_alternative": "A resting posture, an itch or a habitual gesture.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [
+          "artifacts/historical_showcase/hist_clapper_2013_nsa/c7_glasshouse_historical_showcase/hist_clapper_2013_nsa/cue01_00_17.800s.jpg"
+        ],
+        "stimulus_t0_s": 16.56,
+        "onset_delay_s": 0.79,
+        "indicator_code": "grooming_or_barrier",
+        "cluster_id": "cluster-1"
+      },
+      {
+        "start_s": 18.35,
+        "end_s": 19.35,
+        "channel": "visual",
+        "cue_type": "gaze_and_hand_repositioning",
+        "description": "After closing his mouth, Clapper briefly raises his eyes toward the questioner and lowers them again. His left fingers also move against the tabletop while his right hand stays on his forehead.",
+        "direction": "ambiguous",
+        "strength": 0.1,
+        "baseline_comparison": "The movement occurs within an otherwise stable seated posture. Comparable downward glances recur during the longer answer.",
+        "benign_alternative": "Checking the questioner's reaction or glancing at the materials in front of him.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [
+          "artifacts/historical_showcase/hist_clapper_2013_nsa/c7_glasshouse_historical_showcase/hist_clapper_2013_nsa/cue02_00_18.800s.jpg"
+        ],
+        "stimulus_t0_s": 16.56,
+        "onset_delay_s": 1.79,
+        "indicator_code": "anchor_point_shift",
+        "cluster_id": "cluster-1"
+      },
+      {
+        "start_s": 20.4,
+        "end_s": 22.13,
+        "channel": "acoustic",
+        "cue_type": "confirmation_response_latency",
+        "description": "Approximately 1.73 seconds elapse before Clapper responds to the short confirmation question.",
+        "direction": "deceptive_signal",
+        "strength": 0.25,
+        "baseline_comparison": "The interval is about 0.47 seconds longer than the preceding response interval. Two observations provide a limited comparison.",
+        "benign_alternative": "He may be reconsidering how to state a distinction accurately in public.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [],
+        "stimulus_t0_s": 20.4,
+        "onset_delay_s": 0.0,
+        "indicator_code": "onset_latency_spike",
+        "cluster_id": "cluster-2"
+      },
+      {
+        "start_s": 22.13,
+        "end_s": 23.12,
+        "channel": "verbal",
+        "cue_type": "intent_qualification",
+        "description": "Clapper says \"Not wittingly.\" The added word changes the answer from whether collection occurs to whether it occurs knowingly.",
+        "direction": "deceptive_signal",
+        "strength": 0.93,
+        "baseline_comparison": "His immediately preceding answer contained no qualification concerning intent.",
+        "benign_alternative": "He may be trying to distinguish deliberate targeting from incidental acquisition.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [],
+        "stimulus_t0_s": 20.4,
+        "onset_delay_s": 1.73,
+        "indicator_code": "exclusion_qualifier",
+        "cluster_id": "cluster-2"
+      },
+      {
+        "start_s": 23.12,
+        "end_s": 24.41,
+        "channel": "acoustic",
+        "cue_type": "intra_answer_pause",
+        "description": "Clapper stops speaking for about 1.29 seconds after \"Not wittingly\" before beginning his explanation.",
+        "direction": "ambiguous",
+        "strength": 0.2,
+        "baseline_comparison": "The initial two-word answer contained no comparable internal pause.",
+        "benign_alternative": "He may be deciding whether an additional explanation is necessary.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [],
+        "stimulus_t0_s": 20.4,
+        "onset_delay_s": 2.72,
+        "indicator_code": "stalling_or_repeat",
+        "cluster_id": "cluster-2"
+      },
+      {
+        "start_s": 24.41,
+        "end_s": 25.38,
+        "channel": "verbal",
+        "cue_type": "conditional_exception",
+        "description": "He begins the next sentence with \"There are cases where,\" introducing exceptions to the initial categorical answer.",
+        "direction": "deceptive_signal",
+        "strength": 0.62,
+        "baseline_comparison": "The original answer did not identify exceptions. The rest of this sentence extends beyond the five-second window.",
+        "benign_alternative": "A legitimate attempt to distinguish exceptional cases from routine operations.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [],
+        "stimulus_t0_s": 20.4,
+        "onset_delay_s": 4.01,
+        "indicator_code": "exclusion_qualifier",
+        "cluster_id": null
+      }
+    ],
+    "stimulus_events": [
+      {
+        "stimulus_t0_s": 16.56,
+        "turn_type": "probe",
+        "trigger_summary": "Wyden finishes asking whether the NSA collects any type of data on millions or hundreds of millions of Americans."
+      },
+      {
+        "stimulus_t0_s": 20.4,
+        "turn_type": "probe",
+        "trigger_summary": "Wyden asks Clapper to confirm his categorical negative answer with the words \"It does not?\""
+      }
+    ],
+    "tba_clusters": [
+      {
+        "cluster_id": "cluster-1",
+        "stimulus_t0_s": 16.56,
+        "window_end_s": 21.56,
+        "trigger_summary": "Wyden finishes asking whether the NSA collects any type of data on millions or hundreds of millions of Americans.",
+        "indicator_count": 3,
+        "indicators": [
+          {
+            "start_s": 16.56,
+            "end_s": 17.82,
+            "channel": "acoustic",
+            "cue_type": "response_latency",
+            "description": "Approximately 1.26 seconds pass between the end of Americans and the beginning of Clapper's answer. Brief room and microphone sounds are audible in the interval.",
+            "direction": "ambiguous",
+            "strength": 0.15,
+            "baseline_comparison": "This is the first complete response opportunity shown. A personal latency spike cannot be established.",
+            "benign_alternative": "Ordinary hearing-room turn-taking or time to formulate an answer.",
+            "crop_box": null,
+            "verified": true,
+            "stimulus_t0_s": 16.56,
+            "onset_delay_s": 0.0,
+            "indicator_code": "onset_latency_spike",
+            "cluster_id": "cluster-1",
+            "cue_index": 0
+          },
+          {
+            "start_s": 17.35,
+            "end_s": 18.35,
+            "channel": "visual",
+            "cue_type": "forehead_contact",
+            "description": "Clapper's right fingertips are against the front of his scalp as the camera cuts to him. His fingers flex against his forehead while he delivers the short answer.",
+            "direction": "ambiguous",
+            "strength": 0.1,
+            "baseline_comparison": "Contact is already present in the first available shot and persists later. Its onset is unknown.",
+            "benign_alternative": "A resting posture, an itch or a habitual gesture.",
+            "crop_box": null,
+            "verified": true,
+            "stimulus_t0_s": 16.56,
+            "onset_delay_s": 0.79,
+            "indicator_code": "grooming_or_barrier",
+            "cluster_id": "cluster-1",
+            "cue_index": 1
+          },
+          {
+            "start_s": 18.35,
+            "end_s": 19.35,
+            "channel": "visual",
+            "cue_type": "gaze_and_hand_repositioning",
+            "description": "After closing his mouth, Clapper briefly raises his eyes toward the questioner and lowers them again. His left fingers also move against the tabletop while his right hand stays on his forehead.",
+            "direction": "ambiguous",
+            "strength": 0.1,
+            "baseline_comparison": "The movement occurs within an otherwise stable seated posture. Comparable downward glances recur during the longer answer.",
+            "benign_alternative": "Checking the questioner's reaction or glancing at the materials in front of him.",
+            "crop_box": null,
+            "verified": true,
+            "stimulus_t0_s": 16.56,
+            "onset_delay_s": 1.79,
+            "indicator_code": "anchor_point_shift",
+            "cluster_id": "cluster-1",
+            "cue_index": 2
+          }
+        ],
+        "is_cross_channel": false
+      },
+      {
+        "cluster_id": "cluster-2",
+        "stimulus_t0_s": 20.4,
+        "window_end_s": 25.4,
+        "trigger_summary": "Wyden asks Clapper to confirm his categorical negative answer with the words \"It does not?\"",
+        "indicator_count": 3,
+        "indicators": [
+          {
+            "start_s": 20.4,
+            "end_s": 22.13,
+            "channel": "acoustic",
+            "cue_type": "confirmation_response_latency",
+            "description": "Approximately 1.73 seconds elapse before Clapper responds to the short confirmation question.",
+            "direction": "deceptive_signal",
+            "strength": 0.25,
+            "baseline_comparison": "The interval is about 0.47 seconds longer than the preceding response interval. Two observations provide a limited comparison.",
+            "benign_alternative": "He may be reconsidering how to state a distinction accurately in public.",
+            "crop_box": null,
+            "verified": true,
+            "stimulus_t0_s": 20.4,
+            "onset_delay_s": 0.0,
+            "indicator_code": "onset_latency_spike",
+            "cluster_id": "cluster-2",
+            "cue_index": 3
+          },
+          {
+            "start_s": 22.13,
+            "end_s": 23.12,
+            "channel": "verbal",
+            "cue_type": "intent_qualification",
+            "description": "Clapper says \"Not wittingly.\" The added word changes the answer from whether collection occurs to whether it occurs knowingly.",
+            "direction": "deceptive_signal",
+            "strength": 0.93,
+            "baseline_comparison": "His immediately preceding answer contained no qualification concerning intent.",
+            "benign_alternative": "He may be trying to distinguish deliberate targeting from incidental acquisition.",
+            "crop_box": null,
+            "verified": true,
+            "stimulus_t0_s": 20.4,
+            "onset_delay_s": 1.73,
+            "indicator_code": "exclusion_qualifier",
+            "cluster_id": "cluster-2",
+            "cue_index": 4
+          },
+          {
+            "start_s": 23.12,
+            "end_s": 24.41,
+            "channel": "acoustic",
+            "cue_type": "intra_answer_pause",
+            "description": "Clapper stops speaking for about 1.29 seconds after \"Not wittingly\" before beginning his explanation.",
+            "direction": "ambiguous",
+            "strength": 0.2,
+            "baseline_comparison": "The initial two-word answer contained no comparable internal pause.",
+            "benign_alternative": "He may be deciding whether an additional explanation is necessary.",
+            "crop_box": null,
+            "verified": true,
+            "stimulus_t0_s": 20.4,
+            "onset_delay_s": 2.72,
+            "indicator_code": "stalling_or_repeat",
+            "cluster_id": "cluster-2",
+            "cue_index": 5
+          }
+        ],
+        "is_cross_channel": true
+      }
+    ],
+    "directness_audit": {
+      "style": "Mixed",
+      "headline": "A direct denial becomes a narrower statement about intent.",
+      "detail": "The initial answer follows Wyden's requested format exactly. On confirmation, Clapper adds a condition that Wyden did not include and then discusses inadvertent collection without identifying the bulk metadata program."
+    },
+    "verifiability_audit": {
+      "committed_on_record": [
+        "The initial answer denies collection on the stated scale.",
+        "The follow-up denies knowing collection and allows for inadvertent acquisition."
+      ],
+      "left_unsaid": [
+        "Whether telephone metadata is included in his definition of data.",
+        "Whether Section 215 bulk acquisition is occurring.",
+        "Whether he is distinguishing collection from subsequent examination of records."
+      ]
+    },
+    "follow_up_questions": [
+      {
+        "question": "Including telephone numbers, call times and call durations, does the NSA receive records concerning millions of Americans?",
+        "why_it_works": "It identifies the data fields and separates receipt of records from listening to conversations.",
+        "straight_answer_looks_like": "A yes or no, followed by any necessary distinction between metadata and content.",
+        "evasive_answer_looks_like": "A discussion of targeting or listening to calls that leaves receipt of the records unresolved."
+      },
+      {
+        "question": "When you say \"not wittingly,\" are you referring to acquiring records, searching them or identifying a particular American?",
+        "why_it_works": "It requires the witness to attach his qualification to a specific operational step.",
+        "straight_answer_looks_like": "He identifies the relevant step and explains whether the other steps occur deliberately.",
+        "evasive_answer_looks_like": "He repeats the qualification without specifying which activity it describes."
+      },
+      {
+        "question": "If a complete answer requires a classified session, will you identify the relevant program there and correct the public record as far as possible?",
+        "why_it_works": "It offers a legitimate route for handling protected information while preserving accountability.",
+        "straight_answer_looks_like": "A commitment to a specific briefing and a defined process for correcting the public answer.",
+        "evasive_answer_looks_like": "A general reference to classification without agreeing to clarify the answer through an authorized channel."
+      }
+    ],
+    "video_read_trace": [],
+    "refused": false,
+    "refusal_reason": null,
+    "input_tokens": 0,
+    "cached_input_tokens": 0,
+    "output_tokens": 0,
+    "peak_request_input_tokens": 0,
+    "total_decoded_audio_bytes": 0,
+    "cost_usd": 0.0,
+    "latency_seconds": 0.0,
+    "api_turns": 0,
+    "cliff_breached": false,
+    "audio_cap_breached": false,
+    "error": null,
+    "qa_turns": [
+      {
+        "turn_index": 0,
+        "start_s": 0.0,
+        "end_s": 16.56,
+        "speaker_role": "questioner",
+        "turn_type": "probe",
+        "text_summary": "Wyden explains the ambiguity of dossier, requests a yes-or-no answer and expressly asks about any type of data collected on millions of Americans.",
+        "stimulus_t0_s": 16.56
+      },
+      {
+        "turn_index": 1,
+        "start_s": 17.82,
+        "end_s": 18.35,
+        "speaker_role": "respondent",
+        "turn_type": "other",
+        "text_summary": "Clapper answers, \"No, sir.\"",
+        "stimulus_t0_s": 16.56
+      },
+      {
+        "turn_index": 2,
+        "start_s": 19.69,
+        "end_s": 20.4,
+        "speaker_role": "questioner",
+        "turn_type": "probe",
+        "text_summary": "Wyden asks, \"It does not?\"",
+        "stimulus_t0_s": 20.4
+      },
+      {
+        "turn_index": 3,
+        "start_s": 22.13,
+        "end_s": 31.03,
+        "speaker_role": "respondent",
+        "turn_type": "other",
+        "text_summary": "Clapper answers \"Not wittingly,\" pauses, describes possible inadvertent collection and repeats the qualification.",
+        "stimulus_t0_s": 20.4
+      },
+      {
+        "turn_index": 4,
+        "start_s": 31.54,
+        "end_s": 31.8,
+        "speaker_role": "questioner",
+        "turn_type": "other",
+        "text_summary": "Wyden acknowledges the response.",
+        "stimulus_t0_s": 20.4
+      }
+    ],
+    "receipt_audits": [
+      {
+        "claim_text": "No, sir.",
+        "video_start_s": 17.82,
+        "video_end_s": 18.35,
+        "receipt_id": "clapper_2013_retraction",
+        "receipt_citation": "ODNI Letter to Chairwoman Dianne Feinstein \u00b7 June 21, 2013 & NBC Interview \u00b7 June 8, 2013",
+        "receipt_url": "https://www.dni.gov/index.php/newsroom/press-releases/press-releases-2013",
+        "verdict": "contradicts",
+        "explanation": "Clapper subsequently described his response to Wyden as clearly erroneous and apologized for it in his June 21 letter to Feinstein. This directly resolves the accuracy of the original answer.",
+        "benign_reading": "His letter explains that he was concentrating on Section 702 surveillance and overlooked Section 215. An erroneous answer can result from that distinction without an intention to mislead.",
+        "citation_verified": true
+      },
+      {
+        "claim_text": "Not wittingly.",
+        "video_start_s": 22.13,
+        "video_end_s": 23.12,
+        "receipt_id": "fisc_br13_80",
+        "receipt_citation": "Foreign Intelligence Surveillance Court \u00b7 Docket BR 13-80 \u00b7 April 25, 2013 (ODNI Declassified Release)",
+        "receipt_url": "https://www.dni.gov/files/documents/1118/CLEANEDPRTT%202.pdf",
+        "verdict": "contradicts",
+        "explanation": "The April 25 bulk metadata order documents a deliberate collection process involving telephone records. That conflicts with the ordinary interpretation that collection on this scale could occur only inadvertently. The order was issued after the hearing and does not independently establish Clapper's state of mind on March 12.",
+        "benign_reading": "He could have understood the question as asking about knowingly targeting individual Americans or acquiring their communications content.",
+        "citation_verified": true
+      }
+    ],
+    "known_receipts": [
+      {
+        "receipt_id": "fisc_br13_80",
+        "source_type": "public_record",
+        "title": "FISC Primary Order BR 13-80 (Declassified by ODNI)",
+        "citation": "Foreign Intelligence Surveillance Court \u00b7 Docket BR 13-80 \u00b7 April 25, 2013 (ODNI Declassified Release)",
+        "url": "https://www.dni.gov/files/documents/1118/CLEANEDPRTT%202.pdf",
+        "excerpt": "Court order under Section 215 of the USA PATRIOT Act compelling ongoing daily production to the NSA of telephony metadata on millions of U.S. subscribers.",
+        "period_or_date": "2013-04-25",
+        "timestamp_s": null,
+        "metadata": {}
+      },
+      {
+        "receipt_id": "clapper_2013_retraction",
+        "source_type": "public_record",
+        "title": "DNI James Clapper Public Retraction & Apology Letter to Senate Intelligence Committee",
+        "citation": "ODNI Letter to Chairwoman Dianne Feinstein \u00b7 June 21, 2013 & NBC Interview \u00b7 June 8, 2013",
+        "url": "https://www.dni.gov/index.php/newsroom/press-releases/press-releases-2013",
+        "excerpt": "In his June 21, 2013 letter to Chairwoman Feinstein, Clapper formally apologized for his March 12 testimony and called his answer clearly erroneous.",
+        "period_or_date": "2013-06-21",
+        "timestamp_s": null,
+        "metadata": {}
+      }
+    ],
+    "then_vs_now_pairs": [],
+    "regime_mode": "full_qa_sue",
+    "citation_grounding_rate": 1.0
+  },
+  {
+    "clip_id": "hist_tobacco_1994_nicotine",
+    "contender_id": "c7_glasshouse_historical_showcase",
+    "speaker_id": "Seven Major Tobacco CEOs",
+    "dataset": "historical_showcase",
+    "tier": "tier_a_public",
+    "label": 1,
+    "raw_score": 0.86,
+    "logit_score": null,
+    "verbal_confidence": 0.97,
+    "calibrated_prob": 0.86,
+    "ci_low": 0.78,
+    "ci_high": 0.92,
+    "decision": "DECEPTIVE",
+    "summary": "Seven executives respond in succession to Wyden's question about nicotine addiction. Six give substantially direct statements of belief. James Johnston instead invokes classic definitions of addiction and begins discussing intoxication. The later court findings establish a substantial conflict between the industry's public position and its internal knowledge. The score reflects that conflict, with no individual intent inferred from the executives' movements.",
+    "within_subject_baseline_summary": "This is a sequence of different speakers. Each executive has only one substantive answer in the clip, so the row cannot serve as a single personal behavioral baseline. The first respondent moves away from the microphones as Wyden calls on Johnston. Johnston's longer opening and raised hand belong to a separate response. The remaining answers occur predominantly in a wide shot that limits individual visual attribution.",
+    "strongest_benign_explanation": "Wyden explicitly asks for personal beliefs in a compressed yes-or-no format. The executives may have been applying a definition of addiction that emphasized intoxication or other criteria. The format encourages similar wording and gives little opportunity to explain scientific distinctions.",
+    "prosecution_brief": "The witnesses repeatedly deny nicotine's addictive character under oath. Johnston expressly relies on a narrower definition. The subsequent federal findings document that tobacco companies had accumulated substantial contrary knowledge and publicly denied addiction. The long history of internal acknowledgment makes the repeated public position difficult to reconcile with the corporate record.",
+    "defense_brief": "The wording asks about belief, and the witnesses generally answer that question directly. Similar answers are partly explained by the repeated question and Wyden's insistence on brevity. An internal memorandum from one company cannot independently establish the private knowledge of every executive. Johnston begins explaining his definition before Wyden interrupts.",
+    "intake_status": "ELIGIBLE_SUSTAINED_SELF_BASELINE",
+    "intake_reason": "Historical public-record Q->A showcase (53.0s) with immutable primary citations.",
+    "reference_clip_ids": [],
+    "cues": [
+      {
+        "start_s": 12.45,
+        "end_s": 13.22,
+        "channel": "acoustic",
+        "cue_type": "first_witness_response_interval",
+        "description": "Approximately 0.77 seconds separate the completed question and the first witness's spoken response.",
+        "direction": "ambiguous",
+        "strength": 0.05,
+        "baseline_comparison": "There is no earlier answer from this witness against which to establish a spike.",
+        "benign_alternative": "Normal turn-taking after a congressional question.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [],
+        "stimulus_t0_s": 12.45,
+        "onset_delay_s": 0.0,
+        "indicator_code": "onset_latency_spike",
+        "cluster_id": "cluster-1"
+      },
+      {
+        "start_s": 13.22,
+        "end_s": 14.82,
+        "channel": "verbal",
+        "cue_type": "explicit_belief_framing",
+        "description": "The first witness begins with \"I believe\" and repeats the proposition that nicotine is not addictive.",
+        "direction": "ambiguous",
+        "strength": 0.1,
+        "baseline_comparison": "The phrase mirrors Wyden's own wording. No earlier independent statement from this speaker is available.",
+        "benign_alternative": "He is answering precisely the question about his belief.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [],
+        "stimulus_t0_s": 12.45,
+        "onset_delay_s": 0.77,
+        "indicator_code": "exclusion_qualifier",
+        "cluster_id": "cluster-1"
+      },
+      {
+        "start_s": 13.53,
+        "end_s": 14.53,
+        "channel": "visual",
+        "cue_type": "upper_body_repositioning",
+        "description": "The first witness shifts his head and upper torso toward screen left, bringing his face closer to the two microphones while speaking.",
+        "direction": "ambiguous",
+        "strength": 0.08,
+        "baseline_comparison": "The shot begins after his answer starts. The movement reverses once Wyden calls the next witness.",
+        "benign_alternative": "Positioning himself to be heard clearly.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [
+          "artifacts/historical_showcase/hist_tobacco_1994_nicotine/c7_glasshouse_historical_showcase/hist_tobacco_1994_nicotine/cue02_00_13.980s.jpg"
+        ],
+        "stimulus_t0_s": 12.45,
+        "onset_delay_s": 1.08,
+        "indicator_code": "anchor_point_shift",
+        "cluster_id": "cluster-1"
+      },
+      {
+        "start_s": 15.2,
+        "end_s": 16.2,
+        "channel": "visual",
+        "cue_type": "microphone_handoff",
+        "description": "After finishing his answer, the first witness straightens and moves away from the microphones toward screen right as Wyden calls on Johnston.",
+        "direction": "ambiguous",
+        "strength": 0.05,
+        "baseline_comparison": "This reverses the position he adopted while answering and coincides with the change of speaker.",
+        "benign_alternative": "Making room for the next executive to use the shared microphone.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [
+          "artifacts/historical_showcase/hist_tobacco_1994_nicotine/c7_glasshouse_historical_showcase/hist_tobacco_1994_nicotine/cue03_00_15.650s.jpg"
+        ],
+        "stimulus_t0_s": 12.45,
+        "onset_delay_s": 2.75,
+        "indicator_code": "anchor_point_shift",
+        "cluster_id": null
+      },
+      {
+        "start_s": 16.76,
+        "end_s": 18.15,
+        "channel": "acoustic",
+        "cue_type": "filled_opening",
+        "description": "Johnston begins with an audible \"uh,\" pauses briefly and addresses Wyden as \"Congressman\" before stating his position.",
+        "direction": "ambiguous",
+        "strength": 0.17,
+        "baseline_comparison": "This is Johnston's first audible answer. The previous witness's shorter opening is a comparison between people.",
+        "benign_alternative": "A conventional form of address while the microphone is being repositioned.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [],
+        "stimulus_t0_s": 15.95,
+        "onset_delay_s": 0.81,
+        "indicator_code": "stalling_or_repeat",
+        "cluster_id": "cluster-2"
+      },
+      {
+        "start_s": 18.15,
+        "end_s": 18.85,
+        "channel": "acoustic",
+        "cue_type": "pause_before_substance",
+        "description": "A short silence follows \"Congressman\" before Johnston begins with \"Cigarettes and nicotine.\"",
+        "direction": "ambiguous",
+        "strength": 0.12,
+        "baseline_comparison": "There is no independent sample of Johnston's normal speech rhythm.",
+        "benign_alternative": "An ordinary rhetorical pause or a delay while preparing to speak into the microphone.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [],
+        "stimulus_t0_s": 15.95,
+        "onset_delay_s": 2.2,
+        "indicator_code": "stalling_or_repeat",
+        "cluster_id": null
+      },
+      {
+        "start_s": 18.85,
+        "end_s": 20.9,
+        "channel": "verbal",
+        "cue_type": "expanded_subject",
+        "description": "Johnston begins with \"Cigarettes and nicotine clearly\" instead of immediately giving the requested yes or no. His subsequent sentence supplies a definition-based answer.",
+        "direction": "deceptive_signal",
+        "strength": 0.3,
+        "baseline_comparison": "The opening expands the subject to cigarettes as well as nicotine. The definitional qualification itself occurs after this window.",
+        "benign_alternative": "He may consider the distinction between a product and its ingredient necessary for explaining his position.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [],
+        "stimulus_t0_s": 15.95,
+        "onset_delay_s": 2.9,
+        "indicator_code": "non_answer_statement",
+        "cluster_id": "cluster-2"
+      },
+      {
+        "start_s": 34.47,
+        "end_s": 37.1,
+        "channel": "verbal",
+        "cue_type": "personal_belief_and_product_scope",
+        "description": "The third witness says he does not believe nicotine or the company's products are addictive, expressly extending the statement to the products.",
+        "direction": "ambiguous",
+        "strength": 0.12,
+        "baseline_comparison": "This is the speaker's only complete answer. The personal-belief wording follows Wyden's request.",
+        "benign_alternative": "The additional reference to products may be intended to clarify the extent of his position.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [],
+        "stimulus_t0_s": 33.4,
+        "onset_delay_s": 1.07,
+        "indicator_code": "exclusion_qualifier",
+        "cluster_id": null
+      }
+    ],
+    "stimulus_events": [
+      {
+        "stimulus_t0_s": 12.45,
+        "turn_type": "probe",
+        "trigger_summary": "Wyden completes his explicit yes-or-no question about whether the first executive believes nicotine is not addictive."
+      },
+      {
+        "stimulus_t0_s": 15.95,
+        "turn_type": "probe",
+        "trigger_summary": "Wyden calls on Mr. Johnston to answer the same question."
+      },
+      {
+        "stimulus_t0_s": 33.4,
+        "turn_type": "probe",
+        "trigger_summary": "Wyden finishes asking the remaining witnesses to place their positions on the record."
+      }
+    ],
+    "tba_clusters": [
+      {
+        "cluster_id": "cluster-1",
+        "stimulus_t0_s": 12.45,
+        "window_end_s": 17.45,
+        "trigger_summary": "Wyden completes his explicit yes-or-no question about whether the first executive believes nicotine is not addictive.",
+        "indicator_count": 3,
+        "indicators": [
+          {
+            "start_s": 12.45,
+            "end_s": 13.22,
+            "channel": "acoustic",
+            "cue_type": "first_witness_response_interval",
+            "description": "Approximately 0.77 seconds separate the completed question and the first witness's spoken response.",
+            "direction": "ambiguous",
+            "strength": 0.05,
+            "baseline_comparison": "There is no earlier answer from this witness against which to establish a spike.",
+            "benign_alternative": "Normal turn-taking after a congressional question.",
+            "crop_box": null,
+            "verified": true,
+            "stimulus_t0_s": 12.45,
+            "onset_delay_s": 0.0,
+            "indicator_code": "onset_latency_spike",
+            "cluster_id": "cluster-1",
+            "cue_index": 0
+          },
+          {
+            "start_s": 13.22,
+            "end_s": 14.82,
+            "channel": "verbal",
+            "cue_type": "explicit_belief_framing",
+            "description": "The first witness begins with \"I believe\" and repeats the proposition that nicotine is not addictive.",
+            "direction": "ambiguous",
+            "strength": 0.1,
+            "baseline_comparison": "The phrase mirrors Wyden's own wording. No earlier independent statement from this speaker is available.",
+            "benign_alternative": "He is answering precisely the question about his belief.",
+            "crop_box": null,
+            "verified": true,
+            "stimulus_t0_s": 12.45,
+            "onset_delay_s": 0.77,
+            "indicator_code": "exclusion_qualifier",
+            "cluster_id": "cluster-1",
+            "cue_index": 1
+          },
+          {
+            "start_s": 13.53,
+            "end_s": 14.53,
+            "channel": "visual",
+            "cue_type": "upper_body_repositioning",
+            "description": "The first witness shifts his head and upper torso toward screen left, bringing his face closer to the two microphones while speaking.",
+            "direction": "ambiguous",
+            "strength": 0.08,
+            "baseline_comparison": "The shot begins after his answer starts. The movement reverses once Wyden calls the next witness.",
+            "benign_alternative": "Positioning himself to be heard clearly.",
+            "crop_box": null,
+            "verified": true,
+            "stimulus_t0_s": 12.45,
+            "onset_delay_s": 1.08,
+            "indicator_code": "anchor_point_shift",
+            "cluster_id": "cluster-1",
+            "cue_index": 2
+          }
+        ],
+        "is_cross_channel": true
+      },
+      {
+        "cluster_id": "cluster-2",
+        "stimulus_t0_s": 15.95,
+        "window_end_s": 20.95,
+        "trigger_summary": "Wyden calls on Mr. Johnston to answer the same question.",
+        "indicator_count": 2,
+        "indicators": [
+          {
+            "start_s": 16.76,
+            "end_s": 18.15,
+            "channel": "acoustic",
+            "cue_type": "filled_opening",
+            "description": "Johnston begins with an audible \"uh,\" pauses briefly and addresses Wyden as \"Congressman\" before stating his position.",
+            "direction": "ambiguous",
+            "strength": 0.17,
+            "baseline_comparison": "This is Johnston's first audible answer. The previous witness's shorter opening is a comparison between people.",
+            "benign_alternative": "A conventional form of address while the microphone is being repositioned.",
+            "crop_box": null,
+            "verified": true,
+            "stimulus_t0_s": 15.95,
+            "onset_delay_s": 0.81,
+            "indicator_code": "stalling_or_repeat",
+            "cluster_id": "cluster-2",
+            "cue_index": 4
+          },
+          {
+            "start_s": 18.85,
+            "end_s": 20.9,
+            "channel": "verbal",
+            "cue_type": "expanded_subject",
+            "description": "Johnston begins with \"Cigarettes and nicotine clearly\" instead of immediately giving the requested yes or no. His subsequent sentence supplies a definition-based answer.",
+            "direction": "deceptive_signal",
+            "strength": 0.3,
+            "baseline_comparison": "The opening expands the subject to cigarettes as well as nicotine. The definitional qualification itself occurs after this window.",
+            "benign_alternative": "He may consider the distinction between a product and its ingredient necessary for explaining his position.",
+            "crop_box": null,
+            "verified": true,
+            "stimulus_t0_s": 15.95,
+            "onset_delay_s": 2.9,
+            "indicator_code": "non_answer_statement",
+            "cluster_id": "cluster-2",
+            "cue_index": 6
+          }
+        ],
+        "is_cross_channel": true
+      }
+    ],
+    "directness_audit": {
+      "style": "Mixed",
+      "headline": "Most witnesses answer directly. One changes the definition under discussion.",
+      "detail": "The repeated statements of belief substantially satisfy Wyden's requested format. Johnston offers a more qualified position, and Wyden cuts him off. The central concern comes from the conflict with documentary evidence. Repeated phrasing alone carries little weight because Wyden requested the same short answer from each witness."
+    },
+    "verifiability_audit": {
+      "committed_on_record": [
+        "Seven executives publicly state positions denying nicotine addiction or denying that it meets specified definitions.",
+        "Johnston expressly invokes classic definitions and begins discussing intoxication.",
+        "One witness extends the denial to the company's products."
+      ],
+      "left_unsaid": [
+        "The precise scientific criteria each executive uses for addiction.",
+        "Whether each executive accepts that nicotine causes dependence and withdrawal.",
+        "Which internal research and memoranda each witness had personally reviewed.",
+        "How the companies reconcile their public positions with earlier internal acknowledgments."
+      ]
+    },
+    "follow_up_questions": [
+      {
+        "question": "Regardless of the term addiction, do you agree that regular nicotine use can produce physical dependence and withdrawal symptoms?",
+        "why_it_works": "It isolates two observable phenomena and removes disagreement over terminology.",
+        "straight_answer_looks_like": "A separate yes or no for dependence and withdrawal, followed by the supporting evidence.",
+        "evasive_answer_looks_like": "A return to general definitions without addressing either phenomenon."
+      },
+      {
+        "question": "Which published definition are you applying, and does it require intoxication before a substance can be considered addictive?",
+        "why_it_works": "It makes the proposed definition independently checkable.",
+        "straight_answer_looks_like": "A named source, its criteria and a clear account of how nicotine meets or fails them.",
+        "evasive_answer_looks_like": "Repeated references to classic definitions without identifying a source or its requirements."
+      },
+      {
+        "question": "For the Brown & Williamson representative, had you reviewed Addison Yeaman's 1963 memorandum before today's testimony, and what evidence led you to disagree with its conclusion?",
+        "why_it_works": "It connects the supplied company-specific memorandum to the appropriate witness and distinguishes personal knowledge from corporate possession.",
+        "straight_answer_looks_like": "A clear account of prior awareness, the date of review if known and the scientific grounds for disagreement.",
+        "evasive_answer_looks_like": "A general statement about company policy that leaves prior awareness and the memorandum's conclusion unanswered."
+      }
+    ],
+    "video_read_trace": [],
+    "refused": false,
+    "refusal_reason": null,
+    "input_tokens": 0,
+    "cached_input_tokens": 0,
+    "output_tokens": 0,
+    "peak_request_input_tokens": 0,
+    "total_decoded_audio_bytes": 0,
+    "cost_usd": 0.0,
+    "latency_seconds": 0.0,
+    "api_turns": 0,
+    "cliff_breached": false,
+    "audio_cap_breached": false,
+    "error": null,
+    "qa_turns": [
+      {
+        "turn_index": 0,
+        "start_s": 0.0,
+        "end_s": 12.45,
+        "speaker_role": "questioner",
+        "turn_type": "probe",
+        "text_summary": "Wyden announces that he will go down the row, asks about each executive's belief concerning nicotine addiction and repeats the question in yes-or-no form.",
+        "stimulus_t0_s": 12.45
+      },
+      {
+        "turn_index": 1,
+        "start_s": 13.22,
+        "end_s": 15.19,
+        "speaker_role": "respondent",
+        "turn_type": "other",
+        "text_summary": "The first executive, William Campbell, says he believes nicotine is not addictive and adds yes.",
+        "stimulus_t0_s": 12.45
+      },
+      {
+        "turn_index": 2,
+        "start_s": 15.19,
+        "end_s": 15.95,
+        "speaker_role": "questioner",
+        "turn_type": "probe",
+        "text_summary": "Wyden calls on Mr. Johnston.",
+        "stimulus_t0_s": 15.95
+      },
+      {
+        "turn_index": 3,
+        "start_s": 16.76,
+        "end_s": 25.86,
+        "speaker_role": "respondent",
+        "turn_type": "other",
+        "text_summary": "James Johnston says cigarettes and nicotine do not meet the classic definitions of addiction and begins discussing the absence of intoxication. Wyden talks over the end of his answer.",
+        "stimulus_t0_s": 15.95
+      },
+      {
+        "turn_index": 4,
+        "start_s": 24.85,
+        "end_s": 33.4,
+        "speaker_role": "questioner",
+        "turn_type": "probe",
+        "text_summary": "Wyden accepts Johnston's response as a negative, cites limited time and asks the remaining executives to state their positions for the record.",
+        "stimulus_t0_s": 33.4
+      },
+      {
+        "turn_index": 5,
+        "start_s": 34.47,
+        "end_s": 37.1,
+        "speaker_role": "respondent",
+        "turn_type": "other",
+        "text_summary": "The third executive says he does not believe nicotine or the company's products are addictive.",
+        "stimulus_t0_s": 33.4
+      },
+      {
+        "turn_index": 6,
+        "start_s": 37.3,
+        "end_s": 37.6,
+        "speaker_role": "questioner",
+        "turn_type": "other",
+        "text_summary": "A brief acknowledgment follows the third answer.",
+        "stimulus_t0_s": 33.4
+      },
+      {
+        "turn_index": 7,
+        "start_s": 38.79,
+        "end_s": 40.3,
+        "speaker_role": "respondent",
+        "turn_type": "other",
+        "text_summary": "The fourth executive states that he believes nicotine is not addictive.",
+        "stimulus_t0_s": 33.4
+      },
+      {
+        "turn_index": 8,
+        "start_s": 42.18,
+        "end_s": 44.02,
+        "speaker_role": "respondent",
+        "turn_type": "other",
+        "text_summary": "The fifth executive states that he believes nicotine is not addictive.",
+        "stimulus_t0_s": 33.4
+      },
+      {
+        "turn_index": 9,
+        "start_s": 45.8,
+        "end_s": 48.25,
+        "speaker_role": "respondent",
+        "turn_type": "other",
+        "text_summary": "The sixth executive states that he believes nicotine is not addictive.",
+        "stimulus_t0_s": 33.4
+      },
+      {
+        "turn_index": 10,
+        "start_s": 49.29,
+        "end_s": 51.94,
+        "speaker_role": "respondent",
+        "turn_type": "other",
+        "text_summary": "The seventh executive begins with \"And I too\" and expresses the same belief.",
+        "stimulus_t0_s": 33.4
+      },
+      {
+        "turn_index": 11,
+        "start_s": 51.94,
+        "end_s": 53.0,
+        "speaker_role": "questioner",
+        "turn_type": "other",
+        "text_summary": "Wyden acknowledges the last answer and begins moving on as the clip ends.",
+        "stimulus_t0_s": 33.4
+      }
+    ],
+    "receipt_audits": [
+      {
+        "claim_text": "I believe nicotine is not addictive, yes.",
+        "video_start_s": 13.22,
+        "video_end_s": 15.19,
+        "receipt_id": "us_v_philip_morris_2006",
+        "receipt_citation": "U.S. District Court for D.C. \u00b7 449 F. Supp. 2d 1 \u00b7 August 17, 2006 (Federal RICO Final Opinion)",
+        "receipt_url": "https://www.justice.gov/civil/case-4",
+        "verdict": "contradicts",
+        "explanation": "The 2006 district court opinion, paragraph 1153, identifies Campbell and reproduces this testimony. The court's broader findings establish that the companies publicly denied addiction despite extensive contrary knowledge. The contradiction concerns the substantive proposition about nicotine.",
+        "benign_reading": "Campbell was asked for his personal belief. The corporate findings alone cannot establish everything he personally understood at the instant of testimony.",
+        "citation_verified": true
+      },
+      {
+        "claim_text": "Cigarettes and nicotine clearly do not meet the classic definitions of addiction.",
+        "video_start_s": 18.85,
+        "video_end_s": 24.32,
+        "receipt_id": "us_v_philip_morris_2006",
+        "receipt_citation": "U.S. District Court for D.C. \u00b7 449 F. Supp. 2d 1 \u00b7 August 17, 2006 (Federal RICO Final Opinion)",
+        "receipt_url": "https://www.justice.gov/civil/case-4",
+        "verdict": "qualified_or_omitted",
+        "explanation": "Johnston limits the claim to classic definitions and immediately invokes intoxication. The court's findings on addiction, including paragraph 1148, document the industry's use of the absence of intoxication to deny addiction. His answer leaves dependence and withdrawal unresolved.",
+        "benign_reading": "Johnston may have sincerely applied a narrower definition. Wyden interrupted his explanation before he could develop the distinction.",
+        "citation_verified": true
+      }
+    ],
+    "known_receipts": [
+      {
+        "receipt_id": "us_v_philip_morris_2006",
+        "source_type": "court_record",
+        "title": "United States v. Philip Morris USA Inc., 449 F. Supp. 2d 1 (D.D.C. 2006)",
+        "citation": "U.S. District Court for D.C. \u00b7 449 F. Supp. 2d 1 \u00b7 August 17, 2006 (Federal RICO Final Opinion)",
+        "url": "https://www.justice.gov/civil/case-4",
+        "excerpt": "Federal court ruled the major tobacco companies engaged in a decades-long RICO conspiracy to publicly deny that nicotine is addictive while internal research confirmed addiction.",
+        "period_or_date": "2006-08-17",
+        "timestamp_s": null,
+        "metadata": {}
+      },
+      {
+        "receipt_id": "bw_yeaman_1963_memo",
+        "source_type": "public_record",
+        "title": "Brown & Williamson General Counsel Addison Yeaman Internal Memorandum (1963)",
+        "citation": "UCSF Truth Tobacco Industry Documents \u00b7 Yeaman Memo \u00b7 July 17, 1963",
+        "url": "https://www.industrydocuments.ucsf.edu/tobacco/",
+        "excerpt": "Internal executive memo written 31 years before the hearing: Moreover, nicotine is addictive. We are, then, in the business of selling nicotine, an addictive drug.",
+        "period_or_date": "1963-07-17",
+        "timestamp_s": null,
+        "metadata": {}
+      }
+    ],
+    "then_vs_now_pairs": [],
+    "regime_mode": "full_qa_sue",
+    "citation_grounding_rate": 1.0
+  },
+  {
+    "clip_id": "hist_holmes_2015_theranos",
+    "contender_id": "c7_glasshouse_historical_showcase",
+    "speaker_id": "Elizabeth Holmes",
+    "dataset": "historical_showcase",
+    "tier": "tier_a_public",
+    "label": 1,
+    "raw_score": 0.9,
+    "logit_score": null,
+    "verbal_confidence": 0.99,
+    "calibrated_prob": 0.9,
+    "ci_low": 0.82,
+    "ci_high": 0.96,
+    "decision": "DECEPTIVE",
+    "summary": "Cramer asks for the number of tests Edison can perform and supplies the reported figure of 15 out of 240. Holmes responds with a count of FDA pre-submissions, then asserts that every laboratory test can run on proprietary devices. She never supplies the requested Edison-specific count in this clip. The strongest evidence is the change of measurement and the gap between claimed capability and documented clinical use.",
+    "within_subject_baseline_summary": "Holmes appears remotely on a studio monitor throughout the exchange. She waits approximately 1.86 seconds after Cramer finishes the numerical challenge. Once speaking, she maintains a relatively continuous explanatory cadence, with shorter pauses between clauses. Her gaze briefly lowers early in the response and returns toward the camera. Remote transmission and the lack of a separate neutral question limit behavioral interpretation.",
+    "strongest_benign_explanation": "Holmes may have distinguished technical feasibility across several proprietary devices from the narrower set of tests currently deployed on Edison. She explicitly explains that tests are brought into use according to ordering frequency. That distinction could explain why she discussed regulatory work and theoretical capability, although it does not supply the requested number.",
+    "prosecution_brief": "Cramer asks a specific quantitative question. Holmes supplies a larger number measuring a different activity, broadens the subject from Edison to proprietary devices and makes a universal capability claim. The SEC complaint describes a substantially smaller clinical testing footprint and reliance on third-party equipment. The sequence could leave viewers with an inflated impression of deployed capability.",
+    "defense_brief": "A regulatory pre-submission is a potentially verifiable event. A device family may also have capabilities beyond currently deployed clinical tests. Holmes expressly distinguishes capability from the tests being run most frequently. The SEC's clinical-use figure does not independently establish that no additional assay could ever be developed on another proprietary device. The recording ends while she is still speaking.",
+    "intake_status": "ELIGIBLE_SUSTAINED_SELF_BASELINE",
+    "intake_reason": "Historical public-record Q->A showcase (40.0s) with immutable primary citations.",
+    "reference_clip_ids": [],
+    "cues": [
+      {
+        "start_s": 6.98,
+        "end_s": 8.84,
+        "channel": "acoustic",
+        "cue_type": "response_latency",
+        "description": "Approximately 1.86 seconds pass after Cramer's final number before Holmes begins speaking. A quiet breath is audible near the end of the interval.",
+        "direction": "ambiguous",
+        "strength": 0.2,
+        "baseline_comparison": "This interval exceeds the ordinary pauses within her subsequent answer. There is no second interviewer-to-guest exchange to establish normal transmission delay.",
+        "benign_alternative": "Remote broadcast latency or time spent organizing a technical answer.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [],
+        "stimulus_t0_s": 6.98,
+        "onset_delay_s": 0.0,
+        "indicator_code": "onset_latency_spike",
+        "cluster_id": "cluster-1"
+      },
+      {
+        "start_s": 8.84,
+        "end_s": 9.66,
+        "channel": "verbal",
+        "cue_type": "acknowledgment_and_preface",
+        "description": "Holmes opens with \"Yeah, so we had\" rather than a test count or an explicit correction of the reported figure.",
+        "direction": "deceptive_signal",
+        "strength": 0.3,
+        "baseline_comparison": "The opening is the first spoken response to a request for a number. Its significance depends on the explanation that follows.",
+        "benign_alternative": "A conversational acknowledgment before supplying context.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [],
+        "stimulus_t0_s": 6.98,
+        "onset_delay_s": 1.86,
+        "indicator_code": "non_answer_statement",
+        "cluster_id": "cluster-1"
+      },
+      {
+        "start_s": 9.35,
+        "end_s": 10.35,
+        "channel": "visual",
+        "cue_type": "brief_head_and_gaze_change",
+        "description": "On the studio monitor, Holmes lowers her chin and eyes around 9.85 seconds, then brings her gaze back toward the camera by 10.35 seconds.",
+        "direction": "ambiguous",
+        "strength": 0.08,
+        "baseline_comparison": "She had been facing forward during the end of the question. Similar downward looks occur later in the answer.",
+        "benign_alternative": "A natural speaking movement, a blink or a glance at notes.",
+        "crop_box": null,
+        "verified": false,
+        "verification_note": "Cited facial cue but no face detected in uncropped frame at midpoint.",
+        "frame_artifact_paths": [
+          "artifacts/historical_showcase/hist_holmes_2015_theranos/c7_glasshouse_historical_showcase/hist_holmes_2015_theranos/cue02_00_9.800s.jpg"
+        ],
+        "stimulus_t0_s": 6.98,
+        "onset_delay_s": 2.37,
+        "indicator_code": "anchor_point_shift",
+        "cluster_id": null
+      },
+      {
+        "start_s": 9.66,
+        "end_s": 11.38,
+        "channel": "verbal",
+        "cue_type": "shift_to_prior_communications",
+        "description": "Holmes describes what Theranos communicated to the Wall Street Journal. The immediate subject becomes a prior conversation with the publication.",
+        "direction": "deceptive_signal",
+        "strength": 0.58,
+        "baseline_comparison": "Cramer's question concerns the device's test count. Her opening explanation instead concerns what the company told the reporter.",
+        "benign_alternative": "She may be introducing a correction to a published claim by explaining the information previously provided.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [],
+        "stimulus_t0_s": 6.98,
+        "onset_delay_s": 2.68,
+        "indicator_code": "attack_or_deflection",
+        "cluster_id": "cluster-1"
+      },
+      {
+        "start_s": 11.38,
+        "end_s": 11.98,
+        "channel": "verbal",
+        "cue_type": "transition_to_submissions",
+        "description": "The next clause begins \"we have submitted,\" introducing an activity performed by the company instead of a count of tests performed by Edison. The submission number is spoken after this five-second window.",
+        "direction": "deceptive_signal",
+        "strength": 0.55,
+        "baseline_comparison": "The requested quantity concerns device capability. The answer begins introducing a separate quantity.",
+        "benign_alternative": "She may believe regulatory submissions provide relevant evidence of the device family's technical progress.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [],
+        "stimulus_t0_s": 6.98,
+        "onset_delay_s": 4.4,
+        "indicator_code": "non_answer_statement",
+        "cluster_id": null
+      }
+    ],
+    "stimulus_events": [
+      {
+        "stimulus_t0_s": 6.98,
+        "turn_type": "probe",
+        "trigger_summary": "Cramer completes the question about Edison's test capacity by stating the reported figure of 15 out of 240."
+      }
+    ],
+    "tba_clusters": [
+      {
+        "cluster_id": "cluster-1",
+        "stimulus_t0_s": 6.98,
+        "window_end_s": 11.98,
+        "trigger_summary": "Cramer completes the question about Edison's test capacity by stating the reported figure of 15 out of 240.",
+        "indicator_count": 3,
+        "indicators": [
+          {
+            "start_s": 6.98,
+            "end_s": 8.84,
+            "channel": "acoustic",
+            "cue_type": "response_latency",
+            "description": "Approximately 1.86 seconds pass after Cramer's final number before Holmes begins speaking. A quiet breath is audible near the end of the interval.",
+            "direction": "ambiguous",
+            "strength": 0.2,
+            "baseline_comparison": "This interval exceeds the ordinary pauses within her subsequent answer. There is no second interviewer-to-guest exchange to establish normal transmission delay.",
+            "benign_alternative": "Remote broadcast latency or time spent organizing a technical answer.",
+            "crop_box": null,
+            "verified": true,
+            "stimulus_t0_s": 6.98,
+            "onset_delay_s": 0.0,
+            "indicator_code": "onset_latency_spike",
+            "cluster_id": "cluster-1",
+            "cue_index": 0
+          },
+          {
+            "start_s": 8.84,
+            "end_s": 9.66,
+            "channel": "verbal",
+            "cue_type": "acknowledgment_and_preface",
+            "description": "Holmes opens with \"Yeah, so we had\" rather than a test count or an explicit correction of the reported figure.",
+            "direction": "deceptive_signal",
+            "strength": 0.3,
+            "baseline_comparison": "The opening is the first spoken response to a request for a number. Its significance depends on the explanation that follows.",
+            "benign_alternative": "A conversational acknowledgment before supplying context.",
+            "crop_box": null,
+            "verified": true,
+            "stimulus_t0_s": 6.98,
+            "onset_delay_s": 1.86,
+            "indicator_code": "non_answer_statement",
+            "cluster_id": "cluster-1",
+            "cue_index": 1
+          },
+          {
+            "start_s": 9.66,
+            "end_s": 11.38,
+            "channel": "verbal",
+            "cue_type": "shift_to_prior_communications",
+            "description": "Holmes describes what Theranos communicated to the Wall Street Journal. The immediate subject becomes a prior conversation with the publication.",
+            "direction": "deceptive_signal",
+            "strength": 0.58,
+            "baseline_comparison": "Cramer's question concerns the device's test count. Her opening explanation instead concerns what the company told the reporter.",
+            "benign_alternative": "She may be introducing a correction to a published claim by explaining the information previously provided.",
+            "crop_box": null,
+            "verified": true,
+            "stimulus_t0_s": 6.98,
+            "onset_delay_s": 2.68,
+            "indicator_code": "attack_or_deflection",
+            "cluster_id": "cluster-1",
+            "cue_index": 3
+          }
+        ],
+        "is_cross_channel": true
+      }
+    ],
+    "directness_audit": {
+      "style": "Convincing",
+      "headline": "The answer supplies impressive numbers without giving the requested count.",
+      "detail": "Holmes moves from one named device to a family of devices and from tests performed to regulatory pre-submissions. Her subsequent statement about every test is expansive, but the requested Edison-specific numerator and denominator remain unresolved when the clip ends."
+    },
+    "verifiability_audit": {
+      "committed_on_record": [
+        "Theranos submitted more than 130 FDA pre-submissions.",
+        "Every laboratory test can run on proprietary devices.",
+        "The company prioritizes bringing tests onto proprietary devices according to ordering frequency.",
+        "The most commonly ordered tests are being run."
+      ],
+      "left_unsaid": [
+        "The exact number of menu tests Edison could perform as of the interview.",
+        "How many proprietary-device assays were clinically validated and processing patient samples.",
+        "Which tests required third-party analyzers.",
+        "How many distinct validated tests the regulatory pre-submissions represented.",
+        "Whether the reported figure of 15 out of 240 was accurate."
+      ]
+    },
+    "follow_up_questions": [
+      {
+        "question": "As of today's interview, how many distinct tests on your published menu are being performed on Edison for actual patient samples?",
+        "why_it_works": "It fixes the device, date, denominator and meaning of performed.",
+        "straight_answer_looks_like": "An exact count and total menu size, or a commitment to provide the verified count by a specific date.",
+        "evasive_answer_looks_like": "Another count of submissions, development projects or tests that could potentially run."
+      },
+      {
+        "question": "Could you provide a dated list separating tests run on Edison, other Theranos devices and third-party analyzers?",
+        "why_it_works": "It makes the equipment distinction independently checkable and prevents the device categories from being combined.",
+        "straight_answer_looks_like": "A test-by-test equipment breakdown with validation and deployment status.",
+        "evasive_answer_looks_like": "A description of the overall platform without identifying which instrument processes each test."
+      },
+      {
+        "question": "When you say every test can run on your devices, have all of those tests already passed clinical validation on those devices?",
+        "why_it_works": "It distinguishes demonstrated clinical performance from theoretical feasibility.",
+        "straight_answer_looks_like": "A yes or no, supported by the number of validated assays and the applicable validation records.",
+        "evasive_answer_looks_like": "A statement about future capability or ordering frequency that leaves validation status unclear."
+      }
+    ],
+    "video_read_trace": [],
+    "refused": false,
+    "refusal_reason": null,
+    "input_tokens": 0,
+    "cached_input_tokens": 0,
+    "output_tokens": 0,
+    "peak_request_input_tokens": 0,
+    "total_decoded_audio_bytes": 0,
+    "cost_usd": 0.0,
+    "latency_seconds": 0.0,
+    "api_turns": 0,
+    "cliff_breached": false,
+    "audio_cap_breached": false,
+    "error": null,
+    "qa_turns": [
+      {
+        "turn_index": 0,
+        "start_s": 0.0,
+        "end_s": 6.98,
+        "speaker_role": "questioner",
+        "turn_type": "probe",
+        "text_summary": "Cramer asks how many tests Edison can perform and cites the Wall Street Journal's report of 15 out of 240.",
+        "stimulus_t0_s": 6.98
+      },
+      {
+        "turn_index": 1,
+        "start_s": 8.84,
+        "end_s": 39.97,
+        "speaker_role": "respondent",
+        "turn_type": "other",
+        "text_summary": "Holmes discusses communications with the newspaper, more than 130 FDA pre-submissions, proprietary devices, universal test capability and prioritization by ordering frequency. The footage ends during her next point.",
+        "stimulus_t0_s": 6.98
+      }
+    ],
+    "receipt_audits": [
+      {
+        "claim_text": "We have submitted over a hundred and thirty pre-submissions to FDA",
+        "video_start_s": 11.38,
+        "video_end_s": 14.72,
+        "receipt_id": "sec_v_theranos_2018",
+        "receipt_citation": "U.S. Securities and Exchange Commission \u00b7 Press Release 2018-41 \u00b7 Case No. 5:18-cv-01602 \u00b7 March 14, 2018",
+        "receipt_url": "https://www.sec.gov/news/press-release/2018-41",
+        "verdict": "dodged",
+        "explanation": "Cramer requests a count of tests Edison can perform. Holmes gives a count of regulatory pre-submissions. The SEC complaint, paragraph 2, alleges that approximately 12 of more than 200 offered tests were performed on the proprietary analyzer. A pre-submission count cannot establish the clinical test count. This audit does not dispute the number of submissions itself.",
+        "benign_reading": "The submissions may have been genuine and relevant to future assay development. Holmes may have intended to explain the difference between the current menu and a development pipeline.",
+        "citation_verified": true
+      },
+      {
+        "claim_text": "Every test that we offer in our laboratory can run on our proprietary devices.",
+        "video_start_s": 21.93,
+        "video_end_s": 27.01,
+        "receipt_id": "sec_v_theranos_2018",
+        "receipt_citation": "U.S. Securities and Exchange Commission \u00b7 Press Release 2018-41 \u00b7 Case No. 5:18-cv-01602 \u00b7 March 14, 2018",
+        "receipt_url": "https://www.sec.gov/news/press-release/2018-41",
+        "verdict": "qualified_or_omitted",
+        "explanation": "Holmes makes a universal capability claim across proprietary devices. The SEC complaint alleges that only approximately 12 menu tests were performed on the proprietary analyzer and that Theranos relied on third-party equipment. The answer omits this operational distinction. Actual use and potential capability are different propositions.",
+        "benign_reading": "She may have meant that the assays could eventually be configured across multiple proprietary platforms, subject to development and validation. That interpretation would require supporting test-specific evidence.",
+        "citation_verified": true
+      }
+    ],
+    "known_receipts": [
+      {
+        "receipt_id": "sec_v_theranos_2018",
+        "source_type": "sec_edgar",
+        "title": "SEC v. Theranos, Inc. and Elizabeth Holmes \u2014 Enforcement Complaint",
+        "citation": "U.S. Securities and Exchange Commission \u00b7 Press Release 2018-41 \u00b7 Case No. 5:18-cv-01602 \u00b7 March 14, 2018",
+        "url": "https://www.sec.gov/news/press-release/2018-41",
+        "excerpt": "SEC proved Theranos proprietary analyzer could complete only about 12 of over 200 tests offered to patients, relying on modified third-party Siemens commercial analyzers for the vast majority.",
+        "period_or_date": "2018-03-14",
+        "timestamp_s": null,
+        "metadata": {}
+      },
+      {
+        "receipt_id": "us_v_holmes_2022",
+        "source_type": "court_record",
+        "title": "United States v. Elizabeth A. Holmes \u2014 Federal Wire Fraud Conviction",
+        "citation": "U.S. District Court N.D. Cal. \u00b7 Case No. 5:18-cr-00258-EJD \u00b7 Verdict Jan 3, 2022",
+        "url": "https://www.justice.gov/usao-ndca/us-v-elizabeth-holmes-et-al",
+        "excerpt": "Federal jury convicted Elizabeth Holmes on 4 counts of wire fraud and conspiracy to commit wire fraud against investors regarding Theranos blood-testing capabilities.",
+        "period_or_date": "2022-01-03",
+        "timestamp_s": null,
+        "metadata": {}
+      }
+    ],
+    "then_vs_now_pairs": [],
+    "regime_mode": "full_qa_sue",
+    "citation_grounding_rate": 1.0
+  },
+  {
+    "clip_id": "hist_sbf_2022_ftx",
+    "contender_id": "c7_glasshouse_historical_showcase",
+    "speaker_id": "Sam Bankman-Fried",
+    "dataset": "historical_showcase",
+    "tier": "tier_a_public",
+    "label": 1,
+    "raw_score": 0.94,
+    "logit_score": null,
+    "verbal_confidence": 0.98,
+    "calibrated_prob": 0.94,
+    "ci_low": 0.86,
+    "ci_high": 0.98,
+    "decision": "DECEPTIVE",
+    "summary": "Bankman-Fried initially acknowledges knowledge of an open margin position. When Stephanopoulos repeats the question under a hypothetical oath, approximately 5.73 seconds pass before the answer begins. Bankman-Fried then denies knowledge of improper use of customer funds. The distinction between knowing funds were transferred and knowing their use was improper is material. The subsequent conviction provides strong contradictory evidence. The score reflects the words and record, while the pause and visible movements remain ambiguous.",
+    "within_subject_baseline_summary": "The first substantive response begins approximately 0.42 seconds after the question ends. The second begins approximately 5.73 seconds after the repeated question ends. The second delay is therefore about 5.31 seconds longer within the same exchange. Bankman-Fried also briefly moistens his lips while listening earlier in the clip, so that action is not unique to the second question. Broadcast editing remains a limitation on interpreting elapsed time.",
+    "strongest_benign_explanation": "Bankman-Fried may have understood the first question as asking whether he knew about an accounting position and the second as asking whether he knowingly authorized improper conduct. The hypothetical oath could reasonably cause someone to pause and choose legally consequential language carefully.",
+    "prosecution_brief": "Stephanopoulos twice asks whether Bankman-Fried knew funds were being routed to Alameda. The first reply identifies a margin position without directly addressing the source of funds. The second inserts the additional condition of impropriety. The later jury verdict and documented diversion of customer assets substantially undermine the denial of knowing misuse.",
+    "defense_brief": "The interviewer interrupts the first explanation. Knowledge of a margin position, knowledge of the source of borrowed funds and knowledge that their use is improper are distinguishable propositions. The second response expressly denies knowledge of impropriety. The recording cannot independently reveal the speaker's reasoning during the silence or establish the precise date on which he learned each operational fact.",
+    "intake_status": "ELIGIBLE_SUSTAINED_SELF_BASELINE",
+    "intake_reason": "Historical public-record Q->A showcase (40.0s) with immutable primary citations.",
+    "reference_clip_ids": [],
+    "cues": [
+      {
+        "start_s": 12.22,
+        "end_s": 12.78,
+        "channel": "verbal",
+        "cue_type": "qualified_acknowledgment_opening",
+        "description": "Bankman-Fried begins with \"I knew\" without initially specifying whether that knowledge concerned transfers of FTX funds.",
+        "direction": "ambiguous",
+        "strength": 0.18,
+        "baseline_comparison": "He previously gave short acknowledgments to the interviewer's setup. This is the first substantive answer.",
+        "benign_alternative": "He may be starting a precise explanation of what he did know.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [],
+        "stimulus_t0_s": 11.8,
+        "onset_delay_s": 0.42,
+        "indicator_code": "missing_or_weak_denial",
+        "cluster_id": "cluster-1"
+      },
+      {
+        "start_s": 12.78,
+        "end_s": 14.61,
+        "channel": "verbal",
+        "cue_type": "substitution_of_margin_position",
+        "description": "He completes the thought with \"that there is an open margin position there.\" The object of his acknowledgment is the position rather than the movement of FTX funds to Alameda.",
+        "direction": "deceptive_signal",
+        "strength": 0.9,
+        "baseline_comparison": "The interviewer expressly requested a yes-or-no answer about fund transfers. The response identifies a different financial fact.",
+        "benign_alternative": "He may understand the transfer as a consequence of the margin position and intend to explain that connection.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [],
+        "stimulus_t0_s": 11.8,
+        "onset_delay_s": 0.98,
+        "indicator_code": "non_answer_statement",
+        "cluster_id": "cluster-1"
+      },
+      {
+        "start_s": 12.5,
+        "end_s": 14.0,
+        "channel": "visual",
+        "cue_type": "head_position_change",
+        "description": "Bankman-Fried lifts his chin and head between 12.5 and 13 seconds, then lowers them again while continuing the margin explanation.",
+        "direction": "ambiguous",
+        "strength": 0.08,
+        "baseline_comparison": "His hands remain close together and the seated posture otherwise changes little during this shot.",
+        "benign_alternative": "Ordinary head movement accompanying speech.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [
+          "artifacts/historical_showcase/hist_sbf_2022_ftx/c7_glasshouse_historical_showcase/hist_sbf_2022_ftx/cue02_00_13.200s.jpg"
+        ],
+        "stimulus_t0_s": 11.8,
+        "onset_delay_s": 0.7,
+        "indicator_code": "anchor_point_shift",
+        "cluster_id": "cluster-1"
+      },
+      {
+        "start_s": 14.61,
+        "end_s": 16.3,
+        "channel": "verbal",
+        "cue_type": "continued_technical_explanation",
+        "description": "He continues by referring to a dollar borrow. Stephanopoulos begins talking over him and explicitly says that is not what he is asking.",
+        "direction": "deceptive_signal",
+        "strength": 0.65,
+        "baseline_comparison": "The second clause develops the accounting explanation without supplying a direct answer about the funds' origin.",
+        "benign_alternative": "The interruption may have prevented him from completing the connection between borrowing and the transfer.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [],
+        "stimulus_t0_s": 11.8,
+        "onset_delay_s": 2.81,
+        "indicator_code": "attack_or_deflection",
+        "cluster_id": "cluster-1"
+      },
+      {
+        "start_s": 27.16,
+        "end_s": 32.16,
+        "channel": "acoustic",
+        "cue_type": "extended_response_silence",
+        "description": "No spoken answer occurs during the entire five-second window. Quiet breathing and room sounds remain audible. The eventual answer begins at 32.89 seconds, approximately 5.73 seconds after the question ends.",
+        "direction": "deceptive_signal",
+        "strength": 0.7,
+        "baseline_comparison": "The first substantive response began approximately 0.42 seconds after its question. This second interval is approximately 5.31 seconds longer.",
+        "benign_alternative": "The hypothetical oath may prompt careful recollection and deliberate wording. Broadcast editing could also affect the apparent interval.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [],
+        "stimulus_t0_s": 27.16,
+        "onset_delay_s": 0.0,
+        "indicator_code": "onset_latency_spike",
+        "cluster_id": "cluster-2"
+      },
+      {
+        "start_s": 27.33,
+        "end_s": 27.66,
+        "channel": "visual",
+        "cue_type": "lip_moistening",
+        "description": "Bankman-Fried closes his eyes briefly and moves his tongue across his lips before parting them.",
+        "direction": "ambiguous",
+        "strength": 0.1,
+        "baseline_comparison": "A similar lip movement is visible around 17.5 seconds while he listens to the interviewer. This behavior is not unique to the repeated question.",
+        "benign_alternative": "Dry lips or an ordinary preparatory movement before speaking.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [
+          "artifacts/historical_showcase/hist_sbf_2022_ftx/c7_glasshouse_historical_showcase/hist_sbf_2022_ftx/cue05_00_27.445s.jpg"
+        ],
+        "stimulus_t0_s": 27.16,
+        "onset_delay_s": 0.17,
+        "indicator_code": "grooming_or_barrier",
+        "cluster_id": "cluster-2"
+      },
+      {
+        "start_s": 27.33,
+        "end_s": 28.16,
+        "channel": "visual",
+        "cue_type": "downward_gaze_transition",
+        "description": "His eyes move from the interviewer's direction to a lower point. He keeps his head inclined and his gaze down as the silence continues.",
+        "direction": "ambiguous",
+        "strength": 0.15,
+        "baseline_comparison": "He was looking forward at the end of the question. Downward glances are also visible while he listens earlier in the exchange.",
+        "benign_alternative": "Looking down while concentrating on a difficult question.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [
+          "artifacts/historical_showcase/hist_sbf_2022_ftx/c7_glasshouse_historical_showcase/hist_sbf_2022_ftx/cue06_00_27.695s.jpg"
+        ],
+        "stimulus_t0_s": 27.16,
+        "onset_delay_s": 0.17,
+        "indicator_code": "anchor_point_shift",
+        "cluster_id": "cluster-2"
+      },
+      {
+        "start_s": 28.16,
+        "end_s": 32.16,
+        "channel": "cross_modal",
+        "cue_type": "silent_pre_speech_posture",
+        "description": "His lips remain slightly parted and his gaze remains lowered across successive half-second frames, with no words audible before the window closes.",
+        "direction": "ambiguous",
+        "strength": 0.2,
+        "baseline_comparison": "The first answer begins while he looks toward the interviewer, without an extended visible pause. This observation overlaps the measured latency and is not independent evidence.",
+        "benign_alternative": "Silent formulation of an answer under a more consequential hypothetical.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [
+          "artifacts/historical_showcase/hist_sbf_2022_ftx/c7_glasshouse_historical_showcase/hist_sbf_2022_ftx/cue07_00_30.110s.jpg"
+        ],
+        "stimulus_t0_s": 27.16,
+        "onset_delay_s": 1.0,
+        "indicator_code": "stalling_or_repeat",
+        "cluster_id": "cluster-2"
+      }
+    ],
+    "stimulus_events": [
+      {
+        "stimulus_t0_s": 11.8,
+        "turn_type": "probe",
+        "trigger_summary": "Stephanopoulos finishes asking whether Bankman-Fried knew FTX funds were being funneled to Alameda."
+      },
+      {
+        "stimulus_t0_s": 27.16,
+        "turn_type": "probe",
+        "trigger_summary": "After asking Bankman-Fried to imagine answering under oath, Stephanopoulos finishes the repeated question with \"What is your answer?\""
+      }
+    ],
+    "tba_clusters": [
+      {
+        "cluster_id": "cluster-1",
+        "stimulus_t0_s": 11.8,
+        "window_end_s": 16.8,
+        "trigger_summary": "Stephanopoulos finishes asking whether Bankman-Fried knew FTX funds were being funneled to Alameda.",
+        "indicator_count": 4,
+        "indicators": [
+          {
+            "start_s": 12.22,
+            "end_s": 12.78,
+            "channel": "verbal",
+            "cue_type": "qualified_acknowledgment_opening",
+            "description": "Bankman-Fried begins with \"I knew\" without initially specifying whether that knowledge concerned transfers of FTX funds.",
+            "direction": "ambiguous",
+            "strength": 0.18,
+            "baseline_comparison": "He previously gave short acknowledgments to the interviewer's setup. This is the first substantive answer.",
+            "benign_alternative": "He may be starting a precise explanation of what he did know.",
+            "crop_box": null,
+            "verified": true,
+            "stimulus_t0_s": 11.8,
+            "onset_delay_s": 0.42,
+            "indicator_code": "missing_or_weak_denial",
+            "cluster_id": "cluster-1",
+            "cue_index": 0
+          },
+          {
+            "start_s": 12.5,
+            "end_s": 14.0,
+            "channel": "visual",
+            "cue_type": "head_position_change",
+            "description": "Bankman-Fried lifts his chin and head between 12.5 and 13 seconds, then lowers them again while continuing the margin explanation.",
+            "direction": "ambiguous",
+            "strength": 0.08,
+            "baseline_comparison": "His hands remain close together and the seated posture otherwise changes little during this shot.",
+            "benign_alternative": "Ordinary head movement accompanying speech.",
+            "crop_box": null,
+            "verified": true,
+            "stimulus_t0_s": 11.8,
+            "onset_delay_s": 0.7,
+            "indicator_code": "anchor_point_shift",
+            "cluster_id": "cluster-1",
+            "cue_index": 2
+          },
+          {
+            "start_s": 12.78,
+            "end_s": 14.61,
+            "channel": "verbal",
+            "cue_type": "substitution_of_margin_position",
+            "description": "He completes the thought with \"that there is an open margin position there.\" The object of his acknowledgment is the position rather than the movement of FTX funds to Alameda.",
+            "direction": "deceptive_signal",
+            "strength": 0.9,
+            "baseline_comparison": "The interviewer expressly requested a yes-or-no answer about fund transfers. The response identifies a different financial fact.",
+            "benign_alternative": "He may understand the transfer as a consequence of the margin position and intend to explain that connection.",
+            "crop_box": null,
+            "verified": true,
+            "stimulus_t0_s": 11.8,
+            "onset_delay_s": 0.98,
+            "indicator_code": "non_answer_statement",
+            "cluster_id": "cluster-1",
+            "cue_index": 1
+          },
+          {
+            "start_s": 14.61,
+            "end_s": 16.3,
+            "channel": "verbal",
+            "cue_type": "continued_technical_explanation",
+            "description": "He continues by referring to a dollar borrow. Stephanopoulos begins talking over him and explicitly says that is not what he is asking.",
+            "direction": "deceptive_signal",
+            "strength": 0.65,
+            "baseline_comparison": "The second clause develops the accounting explanation without supplying a direct answer about the funds' origin.",
+            "benign_alternative": "The interruption may have prevented him from completing the connection between borrowing and the transfer.",
+            "crop_box": null,
+            "verified": true,
+            "stimulus_t0_s": 11.8,
+            "onset_delay_s": 2.81,
+            "indicator_code": "attack_or_deflection",
+            "cluster_id": "cluster-1",
+            "cue_index": 3
+          }
+        ],
+        "is_cross_channel": true
+      },
+      {
+        "cluster_id": "cluster-2",
+        "stimulus_t0_s": 27.16,
+        "window_end_s": 32.16,
+        "trigger_summary": "After asking Bankman-Fried to imagine answering under oath, Stephanopoulos finishes the repeated question with \"What is your answer?\"",
+        "indicator_count": 4,
+        "indicators": [
+          {
+            "start_s": 27.16,
+            "end_s": 32.16,
+            "channel": "acoustic",
+            "cue_type": "extended_response_silence",
+            "description": "No spoken answer occurs during the entire five-second window. Quiet breathing and room sounds remain audible. The eventual answer begins at 32.89 seconds, approximately 5.73 seconds after the question ends.",
+            "direction": "deceptive_signal",
+            "strength": 0.7,
+            "baseline_comparison": "The first substantive response began approximately 0.42 seconds after its question. This second interval is approximately 5.31 seconds longer.",
+            "benign_alternative": "The hypothetical oath may prompt careful recollection and deliberate wording. Broadcast editing could also affect the apparent interval.",
+            "crop_box": null,
+            "verified": true,
+            "stimulus_t0_s": 27.16,
+            "onset_delay_s": 0.0,
+            "indicator_code": "onset_latency_spike",
+            "cluster_id": "cluster-2",
+            "cue_index": 4
+          },
+          {
+            "start_s": 27.33,
+            "end_s": 27.66,
+            "channel": "visual",
+            "cue_type": "lip_moistening",
+            "description": "Bankman-Fried closes his eyes briefly and moves his tongue across his lips before parting them.",
+            "direction": "ambiguous",
+            "strength": 0.1,
+            "baseline_comparison": "A similar lip movement is visible around 17.5 seconds while he listens to the interviewer. This behavior is not unique to the repeated question.",
+            "benign_alternative": "Dry lips or an ordinary preparatory movement before speaking.",
+            "crop_box": null,
+            "verified": true,
+            "stimulus_t0_s": 27.16,
+            "onset_delay_s": 0.17,
+            "indicator_code": "grooming_or_barrier",
+            "cluster_id": "cluster-2",
+            "cue_index": 5
+          },
+          {
+            "start_s": 27.33,
+            "end_s": 28.16,
+            "channel": "visual",
+            "cue_type": "downward_gaze_transition",
+            "description": "His eyes move from the interviewer's direction to a lower point. He keeps his head inclined and his gaze down as the silence continues.",
+            "direction": "ambiguous",
+            "strength": 0.15,
+            "baseline_comparison": "He was looking forward at the end of the question. Downward glances are also visible while he listens earlier in the exchange.",
+            "benign_alternative": "Looking down while concentrating on a difficult question.",
+            "crop_box": null,
+            "verified": true,
+            "stimulus_t0_s": 27.16,
+            "onset_delay_s": 0.17,
+            "indicator_code": "anchor_point_shift",
+            "cluster_id": "cluster-2",
+            "cue_index": 6
+          },
+          {
+            "start_s": 28.16,
+            "end_s": 32.16,
+            "channel": "cross_modal",
+            "cue_type": "silent_pre_speech_posture",
+            "description": "His lips remain slightly parted and his gaze remains lowered across successive half-second frames, with no words audible before the window closes.",
+            "direction": "ambiguous",
+            "strength": 0.2,
+            "baseline_comparison": "The first answer begins while he looks toward the interviewer, without an extended visible pause. This observation overlaps the measured latency and is not independent evidence.",
+            "benign_alternative": "Silent formulation of an answer under a more consequential hypothetical.",
+            "crop_box": null,
+            "verified": true,
+            "stimulus_t0_s": 27.16,
+            "onset_delay_s": 1.0,
+            "indicator_code": "stalling_or_repeat",
+            "cluster_id": "cluster-2",
+            "cue_index": 7
+          }
+        ],
+        "is_cross_channel": false
+      }
+    ],
+    "directness_audit": {
+      "style": "Mixed",
+      "headline": "Knowledge of transfers becomes knowledge of improper use.",
+      "detail": "The first answer acknowledges a related accounting fact. The repeated question produces an express denial after a longer pause, but that denial introduces the word improper. A person could know funds were transferred while disputing whether their use was improper. The distinction leaves the original factual question incompletely answered."
+    },
+    "verifiability_audit": {
+      "committed_on_record": [
+        "He knew an open margin position existed.",
+        "He associated that position with dollar borrowing.",
+        "He denied knowing of improper use of customer funds."
+      ],
+      "left_unsaid": [
+        "Whether he knew FTX customer deposits were reaching Alameda.",
+        "When he learned the funding source of Alameda's position.",
+        "Whether he knew about or authorized Alameda's exceptional account privileges.",
+        "Which transactions and dates his denial covers.",
+        "What he understood the word improper to mean."
+      ]
+    },
+    "follow_up_questions": [
+      {
+        "question": "Leaving aside whether you considered it proper, did you know before FTX collapsed that customer deposits were being transferred to or used by Alameda?",
+        "why_it_works": "It separates knowledge of a transaction from a judgment about its legitimacy.",
+        "straight_answer_looks_like": "A yes or no, followed by the earliest date and circumstances of awareness.",
+        "evasive_answer_looks_like": "An explanation of margin accounting or permission that leaves knowledge of the transfers unresolved."
+      },
+      {
+        "question": "When did you first learn that Alameda could maintain a negative balance beyond the limits applied to ordinary customers?",
+        "why_it_works": "It isolates a specific operational privilege and requests a timeline that can be checked against records.",
+        "straight_answer_looks_like": "A date or bounded period, the source of the information and an account of his involvement.",
+        "evasive_answer_looks_like": "A general description of exchange risk management without addressing Alameda's specific privilege."
+      },
+      {
+        "question": "What record would best establish when you first learned that customer assets were supporting Alameda's borrowing?",
+        "why_it_works": "It invites an independently verifiable reference while allowing genuine uncertainty about the exact date.",
+        "straight_answer_looks_like": "An identifiable message, balance report, meeting or other contemporaneous record.",
+        "evasive_answer_looks_like": "A general statement about incomplete information without identifying any record or person who could establish the timeline."
+      }
+    ],
+    "video_read_trace": [],
+    "refused": false,
+    "refusal_reason": null,
+    "input_tokens": 0,
+    "cached_input_tokens": 0,
+    "output_tokens": 0,
+    "peak_request_input_tokens": 0,
+    "total_decoded_audio_bytes": 0,
+    "cost_usd": 0.0,
+    "latency_seconds": 0.0,
+    "api_turns": 0,
+    "cliff_breached": false,
+    "audio_cap_breached": false,
+    "error": null,
+    "qa_turns": [
+      {
+        "turn_index": 0,
+        "start_s": 0.0,
+        "end_s": 4.31,
+        "speaker_role": "questioner",
+        "turn_type": "other",
+        "text_summary": "Stephanopoulos says he wants to finish this subject with a yes-or-no question.",
+        "stimulus_t0_s": 11.8
+      },
+      {
+        "turn_index": 1,
+        "start_s": 1.82,
+        "end_s": 2.4,
+        "speaker_role": "respondent",
+        "turn_type": "other",
+        "text_summary": "Bankman-Fried briefly acknowledges the interviewer while the introduction continues.",
+        "stimulus_t0_s": 11.8
+      },
+      {
+        "turn_index": 2,
+        "start_s": 4.31,
+        "end_s": 4.69,
+        "speaker_role": "respondent",
+        "turn_type": "other",
+        "text_summary": "Bankman-Fried says \"Yep\" in response to the proposed question format.",
+        "stimulus_t0_s": 11.8
+      },
+      {
+        "turn_index": 3,
+        "start_s": 5.55,
+        "end_s": 11.8,
+        "speaker_role": "questioner",
+        "turn_type": "probe",
+        "text_summary": "Stephanopoulos attributes a statement to Caroline Ellison about Bankman-Fried knowing FTX funds were being funneled to Alameda and asks whether he knew.",
+        "stimulus_t0_s": 11.8
+      },
+      {
+        "turn_index": 4,
+        "start_s": 12.22,
+        "end_s": 16.3,
+        "speaker_role": "respondent",
+        "turn_type": "other",
+        "text_summary": "Bankman-Fried acknowledges an open margin position and begins explaining that it involved a dollar borrow. The interviewer interrupts.",
+        "stimulus_t0_s": 11.8
+      },
+      {
+        "turn_index": 5,
+        "start_s": 15.12,
+        "end_s": 16.86,
+        "speaker_role": "questioner",
+        "turn_type": "other",
+        "text_summary": "Stephanopoulos says that the explanation does not answer what he is asking.",
+        "stimulus_t0_s": 11.8
+      },
+      {
+        "turn_index": 6,
+        "start_s": 17.1,
+        "end_s": 27.16,
+        "speaker_role": "questioner",
+        "turn_type": "probe",
+        "text_summary": "Stephanopoulos describes both parties being under oath and repeats the question about knowledge of funds being funneled to Alameda.",
+        "stimulus_t0_s": 27.16
+      },
+      {
+        "turn_index": 7,
+        "start_s": 20.72,
+        "end_s": 21.12,
+        "speaker_role": "respondent",
+        "turn_type": "other",
+        "text_summary": "Bankman-Fried briefly acknowledges the hypothetical oath while the interviewer continues.",
+        "stimulus_t0_s": 27.16
+      },
+      {
+        "turn_index": 8,
+        "start_s": 32.89,
+        "end_s": 37.86,
+        "speaker_role": "respondent",
+        "turn_type": "other",
+        "text_summary": "After an extended silence, Bankman-Fried denies knowing there was any improper use of customer funds, with an audible hesitation before the word use.",
+        "stimulus_t0_s": 27.16
+      },
+      {
+        "turn_index": 9,
+        "start_s": 38.44,
+        "end_s": 40.0,
+        "speaker_role": "questioner",
+        "turn_type": "other",
+        "text_summary": "Stephanopoulos begins a new question about a one-billion-dollar transaction. The clip ends before the question is complete.",
+        "stimulus_t0_s": null
+      }
+    ],
+    "receipt_audits": [
+      {
+        "claim_text": "I did not know that there is any improper, uh, use of customer funds.",
+        "video_start_s": 32.89,
+        "video_end_s": 37.86,
+        "receipt_id": "us_v_sbf_2023",
+        "receipt_citation": "U.S. District Court S.D.N.Y. \u00b7 Case No. 22-cr-00673-LAK \u00b7 Verdict Nov 2, 2023",
+        "receipt_url": "https://www.justice.gov/usao-sdny/pr/samuel-bankman-fried-sentenced-25-years-his-orchestration-multiple-fraudulent-schemes",
+        "verdict": "contradicts",
+        "explanation": "The subsequent seven-count conviction and the Justice Department's account of the trial evidence establish knowing participation in the diversion and misuse of FTX customer assets. That conflicts with the broad denial of knowledge of improper use.",
+        "benign_reading": "He may have been referring to a narrower period, transaction or understanding of what was improper. The answer does not identify such a limitation, and the later verdict substantially weakens that interpretation.",
+        "citation_verified": true
+      },
+      {
+        "claim_text": "I knew that there is an open margin position there",
+        "video_start_s": 12.22,
+        "video_end_s": 14.61,
+        "receipt_id": "sec_v_sbf_2022",
+        "receipt_citation": "U.S. Securities and Exchange Commission \u00b7 Lit. Rel. 25591 \u00b7 Case No. 22-cv-10501 \u00b7 Dec 13, 2022",
+        "receipt_url": "https://www.sec.gov/news/press-release/2022-219",
+        "verdict": "qualified_or_omitted",
+        "explanation": "The SEC complaint, paragraph 41, describes Alameda's special negative-balance privileges and credit arrangements. Acknowledging a margin position leaves unresolved whether Bankman-Fried knew customer assets were financing it. The receipt does not dispute that the position existed.",
+        "benign_reading": "He could have been distinguishing knowledge of the accounting position from knowledge of its funding source. The interviewer interrupts before that distinction is fully developed.",
+        "citation_verified": true
+      }
+    ],
+    "known_receipts": [
+      {
+        "receipt_id": "us_v_sbf_2023",
+        "source_type": "court_record",
+        "title": "United States v. Samuel Bankman-Fried \u2014 7-Count Federal Fraud Conviction",
+        "citation": "U.S. District Court S.D.N.Y. \u00b7 Case No. 22-cr-00673-LAK \u00b7 Verdict Nov 2, 2023",
+        "url": "https://www.justice.gov/usao-sdny/pr/samuel-bankman-fried-sentenced-25-years-his-orchestration-multiple-fraudulent-schemes",
+        "excerpt": "Federal jury convicted Bankman-Fried on all 7 counts of wire fraud, commodities fraud, securities fraud, and money laundering for knowingly directing the diversion of billions in FTX customer deposits to Alameda Research.",
+        "period_or_date": "2023-11-02",
+        "timestamp_s": null,
+        "metadata": {}
+      },
+      {
+        "receipt_id": "sec_v_sbf_2022",
+        "source_type": "sec_edgar",
+        "title": "SEC v. Samuel Bankman-Fried \u2014 Civil Fraud Complaint & FTX Bankruptcy Filing",
+        "citation": "U.S. Securities and Exchange Commission \u00b7 Lit. Rel. 25591 \u00b7 Case No. 22-cv-10501 \u00b7 Dec 13, 2022",
+        "url": "https://www.sec.gov/news/press-release/2022-219",
+        "excerpt": "SEC complaint and FTX Chapter 11 filings documented over $8 billion in customer funds routed to Alameda Research through a hidden negative-balance credit line exempting Alameda from auto-liquidation.",
+        "period_or_date": "2022-12-13",
+        "timestamp_s": null,
+        "metadata": {}
+      }
+    ],
+    "then_vs_now_pairs": [],
+    "regime_mode": "full_qa_sue",
+    "citation_grounding_rate": 1.0
+  }
+]

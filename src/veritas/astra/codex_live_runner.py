@@ -302,11 +302,12 @@ def analyze_uploaded_video(
         pred.intake_reason = f"{intake.reason} User forced diagnostic inspection only."
         pred.decision = "ABSTAIN"
     artifact_dir = artifacts_dir / "uploads" / clip_id
-    artifact_dir.resolve().relative_to(artifacts_dir.resolve())
+    norm_art = Path(str(artifacts_dir.resolve()).removeprefix("\\\\?\\"))
+    Path(str(artifact_dir.resolve()).removeprefix("\\\\?\\")).relative_to(norm_art)
     verify_prediction_grounding(pred, video_path, artifact_dir=artifact_dir)
     for cue in pred.cues:
         cue.frame_artifact_paths = [
-            (PROJECT_ROOT / path).resolve().relative_to(artifacts_dir.resolve()).as_posix()
+            Path(str((PROJECT_ROOT / path).resolve()).removeprefix("\\\\?\\")).relative_to(norm_art).as_posix()
             for path in cue.frame_artifact_paths
         ]
     return dict(result, prediction=dict(pred.model_dump(), label=None))

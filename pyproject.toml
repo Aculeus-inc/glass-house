@@ -1,7 +1,8 @@
 [project]
 name = "veritas"
 version = "0.1.0"
-description = "Contamination-proof multimodal video deception-signal benchmark, calibrated confidence engine, and forensic workbench powered by GPT-6.3 Astra"
+description = "Glass House is an open-source workbench for checking statements on video against public records and earlier remarks."
+license = {text = "MIT"}
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "av>=19.1.0",

@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Literal, Optional
-from pydantic import BaseModel, Field, field_validator
+from typing import Literal, Optional, Self
+from pydantic import AliasChoices, AliasPath, BaseModel, Field, field_validator
 
 
 LabelInt = Literal[0, 1]  # 0 = truthful, 1 = deceptive
@@ -36,6 +36,12 @@ class ClipRecord(BaseModel):
     memorization_quarantined: bool = False
     quarantine_reason: Optional[str] = None
     notes: Optional[str] = None
+    is_historical_showcase: bool = False
+    arena: Optional[str] = None
+    speaker_role: Optional[str] = None
+    event_title: Optional[str] = None
+    event_date: Optional[str] = None
+    known_receipts: list[dict] = Field(default_factory=list)
 
 
 class GroundedCue(BaseModel):
@@ -115,6 +121,14 @@ class ContenderPrediction(BaseModel):
     directness_audit: Optional[dict] = None
     verifiability_audit: Optional[dict] = None
     follow_up_questions: list[dict] = Field(default_factory=list)
+    qa_turns: list[dict] = Field(default_factory=list)
+    receipt_audits: list[dict] = Field(
+        default_factory=list, validation_alias=AliasChoices("receipt_audits", AliasPath("extra", "receipt_audits")),
+    )
+    then_vs_now_pairs: list[dict] = Field(default_factory=list)
+    regime_mode: Optional[str] = None
+    citation_grounding_rate: Optional[float] = None
+    known_receipts: list[dict] = Field(default_factory=list)
     video_read_trace: list[VideoReadTraceEntry] = Field(default_factory=list)
 
     # Operational telemetry & policy auditing
@@ -131,6 +145,13 @@ class ContenderPrediction(BaseModel):
     cliff_breached: bool = False
     audio_cap_breached: bool = False
     error: Optional[str] = None
+
+    def model_copy(self, *, update=None, deep: bool = False) -> Self:
+        # Pydantic copy updates bypass validation aliases used by legacy audit extensions.
+        if update and "receipt_audits" not in update and isinstance(update.get("extra"), dict):
+            if "receipt_audits" in update["extra"]:
+                update = dict(update, receipt_audits=update["extra"]["receipt_audits"])
+        return super().model_copy(update=update, deep=deep)
 
 
 class ContenderMetrics(BaseModel):

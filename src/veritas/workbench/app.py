@@ -11,13 +11,13 @@ from typing import Any, Callable, Optional
 
 import httpx
 import jwt
-from fastapi import FastAPI, Form, HTTPException, Query, Request, UploadFile
+from fastapi import FastAPI, Form, HTTPException, Query, Request, Response, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
 from veritas.astra.codex_live_runner import find_codex_binary
-from veritas.astra.openai_user_runner import openai_user_runner
+from veritas.astra.openai_user_runner import _media, openai_user_runner
 from veritas.auth.openai_oauth import COOKIE, AuthError, OpenAIOAuth, Session
 from veritas.config import (
     ARTIFACTS_DIR,
@@ -30,12 +30,66 @@ from veritas.config import (
     REPORTS_DIR,
 )
 from veritas.eval.datasets import load_all_manifests
+from veritas.receipts import ReceiptCard, render_receipt_card_png
+from veritas.receipts.congress import fetch_congress_receipts, fetch_fec_receipts
+from veritas.receipts.edgar import fetch_sec_receipts
+from veritas.receipts.usaspending import fetch_agency_budget_receipts, fetch_award_receipts
 from veritas.schemas import ClipRecord
 from veritas.workbench.consumer import build_curated_samples, sample_id, translate_prediction_to_consumer_read
-from veritas.workbench.jobs import UploadJobManager
+from veritas.workbench.jobs import RECORD_ERRORS, UploadJobManager
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 AUTH_ERRORS = (ValueError, KeyError, TypeError, OSError, httpx.HTTPError, jwt.PyJWTError)
+SHOWCASE_REPORT = "c7_glasshouse_historical_showcase"
+RECORD_SOURCES = {
+    "sec_edgar": fetch_sec_receipts,
+    "usaspending_awards": fetch_award_receipts,
+    "usaspending_agency": fetch_agency_budget_receipts,
+    "congress": fetch_congress_receipts,
+    "fec": fetch_fec_receipts,
+}
+
+
+class _PriorVideoTransport(httpx.BaseTransport):
+    """Extend the two-video account runner with a separate, timestamped prior recording."""
+
+    def __init__(self, transport: httpx.BaseTransport | None):
+        self.transport = transport
+        self._default: httpx.HTTPTransport | None = None
+        self.prior: Path | None = None
+
+    def handle_request(self, request: httpx.Request) -> httpx.Response:
+        if self.prior and request.method == "POST" and request.url.path.endswith("/responses"):
+            payload = json.loads(request.content)
+            payload["input"][0]["content"].extend(_media(self.prior, 6))
+            headers = request.headers.copy()
+            headers.pop("content-length", None)
+            request = httpx.Request(request.method, request.url, headers=headers, json=payload,
+                                    extensions=request.extensions)
+        if self.transport is not None:
+            return self.transport.handle_request(request)
+        if self._default is None:
+            self._default = httpx.HTTPTransport()
+        return self._default.handle_request(request)
+
+    def close(self):
+        if self._default is not None:
+            self._default.close()
+            self._default = None
+
+
+def _account_runner(bearer, *, api_key, model, transport, has_prior):
+    if not has_prior:
+        return openai_user_runner(bearer, api_key=api_key, model=model, transport=transport)
+    media = _PriorVideoTransport(transport)
+    run = openai_user_runner(bearer, api_key=api_key, model=model, transport=media)
+
+    def with_prior(stage, prompt, schema):
+        path = stage / "prior.mp4"
+        media.prior = path if path.is_file() else None
+        return run(stage, prompt, schema)
+
+    return with_prior
 
 
 def _loopback(request: Request) -> bool:
@@ -53,10 +107,12 @@ def create_app(
     *,
     config_dir: Path | None = None,
     openai_transport: httpx.BaseTransport | None = None,
+    receipts_transport: httpx.BaseTransport | None = None,
 ) -> FastAPI:
     auth = OpenAIOAuth(config_dir, openai_transport)
     jobs = UploadJobManager(
         uploads_dir or DATA_DIR / "uploads", artifacts_dir, reports_dir, cache_dir, live_runner_fn,
+        receipts_transport=receipts_transport,
     )
 
     @asynccontextmanager
@@ -66,7 +122,7 @@ def create_app(
         finally:
             jobs.shutdown()
 
-    app = FastAPI(title="VERITAS Forensic Workbench", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="Glass House — Open Public-Record & Video Accountability", version="0.1.0", lifespan=lifespan)
     if STATIC_DIR.exists():
         app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
@@ -76,7 +132,7 @@ def create_app(
             origin = request.headers.get("origin")
             if ((origin and origin != str(request.base_url).rstrip("/"))
                     or request.headers.get("sec-fetch-site") == "cross-site"):
-                return JSONResponse({"detail": "Open FiveTell to continue."}, 403)
+                return JSONResponse({"detail": "Open Glass House to continue."}, 403)
         response = await call_next(request)
         if hasattr(request.state, "session_id"):
             sid = request.state.session_id
@@ -97,12 +153,10 @@ def create_app(
         except AuthError:
             raise HTTPException(409, "Your sign-in changed. Refresh the page.") from None
 
-    def owner(request: Request) -> str | None:
-        if live_runner_fn is not None:
-            return None
+    def owner(request: Request) -> str:
         current = session(request)
-        if _loopback(request) and (not current.explicit or current.mode == "local_codex"):
-            return None  # Preserve the desktop workbench's local history across restarts.
+        if live_runner_fn is not None or (_loopback(request) and (not current.explicit or current.mode == "local_codex")):
+            return "desktop:" + current.owner
         return current.owner
 
     @app.get("/api/auth/status")
@@ -226,15 +280,21 @@ def create_app(
         order = {k: i for i, k in enumerate(priority)}
         return sorted(raw, key=lambda name: (order.get(name, 999), name))
 
+    def _sample_reports():
+        return sorted(_ordered_contenders({}), key=lambda n: (n != SHOWCASE_REPORT, not n.startswith("c4_veritas_v2")))
+
+    def _usable_sample(name, pred):
+        return (name == SHOWCASE_REPORT or pred.get("decision")) and not pred.get("refused") and not pred.get("error")
+
     _samples_cache: list[dict] | None = None
 
     def _curated_samples() -> list[dict]:
         nonlocal _samples_cache
         if _samples_cache is None:
             predictions = {}
-            for name in sorted(_ordered_contenders({}), key=lambda n: not n.startswith("c4_veritas_v2")):
+            for name in _sample_reports():
                 for cid, pred in _load_predictions(name).items():
-                    if pred.get("decision") and not pred.get("refused") and not pred.get("error"):
+                    if _usable_sample(name, pred):
                         predictions.setdefault(cid, pred)
             _samples_cache = build_curated_samples(
                 _load_clips_map({}), predictions, artifacts_dir, reports_dir=reports_dir
@@ -281,7 +341,7 @@ def create_app(
         return {
             "codex_cli_available": find_codex_binary() is not None,
             "live_engine": f"codex exec ({ASTRA_MODEL_ID})",
-            "n_user_uploads": sum(not record["is_baseline"] for record in uploads.values()),
+            "n_user_uploads": sum(not (r["is_baseline"] or r["is_prior"]) for r in uploads.values()),
             "lawful_use_notice": LAWFUL_USE_NOTICE,
             "n_clips": len(clips),
             "n_speakers": len({c.speaker_id for c in clips.values()}),
@@ -291,6 +351,25 @@ def create_app(
             "openai_key_present": bool(os.environ.get("OPENAI_API_KEY")),
             "day0_probe": day0,
         }
+
+    @app.post("/api/receipts/lookup")
+    def lookup(body: dict) -> dict:
+        source, query, limit = body.get("source"), body.get("query"), body.get("limit", 6)
+        if not isinstance(source, str) or source not in RECORD_SOURCES:
+            raise HTTPException(400, "Choose a supported public record source.")
+        if not isinstance(query, str) or not query.strip():
+            raise HTTPException(400, "Enter a search term.")
+        if type(limit) is not int or not 1 <= limit <= 100:
+            raise HTTPException(400, "Choose between 1 and 100 records.")
+        query = query.strip()
+        if source == "usaspending_agency" and not re.fullmatch(r"[0-9]{3,4}", query):
+            raise HTTPException(400, "Enter a three- or four-digit agency code.")
+        try:
+            result = RECORD_SOURCES[source](query, limit=limit, transport=receipts_transport)
+            receipts, diagnostic = result if isinstance(result, tuple) else (result, None)
+            return {"receipts": [r.model_dump(mode="json") for r in receipts], "diagnostic": diagnostic}
+        except RECORD_ERRORS:
+            raise HTTPException(502, "The public records service is unavailable. Try again later.") from None
 
     @app.post("/api/analyze/upload", status_code=202)
     def upload(
@@ -303,9 +382,13 @@ def create_app(
         question_context: str = Form(""),
         analysis_mode: str = Form("auto"),
         model: str = Form(ASTRA_MODEL_ID),
+        receipts_text: str = Form(""),
+        prior_video: Optional[UploadFile] = None,
+        enable_public_records: bool = Form(False),
+        public_record_query: str = Form(""),
     ) -> dict:
         runner = None
-        job_owner = None
+        job_owner = owner(request)
         if live_runner_fn is None:
             current = session(request)
             with current.lock:
@@ -321,8 +404,8 @@ def create_app(
                             "detail": "Reconnect ChatGPT and allow plan usage, or add an OpenAI API key.",
                             "error_code": "plan_sharing_required" if needs_plan else "auth_required",
                         }, 403 if needs_plan else 401)
-                    runner = openai_user_runner(lambda: auth.bearer(current, generation), api_key=mode == "api_key",
-                                                model=model, transport=openai_transport)
+                    runner = _account_runner(lambda: auth.bearer(current, generation), api_key=mode == "api_key",
+                                             model=model, transport=openai_transport, has_prior=prior_video is not None)
                 elif mode != "local_codex":
                     return JSONResponse({
                         "detail": "Connect your ChatGPT account or add an OpenAI API key to analyze your video.",
@@ -330,7 +413,9 @@ def create_app(
                     }, 401)
         try:
             return jobs.submit(video, baseline_video, domain, speaker_label, notes, analysis_mode,
-                               question_context=question_context, runner_fn=runner, owner=job_owner)
+                               question_context=question_context, runner_fn=runner, owner=job_owner,
+                               receipts_text=receipts_text, prior_video=prior_video,
+                               enable_public_records=enable_public_records, public_record_query=public_record_query)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -460,11 +545,9 @@ def create_app(
     ) -> dict[str, Any]:
         uploads = jobs.load_completed_upload_records(owner(request))
         clips_map = _load_clips_map(uploads)
-        if clip_id.startswith("sample-"):
+        is_sample = clip_id.startswith("sample-")
+        if is_sample:
             clip_id = next((cid for cid in clips_map if sample_id(cid) == clip_id), clip_id)
-            if contender_id is None:
-                contender_id = next((name for name in _ordered_contenders({}) if name.startswith("c4_veritas_v2")
-                                     and clip_id in _load_predictions(name)), None)
         clip = clips_map.get(clip_id)
         if clip is None:
             raise HTTPException(status_code=404, detail=f"Clip {clip_id} not found")
@@ -482,6 +565,9 @@ def create_app(
                     all_contender_preds[pfile.stem] = pmap[clip_id]
 
         selected_pred = None
+        if is_sample and contender_id is None:
+            contender_id = next((name for name in _sample_reports() if name in all_contender_preds
+                                 and _usable_sample(name, all_contender_preds[name])), None)
         if contender_id and contender_id in all_contender_preds:
             selected_pred = all_contender_preds[contender_id]
         elif all_contender_preds:
@@ -541,6 +627,23 @@ def create_app(
             "reference_clips": reference_clips,
             "local_telemetry": telemetry,
         }
+
+    @app.get("/api/clips/{clip_id}/receipt-card")
+    def receipt_card(clip_id: str, request: Request) -> ReceiptCard:
+        if clip_id.startswith("sample-"):
+            sample = next((s for s in _curated_samples() if s["clip_id"] == clip_id), None)
+            if sample:
+                return ReceiptCard.model_validate(sample["consumer_read"]["receipt_card"])
+        elif clip_id.startswith("upload_"):
+            current_owner = owner(request)
+            record = jobs.load_completed_upload_records(current_owner).get(clip_id)
+            if record and record["owner"] == current_owner and record["receipt_card"]:
+                return ReceiptCard.model_validate(record["receipt_card"])
+        raise HTTPException(404, "Receipt card not found")
+
+    @app.get("/api/clips/{clip_id}/receipt-card.png", response_class=Response)
+    def receipt_card_png(clip_id: str, request: Request) -> Response:
+        return Response(render_receipt_card_png(receipt_card(clip_id, request)), media_type="image/png")
 
     @app.get("/api/video/{clip_id}")
     def stream_video(clip_id: str, request: Request) -> FileResponse:
