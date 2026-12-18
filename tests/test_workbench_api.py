@@ -85,3 +85,14 @@ def test_workbench_api_endpoints_and_artifact_sandbox(tmp_path: Path) -> None:
     secret.write_bytes(b"not-allowed")
     r_bad = client.get("/api/artifact", params={"path": str(secret)})
     assert r_bad.status_code == 403
+
+    # VERITAS v2 interactive intake-check endpoint
+    r_abstain = client.get("/api/intake-check", params={"duration_seconds": 6.5, "has_same_speaker_baseline": False})
+    assert r_abstain.status_code == 200
+    assert r_abstain.json()["status"] == "AUTO_ABSTAIN_INSUFFICIENT_CONTEXT"
+    assert r_abstain.json()["auto_abstain"] is True
+
+    r_ok = client.get("/api/intake-check", params={"duration_seconds": 22.0, "has_same_speaker_baseline": False})
+    assert r_ok.status_code == 200
+    assert r_ok.json()["status"] == "ELIGIBLE_SUSTAINED_SELF_BASELINE"
+    assert r_ok.json()["auto_abstain"] is False

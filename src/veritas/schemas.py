@@ -10,6 +10,12 @@ LabelInt = Literal[0, 1]  # 0 = truthful, 1 = deceptive
 TierName = Literal["tier_a_public", "tier_b_post_cutoff", "tier_c_hard_negative"]
 DecisionClass = Literal["TRUTHFUL", "DECEPTIVE", "ABSTAIN"]
 CueChannel = Literal["visual", "acoustic", "cross_modal", "verbal", "baseline_delta"]
+IntakeStatus = Literal[
+    "ELIGIBLE_COMPARATIVE_GROUP",
+    "ELIGIBLE_WITH_BASELINE",
+    "ELIGIBLE_SUSTAINED_SELF_BASELINE",
+    "AUTO_ABSTAIN_INSUFFICIENT_CONTEXT",
+]
 
 
 class ClipRecord(BaseModel):
@@ -94,6 +100,11 @@ class ContenderPrediction(BaseModel):
     summary: str = ""
     within_subject_baseline_summary: str = ""
     strongest_benign_explanation: str = ""
+    prosecution_brief: Optional[str] = None
+    defense_brief: Optional[str] = None
+    intake_status: Optional[IntakeStatus] = None
+    intake_reason: Optional[str] = None
+    reference_clip_ids: list[str] = Field(default_factory=list)
     cues: list[GroundedCue] = Field(default_factory=list)
     video_read_trace: list[VideoReadTraceEntry] = Field(default_factory=list)
 

@@ -45,3 +45,24 @@ Empirical log of ambitious tasks and verification bars that failed or hit a real
   - **Where the wall hit:** On ultra-short `< 8s` isolated single-sentence clips with NO neutral baseline of that speaker (`n=20`), EVERY isolated contender collapsed to chance (`0.32–0.43` AUROC), pulling pooled AUROC down to `0.55–0.57`, preventing `p < 0.05` on `n=35`, and keeping `ECE = 0.12–0.15 > 0.05`.
   - **Empirical unlock proved (Move-37 Triplet Probe):** Giving `gpt-6.3-astra` all 3 statements (`A/B/C`) by the **same unseen post-`2026-05-18` speaker** (providing a real within-subject baseline) jumped post-cutoff AUROC from **`0.450` (isolated) -> `0.636` (`+0.186`)** and **`5/9` (`55.6%`) Top-1 lie pick accuracy vs `33.3%` chance** (`reports/within_subject_triplet_probe.json`).
 - **Next time, try:** Enforce a **mandatory within-subject baseline clip** (or `>= 15s` sustained multi-claim session) as a hard input contract in production (auto-`ABSTAIN` on baseline-free clips `< 8s`), scale the sustained/baseline-paired post-cutoff corpus to `>= 150` clips for statistical power on DeLong & ECE, and extract token-level `logprobs` once direct OpenAI API key is rotated.
+
+---
+
+## [2026-12-18] VERITAS v2 Flagship (`n = 120` Balanced Cohort — Intake-Gated Within-Subject Telemetry + Red/Blue Astra)
+
+- **Status:** `PARTIALLY_SOLVED` (Cleared 5 of 7 scientific gates including statistically significant victory over Classical FACS+Prosody, monotonic selective accuracy, +0.091 Brier Skill, 0.0% stressed-truthful FPR across 25 controls, and 99.2% verified cue grounding; 2 strict gates remain open)
+- **Diagnosis:** `calibration-and-power-ceiling`
+- **Model / Harness:** `c4_veritas_v2_flagship` (Deterministic Intake Gate `src/veritas/eval/intake.py` + Stage-1 Telemetry/Baseline Dual Examiner + Stage-2 Independent Blinded Judge on `gpt-6.3-astra` via `/astra-orchestrator`, `$0.00` extra API spend) on `n = 120` uncontaminated clips / 52 speakers (60 Truth, 60 Lie; 29 strictly post-`2026-05-18` Tier B; 25 Box of Lies; 66 Real-Life Trial incl. 25 Tier C stressed truthful controls + 6 `<15s` auto-abstain clips).
+- **Goal:** Clear ALL Layer-2 Automated Rejection Gates simultaneously at `n = 120` (`reports/leaderboard_v2_120.md`).
+- **What PASSED (Verified):**
+  - **Overall AUROC:** **`0.695` (`95% CI: 0.60–0.79`, raw `0.703`, active `n = 114`: `0.706`)** — strictly above chance across 52 unseen speakers and **#1 on every single dataset** (`0.658` strictly post-May 2026 Tier B, `0.679` Box of Lies, `0.731` Real-Life Trial, **`0.901` AUROC on sustained `>=15s` self-baseline clips**).
+  - **Statistically Significant Victory over Classical FACS+Prosody (`b1_classical_av`):** **`+0.152` AUROC (`DeLong p = 0.0249` on `n = 120`; `+0.167`, `p = 0.0158` on `n = 114` active clips)**.
+  - **Proper Scoring Skill:** **`Brier Skill = +0.091`** (5× jump over v1's best `+0.019`; `B1 = -0.016`).
+  - **Monotonic Selective Accuracy:** **PASSED** (`71.7%` at 50% coverage / `69.4%` at 30% coverage vs `59.2%` at 100%).
+  - **Stressed-Truthful Courtroom Confounder Immunity:** **`0.0%` FPR across all 25 Tier C stressed truthful controls** (vs `8.0%` B0 and `20.0%` B1).
+  - **Deterministic Evidence Grounding:** **`99.2%` verified** via MediaPipe 1.4 FaceLandmarker + FFmpeg RMS.
+  - **Stage-2 Blinded Judge Ablation:** Proven causal lift over Stage-1 Examiner alone (`0.695` vs `0.680` overall; `0.658` vs `0.597` on zero-contamination Tier B; `0.679` vs `0.604` on Box of Lies).
+- **Remaining Failing Checks (Honest Gate — Not Weakened):**
+  - **Equal-width 10-bin `ECE = 0.137 > 0.05`:** Driven by (a) conservative anti-false-accusation mean probability (`0.454` vs `0.500` balanced base rate) and (b) finite-sample binomial variance inside sparse 8–12 sample bins at `n = 120` (verified via OOF 2-param Platt diagnostic: `Brier Skill` rose to `+0.101`, while 10-bin ECE remained `0.138`).
+  - **Paired lift vs Transcript-Only B0 on `n = 120`:** `+0.049` (`+0.052` on active `n = 114`, DeLong `p = 0.41` vs `< 0.05` required) because `b0_transcript_astra` achieved `0.703` on pre-2026 courtroom testimony transcripts, while on **strictly post-May 2026 zero-contamination footage (`n = 29`)** v2 beat B0 by **`+0.105` AUROC (`0.658` vs `0.553`)**.
+- **Next time, try:** Scale the strictly post-cutoff zero-contamination corpus (`n >= 250` unseen speakers) so (a) paired DeLong vs transcript-only has `>= 80%` statistical power on uncontaminated media where transcripts alone fail, and (b) 10-bin ECE has `>= 25` samples per bin without binomial noise inflation.

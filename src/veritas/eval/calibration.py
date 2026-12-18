@@ -140,7 +140,13 @@ def calibrate_predictions_out_of_fold(
     n_folds: int = 5,
 ) -> list[ContenderPrediction]:
     """Strictly speaker-disjoint out-of-fold calibration for a list of predictions."""
-    valid = [p for p in predictions if not p.refused and p.error is None]
+    valid = [
+        p
+        for p in predictions
+        if not p.refused
+        and p.error is None
+        and p.intake_status != "AUTO_ABSTAIN_INSUFFICIENT_CONTEXT"
+    ]
     if not valid:
         return predictions
 
@@ -182,7 +188,11 @@ def calibrate_predictions_out_of_fold(
             pred.decision = dec
 
     for p in predictions:
-        if p.refused or p.error is not None:
+        if (
+            p.refused
+            or p.error is not None
+            or p.intake_status == "AUTO_ABSTAIN_INSUFFICIENT_CONTEXT"
+        ):
             p.calibrated_prob = 0.5
             p.ci_low = 0.0
             p.ci_high = 1.0

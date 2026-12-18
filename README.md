@@ -19,12 +19,13 @@
 3. **High-FPS Local Kinematics & Prosody Engine (`src/veritas/features/`):**
    - MediaPipe 1.4 `FaceLandmarker` (52 ARKit digital FACS blendshapes + 3D head pose + smile/brow asymmetry + non-Duchenne ratio + blink bursts + 40–350ms transient spike detector).
    - 100 Hz acoustic prosody (autocorrelation F0 pitch, local jitter/shimmer, VAD hesitation pauses, syllabic speech rate, spectral centroid, and cross-modal AV lag correlation).
-4. **5-Contender Scientific Tournament (`src/veritas/contenders/`):**
+4. **VERITAS v2 Flagship & 5-Contender Scientific Tournament (`src/veritas/contenders/`, `src/veritas/eval/intake.py`):**
+   - `c4_veritas_v2_flagship` (**v2 Flagship**): Mechanical zero-leakage Intake Gate (`AUTO_ABSTAIN` on isolated `<15s` clips without a speaker baseline; within-subject comparative group or unlabeled reference baseline pairing; sustained `>=15s` self-baselining) + local 15fps MediaPipe FACS & 100 Hz prosody spike telemetry + Stage-1 Dual Prosecution/Defense Examiner → Stage-2 Independent Blinded Adversarial Judge (`0.695` AUROC across `n=120` balanced clips / 52 speakers, `+0.152` over Classical FACS+Prosody with DeLong `p=0.025`, `0.658` zero-contamination post-May 2026 AUROC, `0.0%` stressed-truthful FPR across 25 courtroom controls, `99.2%` verified grounding).
    - `b0_transcript_astra`: Transcript-only GPT-6.3 Astra (verbal + memorization floor).
    - `b1_classical_av`: 100% local MediaPipe 52-blendshape FACS + 100 Hz prosody + cross-modal sync (OOF LogReg + LightGBM).
    - `c1_agentic_astra`: Pure Agentic Astra `video_read` (Within-Subject Baseline → Coarse Scan → High-FPS `frames.crop` Zoom).
-   - `c2_red_blue_astra`: Adversarial Red/Blue Cross-Examination (Prosecutor + Defense benign-confounder passes → `logprobs` Judge).
-   - `c3_hybrid_fusion`: Local 15–30fps FACS & 100 Hz prosody spike telemetry guiding Astra targeted `video_read` zoom + speaker-disjoint stacked meta-fusion.
+   - `c2_red_blue_astra`: Adversarial Red/Blue Cross-Examination (Prosecutor + Defense benign-confounder passes → Judge).
+   - `c3_telemetry_guided_astra` / `c3_hybrid_fusion`: Local 15–30fps FACS & 100 Hz prosody spike telemetry guiding Astra targeted `video_read` zoom.
 5. **Auditable Forensic Workbench (`src/veritas/workbench/`):**
    - FastAPI + single-page Forensic Timeline UI displaying synchronized video playback, clickable verified cue markers, calibrated posterior + conformal confidence ruler with shaded `ABSTAIN` zone, extracted crop filmstrips, mandatory Defense benign counter-explanations, local FACS/prosody telemetry, and the live Tournament Leaderboard & Gate audit.
 
@@ -36,17 +37,17 @@
 # 1. Install dependencies (Python 3.12 via uv)
 uv sync
 
-# 2. Run verification test suite (20 unit, leakage, calibration, grounding, blind-staging & E2E tests)
+# 2. Run verification test suite (24 unit, zero-leakage property, calibration, grounding, blind-staging & E2E tests)
 uv run pytest -v
 
 # 3. Direct OpenAI API mode (requires valid OPENAI_API_KEY)
 uv run python scripts/day0_probe.py
 uv run python scripts/run_tournament.py --budget-usd 15.0 --memorization-audit
 
-# 4. Blinded Astra Orchestrator mode (uses GPT-6.3 Astra via ChatGPT/Codex subscription)
-uv run python scripts/prepare_tournament_panel.py
-# (Spawn read-only blinded workers against ~/.agent-scratch/veritas_blind/* via astra_spawn, then:)
-uv run python scripts/finalize_live_tournament.py
+# 4. VERITAS v2 Flagship n=120 Blinded Astra Orchestrator mode (ChatGPT/Codex ProMax subscription, $0 API spend)
+uv run python scripts/prepare_v2_tournament_120.py
+# (Spawn read-only blinded Stage-1 & Stage-2 workers against ~/.agent-scratch/veritas_blind/* via astra_spawn, then:)
+uv run python scripts/finalize_v2_tournament_120.py
 
 # 5. Acquire/expand datasets (Real-Life Trial + Box of Lies + strictly post-2026-05-18 Tier B)
 uv run python scripts/acquire_data.py --bol-episodes 6

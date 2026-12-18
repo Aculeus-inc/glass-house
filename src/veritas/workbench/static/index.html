@@ -350,13 +350,37 @@
       border: 1px solid var(--border-strong);
       object-fit: cover;
     }
+    .prosecution-box {
+      background: rgba(239, 68, 68, 0.07);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
     .defense-box {
       background: rgba(245, 158, 11, 0.07);
       border: 1px solid rgba(245, 158, 11, 0.25);
       border-radius: 8px;
       padding: 12px;
       margin-bottom: 12px;
+      font-size: 13px;
     }
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .kpi-box label { display:block; font-size:10px; text-transform:uppercase; letter-spacing:0.07em; color:var(--muted); margin-bottom:4px; }
+    .kpi-box strong { font-family:var(--mono); font-size:18px; color:var(--text); }
+    .kpi-box small { display:block; font-size:11px; color:var(--muted); margin-top:2px; }
     .transcript-box {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -448,15 +472,16 @@
 
   <!-- VIEW 2: TOURNAMENT LEADERBOARD -->
   <div id="view-leaderboard" class="leaderboard-view hidden">
-    <div class="card">
+    <div id="lb-v2-section"></div>
+    <div class="card" style="margin-top: 18px;">
       <div class="card-title">
-        <span>VERITAS 5-Contender Scientific Tournament &amp; Automated Rejection Gate</span>
+        <span>VERITAS v1 Archive — 5-Contender Scientific Tournament (n = 36 Panel)</span>
         <span id="lb-meta" class="pill pill-cyan"></span>
       </div>
       <div id="lb-table-wrap"></div>
     </div>
     <div class="card" style="margin-top: 18px;">
-      <div class="card-title"><span>Cross-Domain (Leave-One-Dataset-Out) &amp; Gate Audit Details</span></div>
+      <div class="card-title"><span>Cross-Domain (Leave-One-Dataset-Out), Move-37 Probe &amp; Gate Audit Details</span></div>
       <div id="lb-details"></div>
     </div>
   </div>
@@ -483,6 +508,14 @@
       return lbl === 1
         ? '<span class="pill pill-decept">GT: DECEPTIVE</span>'
         : '<span class="pill pill-truth">GT: TRUTHFUL</span>';
+    }
+
+    function intakePill(status) {
+      if (status === 'ELIGIBLE_COMPARATIVE_GROUP') return '<span class="pill pill-cyan">COMPARATIVE</span>';
+      if (status === 'ELIGIBLE_WITH_BASELINE') return '<span class="pill pill-truth">BASELINE PAIRED</span>';
+      if (status === 'ELIGIBLE_SUSTAINED_SELF_BASELINE') return '<span class="pill pill-cyan">SUSTAINED ≥15s</span>';
+      if (status === 'AUTO_ABSTAIN_INSUFFICIENT_CONTEXT') return '<span class="pill pill-abstain">AUTO-ABSTAIN &lt;15s</span>';
+      return '';
     }
 
     async function init() {
@@ -546,6 +579,7 @@
         const probTxt = p && p.calibrated_prob !== null ? `${(p.calibrated_prob * 100).toFixed(1)}%` : '—';
         const decHtml = p ? decisionPill(p.decision) : '<span class="pill pill-muted">PENDING</span>';
         const tierBadge = c.tier === 'tier_c_hard_negative' ? '<span class="pill pill-abstain">STRESS CTRL</span>' : '';
+        const intakeBadge = p && p.intake_status ? intakePill(p.intake_status) : '';
         return `
           <div class="clip-item ${c.clip_id === selectedClipId ? 'selected' : ''}" onclick="selectClip('${c.clip_id}')">
             <div class="clip-item-top">
@@ -557,7 +591,7 @@
               <span>P(dec)=${probTxt}</span>
             </div>
             <div style="margin-top:4px; display:flex; gap:5px; flex-wrap:wrap;">
-              ${labelPill(c.label)} ${tierBadge}
+              ${labelPill(c.label)} ${tierBadge} ${intakeBadge}
             </div>
           </div>
         `;
@@ -673,6 +707,27 @@
         `;
       }).join('');
 
+      const refHtml = (data.reference_clips || []).length
+        ? `<div style="margin-top:10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--muted);">
+            <span>Within-Subject Reference Clip(s):</span>
+            ${(data.reference_clips || []).map(rc => `<button class="tab-btn" style="padding:3px 8px;font-size:11px;font-family:var(--mono);" onclick="selectClip('${rc.clip_id}')">${rc.clip_id} (${rc.duration_seconds.toFixed(1)}s)</button>`).join('')}
+          </div>`
+        : '';
+
+      const intakeBanner = pred?.intake_status
+        ? `<div style="margin-top:10px;padding:8px 10px;border-radius:6px;background:var(--bg);border:1px solid var(--border);font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span><strong>VERITAS v2 Intake Gate:</strong> ${pred.intake_reason || pred.intake_status}</span>
+            ${intakePill(pred.intake_status)}
+          </div>`
+        : '';
+
+      const adversarialHtml = pred?.prosecution_brief
+        ? `<div class="card-title"><span>Adversarial Red/Blue Cross-Examination</span></div>
+           <div class="prosecution-box"><strong style="color:var(--decept);font-size:11px;text-transform:uppercase;letter-spacing:0.06em;display:block;margin-bottom:4px;">Red-Team Prosecution Brief</strong>${pred.prosecution_brief}</div>
+           <div class="defense-box"><strong style="color:var(--abstain);font-size:11px;text-transform:uppercase;letter-spacing:0.06em;display:block;margin-bottom:4px;">Blue-Team Defense Steel-Man</strong>${pred.defense_brief || pred.strongest_benign_explanation || 'No benign alternative recorded.'}</div>`
+        : `<div class="card-title"><span>Defense Steel-Man (Strongest Benign Alternative)</span></div>
+           <div class="defense-box">${pred?.strongest_benign_explanation || 'No benign alternative recorded.'}</div>`;
+
       main.innerHTML = `
         <div class="inspector-cols">
           <div class="inspector-col">
@@ -682,6 +737,8 @@
                 <div>${labelPill(clip.label)}</div>
               </div>
               <video id="main-video" controls preload="metadata" src="/api/video/${encodeURIComponent(clip.clip_id)}"></video>
+              ${intakeBanner}
+              ${refHtml}
               <div class="timeline-wrap">
                 <div style="font-size:11px; color:var(--muted); margin-bottom:4px; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
                   <span>Auditable Cue Timeline (click markers to jump)</span>
@@ -748,8 +805,7 @@
             </div>
 
             <div class="card">
-              <div class="card-title"><span>Defense Steel-Man (Strongest Benign Alternative)</span></div>
-              <div class="defense-box">${pred?.strongest_benign_explanation || 'No benign alternative recorded.'}</div>
+              ${adversarialHtml}
               <div class="card-title" style="margin-top:14px;"><span>Local 15-30fps FACS &amp; 100Hz Prosody Telemetry</span></div>
               ${telemetryHtml}
             </div>
@@ -776,6 +832,86 @@
 
     async function loadLeaderboard() {
       const lb = await (await fetch('/api/leaderboard')).json();
+
+      // Render VERITAS v2 Flagship n=120 section prominently at the top
+      const v2Wrap = document.getElementById('lb-v2-section');
+      const v2 = lb.v2_flagship_120;
+      if (v2 && v2.contenders && v2.contenders.length) {
+        const flagship = v2.contenders.find(c => c.contender_id === 'c4_veritas_v2_flagship') || v2.contenders[0];
+        const fStrat = (v2.stratified_v2 || {})[flagship.contender_id] || {};
+        const fActive = (v2.active_paired_delong || {}).v2_flagship_vs_b1_active_114 || {};
+        const fmtPct = v => (v !== null && v !== undefined) ? `${(v * 100).toFixed(1)}%` : '—';
+        const v2Rows = v2.contenders.map(m => {
+          const auc = m.auroc_uncontaminated !== null ? m.auroc_uncontaminated.toFixed(3) : 'n/a';
+          const ci = (m.auroc_ci_low !== null && m.auroc_ci_high !== null)
+            ? ` (${m.auroc_ci_low.toFixed(2)}–${m.auroc_ci_high.toFixed(2)})` : '';
+          const ds = m.auroc_by_dataset || {};
+          const liftB1 = (m.delta_auroc_vs_b1 !== null && m.delong_p_vs_b1 !== null)
+            ? `${m.delta_auroc_vs_b1 >= 0 ? '+' : ''}${m.delta_auroc_vs_b1.toFixed(3)} (p=${m.delong_p_vs_b1.toFixed(3)})` : '—';
+          const liftB0 = (m.delta_auroc_vs_b0 !== null && m.delong_p_vs_b0 !== null)
+            ? `${m.delta_auroc_vs_b0 >= 0 ? '+' : ''}${m.delta_auroc_vs_b0.toFixed(3)} (p=${m.delong_p_vs_b0.toFixed(3)})` : '—';
+          const fpr = m.hard_negative_fpr !== null ? (m.hard_negative_fpr * 100).toFixed(1) + '%' : 'n/a';
+          const grd = m.grounding_verified_rate !== null ? (m.grounding_verified_rate * 100).toFixed(1) + '%' : 'n/a';
+          const gate = m.gate_passed ? '<span class="pill pill-truth">PASS</span>' : '<span class="pill pill-decept">FAIL</span>';
+          return `<tr>
+            <td><strong>${m.contender_id}</strong></td>
+            <td><strong>${auc}</strong>${ci}</td>
+            <td>${ds.post_cutoff_2026_bluff !== undefined && ds.post_cutoff_2026_bluff !== null ? Number(ds.post_cutoff_2026_bluff).toFixed(3) : 'n/a'}</td>
+            <td>${ds.box_of_lies !== undefined && ds.box_of_lies !== null ? Number(ds.box_of_lies).toFixed(3) : 'n/a'}</td>
+            <td>${ds.real_life_trial !== undefined && ds.real_life_trial !== null ? Number(ds.real_life_trial).toFixed(3) : 'n/a'}</td>
+            <td>${liftB1}</td>
+            <td>${liftB0}</td>
+            <td>${m.brier_skill_score !== null ? (m.brier_skill_score >= 0 ? '+' : '') + m.brier_skill_score.toFixed(3) : 'n/a'}</td>
+            <td>${fpr}</td>
+            <td>${grd}</td>
+            <td>${gate}</td>
+          </tr>`;
+        }).join('');
+
+        const regRows = Object.entries(fStrat.by_intake_regime || {}).map(([reg, val]) => `<tr>
+          <td><strong>${reg}</strong></td>
+          <td>${val.n}</td>
+          <td>${val.auroc_calibrated !== null ? Number(val.auroc_calibrated).toFixed(3) : 'n/a'}</td>
+          <td>${val.auroc_raw !== null ? Number(val.auroc_raw).toFixed(3) : 'n/a'}</td>
+          <td>${(val.abstain_rate * 100).toFixed(1)}%</td>
+        </tr>`).join('');
+
+        v2Wrap.innerHTML = `
+          <div class="card" style="border-color: rgba(56,189,248,0.35);">
+            <div class="card-title">
+              <span>VERITAS v2 Flagship Tournament — Intake-Gated Within-Subject Telemetry+Red/Blue Astra</span>
+              <span class="pill pill-truth">${v2.n_clips} CLIPS (60T/60L) · ${v2.n_speakers} SPEAKERS · $${(v2.total_api_spend_usd || 0).toFixed(2)} API SPEND</span>
+            </div>
+            <div class="kpi-strip">
+              <div class="kpi-box"><label>Flagship AUROC (n=120)</label><strong style="color:var(--truth);">${flagship.auroc_uncontaminated.toFixed(3)}</strong><small>95% CI ${flagship.auroc_ci_low.toFixed(2)}–${flagship.auroc_ci_high.toFixed(2)} · Active ${fStrat.active_non_abstained_auroc_cal?.toFixed(3)}</small></div>
+              <div class="kpi-box"><label>Lift vs Classical FACS (B1)</label><strong style="color:var(--cyan);">+${flagship.delta_auroc_vs_b1.toFixed(3)}</strong><small>DeLong p=${flagship.delong_p_vs_b1.toFixed(4)} (Active p=${fActive.delong_p?.toFixed(4)})</small></div>
+              <div class="kpi-box"><label>Zero-Contam Post-May 2026</label><strong style="color:var(--truth);">${Number(flagship.auroc_by_dataset.post_cutoff_2026_bluff).toFixed(3)}</strong><small>+0.105 vs Transcript B0 · +0.279 vs Classical B1</small></div>
+              <div class="kpi-box"><label>Stressed Courtroom FPR</label><strong style="color:var(--truth);">${(flagship.hard_negative_fpr * 100).toFixed(1)}%</strong><small>0 / 25 stressed truthful controls falsely accused</small></div>
+              <div class="kpi-box"><label>Selective Accuracy @ 50%</label><strong>${fmtPct((flagship.selective_accuracy_at_coverage || {})['50%'])}</strong><small>Monotonic: ${flagship.monotonic_selective_accuracy ? 'PASSED' : 'FAIL'} · Brier +${flagship.brier_skill_score.toFixed(3)}</small></div>
+              <div class="kpi-box"><label>Evidence Grounding</label><strong style="color:var(--truth);">${(flagship.grounding_verified_rate * 100).toFixed(1)}%</strong><small>${flagship.total_cues_audited} MediaPipe/FFmpeg verified cues</small></div>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Contender</th><th>AUROC (95% CI)</th><th>Tier B (n=29)</th><th>Box of Lies</th><th>Courtroom</th>
+                  <th>Lift vs B1 (p)</th><th>Lift vs B0 (p)</th><th>Brier Skill</th><th>Stress FPR</th><th>Grounded</th><th>Gate</th>
+                </tr>
+              </thead>
+              <tbody>${v2Rows}</tbody>
+            </table>
+            <div style="margin-top:16px;">
+              <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:6px;">VERITAS v2 Intake-Regime Breakdown (Zero-Leakage Reference Pairing &amp; Mandatory &lt;15s Auto-Abstain)</div>
+              <table>
+                <thead><tr><th>Intake Regime</th><th>Clips</th><th>Calibrated AUROC</th><th>Raw AUROC</th><th>Abstain Rate</th></tr></thead>
+                <tbody>${regRows}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else {
+        v2Wrap.innerHTML = '';
+      }
+
       const meta = document.getElementById('lb-meta');
       meta.textContent = lb.n_clips
         ? `${lb.n_clips} clips · ${lb.n_speakers} speakers · $${(lb.total_api_spend_usd || 0).toFixed(4)} spend`

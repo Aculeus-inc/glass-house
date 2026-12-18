@@ -49,6 +49,25 @@ def create_app(
         items = json.loads(pfile.read_text(encoding="utf-8"))
         return {item["clip_id"]: item for item in items}
 
+    def _ordered_contenders() -> list[str]:
+        preds_dir = reports_dir / "predictions"
+        if not preds_dir.exists():
+            return []
+        raw = sorted(p.stem for p in preds_dir.glob("*.json"))
+        priority = [
+            "c4_veritas_v2_flagship",
+            "b0_transcript_astra_v2_120",
+            "b1_classical_av_v2_120",
+            "c2_red_blue_astra",
+            "c3_telemetry_guided_astra",
+            "c1_agentic_astra",
+            "b0_transcript_astra",
+            "b1_classical_av",
+            "c3_hybrid_fusion",
+        ]
+        order = {k: i for i, k in enumerate(priority)}
+        return sorted(raw, key=lambda name: (order.get(name, 999), name))
+
     @app.get("/", response_class=HTMLResponse)
     def index() -> HTMLResponse:
         idx_file = STATIC_DIR / "index.html"
@@ -62,8 +81,7 @@ def create_app(
         day0_path = reports_dir / "day0_probe_report.json"
         if day0_path.exists():
             day0 = json.loads(day0_path.read_text(encoding="utf-8"))
-        preds_dir = reports_dir / "predictions"
-        contenders = sorted(p.stem for p in preds_dir.glob("*.json")) if preds_dir.exists() else []
+        contenders = _ordered_contenders()
         clips = _load_clips_map()
         return {
             "lawful_use_notice": LAWFUL_USE_NOTICE,
@@ -71,8 +89,40 @@ def create_app(
             "n_speakers": len({c.speaker_id for c in clips.values()}),
             "datasets": sorted({c.dataset for c in clips.values()}),
             "contenders_available": contenders,
+            "default_contender": contenders[0] if contenders else None,
             "openai_key_present": bool(os.environ.get("OPENAI_API_KEY")),
             "day0_probe": day0,
+        }
+
+    @app.get("/api/intake-check")
+    def intake_check(
+        duration_seconds: float = Query(gt=0.0),
+        has_same_speaker_baseline: bool = Query(default=False),
+        n_sibling_claims: int = Query(default=0, ge=0),
+    ) -> dict[str, Any]:
+        """Interactive VERITAS v2 Intake Gate check for new footage."""
+        if 1 <= n_sibling_claims <= 3 and duration_seconds < 15.0:
+            return {
+                "status": "ELIGIBLE_COMPARATIVE_GROUP",
+                "auto_abstain": False,
+                "reason": "Multi-claim same-speaker comparative group enabled.",
+            }
+        if has_same_speaker_baseline or n_sibling_claims >= 1:
+            return {
+                "status": "ELIGIBLE_WITH_BASELINE",
+                "auto_abstain": False,
+                "reason": "Same-speaker reference baseline clip enables within-subject delta scoring.",
+            }
+        if duration_seconds >= 15.0:
+            return {
+                "status": "ELIGIBLE_SUSTAINED_SELF_BASELINE",
+                "auto_abstain": False,
+                "reason": f"Sustained clip ({duration_seconds:.1f}s >= 15.0s) enables internal opening-vs-peak self-baselining.",
+            }
+        return {
+            "status": "AUTO_ABSTAIN_INSUFFICIENT_CONTEXT",
+            "auto_abstain": True,
+            "reason": f"Isolated {duration_seconds:.1f}s clip (<15.0s) with no same-speaker reference baseline. Auto-abstained per VERITAS v2 intake gate.",
         }
 
     @app.get("/api/leaderboard")
@@ -89,9 +139,8 @@ def create_app(
         tier: Optional[str] = Query(default=None),
     ) -> list[dict[str, Any]]:
         clips_map = _load_clips_map()
-        preds_dir = reports_dir / "predictions"
-        if contender_id is None and preds_dir.exists():
-            avail = sorted(p.stem for p in preds_dir.glob("*.json"))
+        if contender_id is None:
+            avail = _ordered_contenders()
             contender_id = avail[0] if avail else None
         preds = _load_predictions(contender_id) if contender_id else {}
 
@@ -121,6 +170,7 @@ def create_app(
                             "ci_low": pred.get("ci_low"),
                             "ci_high": pred.get("ci_high"),
                             "decision": pred.get("decision"),
+                            "intake_status": pred.get("intake_status"),
                             "n_cues": len(pred.get("cues", [])),
                         }
                         if pred
@@ -128,6 +178,8 @@ def create_app(
                     ),
                 }
             )
+        # Put scored clips first so users immediately land on analyzed footage
+        out.sort(key=lambda r: (0 if r["prediction_summary"] is not None else 1, r["dataset"], r["clip_id"]))
         return out
 
     @app.get("/api/clips/{clip_id}")
@@ -168,16 +220,31 @@ def create_app(
                 "ci_low": p.get("ci_low"),
                 "ci_high": p.get("ci_high"),
                 "decision": p.get("decision"),
+                "intake_status": p.get("intake_status"),
                 "n_cues": len(p.get("cues", [])),
             }
-            for cid, p in sorted(all_contender_preds.items())
+            for cid in _ordered_contenders()
+            if cid in all_contender_preds
+            for p in [all_contender_preds[cid]]
+        ]
+
+        ref_ids = (selected_pred or {}).get("reference_clip_ids") or []
+        reference_clips = [
+            {
+                "clip_id": rid,
+                "duration_seconds": clips_map[rid].duration_seconds,
+                "dataset": clips_map[rid].dataset,
+            }
+            for rid in ref_ids
+            if rid in clips_map
         ]
 
         return {
             "clip": clip.model_dump(),
             "prediction": selected_pred,
-            "available_predictions": sorted(all_contender_preds.keys()),
+            "available_predictions": [c["contender_id"] for c in contender_comparison],
             "contender_comparison": contender_comparison,
+            "reference_clips": reference_clips,
             "local_telemetry": telemetry,
         }
 

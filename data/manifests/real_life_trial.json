@@ -48,7 +48,7 @@
   {
     "clip_id": "rlt_trial_truth_003",
     "dataset": "real_life_trial",
-    "tier": "tier_a_public",
+    "tier": "tier_c_hard_negative",
     "domain": "courtroom_testimony",
     "speaker_id": "rlt_S03",
     "label": 0,
@@ -72,7 +72,7 @@
   {
     "clip_id": "rlt_trial_truth_004",
     "dataset": "real_life_trial",
-    "tier": "tier_a_public",
+    "tier": "tier_c_hard_negative",
     "domain": "courtroom_testimony",
     "speaker_id": "rlt_S03",
     "label": 0,
@@ -96,7 +96,7 @@
   {
     "clip_id": "rlt_trial_truth_005",
     "dataset": "real_life_trial",
-    "tier": "tier_a_public",
+    "tier": "tier_c_hard_negative",
     "domain": "courtroom_testimony",
     "speaker_id": "rlt_S03",
     "label": 0,
@@ -120,7 +120,7 @@
   {
     "clip_id": "rlt_trial_truth_006",
     "dataset": "real_life_trial",
-    "tier": "tier_a_public",
+    "tier": "tier_c_hard_negative",
     "domain": "courtroom_testimony",
     "speaker_id": "rlt_S03",
     "label": 0,
@@ -144,7 +144,7 @@
   {
     "clip_id": "rlt_trial_truth_007",
     "dataset": "real_life_trial",
-    "tier": "tier_a_public",
+    "tier": "tier_c_hard_negative",
     "domain": "courtroom_testimony",
     "speaker_id": "rlt_S03",
     "label": 0,
@@ -352,7 +352,7 @@
   {
     "clip_id": "rlt_trial_truth_016",
     "dataset": "real_life_trial",
-    "tier": "tier_a_public",
+    "tier": "tier_c_hard_negative",
     "domain": "courtroom_testimony",
     "speaker_id": "rlt_S22",
     "label": 0,
@@ -376,7 +376,7 @@
   {
     "clip_id": "rlt_trial_truth_017",
     "dataset": "real_life_trial",
-    "tier": "tier_a_public",
+    "tier": "tier_c_hard_negative",
     "domain": "courtroom_testimony",
     "speaker_id": "rlt_S22",
     "label": 0,
@@ -400,7 +400,7 @@
   {
     "clip_id": "rlt_trial_truth_018",
     "dataset": "real_life_trial",
-    "tier": "tier_a_public",
+    "tier": "tier_c_hard_negative",
     "domain": "courtroom_testimony",
     "speaker_id": "rlt_S11",
     "label": 0,
@@ -424,7 +424,7 @@
   {
     "clip_id": "rlt_trial_truth_019",
     "dataset": "real_life_trial",
-    "tier": "tier_a_public",
+    "tier": "tier_c_hard_negative",
     "domain": "courtroom_testimony",
     "speaker_id": "rlt_S11",
     "label": 0,
@@ -448,7 +448,7 @@
   {
     "clip_id": "rlt_trial_truth_020",
     "dataset": "real_life_trial",
-    "tier": "tier_a_public",
+    "tier": "tier_c_hard_negative",
     "domain": "courtroom_testimony",
     "speaker_id": "rlt_S56",
     "label": 0,
@@ -472,7 +472,7 @@
   {
     "clip_id": "rlt_trial_truth_021",
     "dataset": "real_life_trial",
-    "tier": "tier_a_public",
+    "tier": "tier_c_hard_negative",
     "domain": "courtroom_testimony",
     "speaker_id": "rlt_S51",
     "label": 0,
@@ -496,7 +496,7 @@
   {
     "clip_id": "rlt_trial_truth_022",
     "dataset": "real_life_trial",
-    "tier": "tier_a_public",
+    "tier": "tier_c_hard_negative",
     "domain": "courtroom_testimony",
     "speaker_id": "rlt_S36",
     "label": 0,
@@ -520,7 +520,7 @@
   {
     "clip_id": "rlt_trial_truth_023",
     "dataset": "real_life_trial",
-    "tier": "tier_a_public",
+    "tier": "tier_c_hard_negative",
     "domain": "courtroom_testimony",
     "speaker_id": "rlt_S01",
     "label": 0,
@@ -544,7 +544,7 @@
   {
     "clip_id": "rlt_trial_truth_024",
     "dataset": "real_life_trial",
-    "tier": "tier_a_public",
+    "tier": "tier_c_hard_negative",
     "domain": "courtroom_testimony",
     "speaker_id": "rlt_S31",
     "label": 0,
@@ -568,7 +568,7 @@
   {
     "clip_id": "rlt_trial_truth_025",
     "dataset": "real_life_trial",
-    "tier": "tier_a_public",
+    "tier": "tier_c_hard_negative",
     "domain": "courtroom_testimony",
     "speaker_id": "rlt_S31",
     "label": 0,
@@ -592,7 +592,7 @@
   {
     "clip_id": "rlt_trial_truth_026",
     "dataset": "real_life_trial",
-    "tier": "tier_a_public",
+    "tier": "tier_c_hard_negative",
     "domain": "courtroom_testimony",
     "speaker_id": "rlt_S45",
     "label": 0,
@@ -938,7 +938,7 @@
   {
     "clip_id": "rlt_trial_truth_041",
     "dataset": "real_life_trial",
-    "tier": "tier_a_public",
+    "tier": "tier_c_hard_negative",
     "domain": "courtroom_testimony",
     "speaker_id": "rlt_S08",
     "label": 0,
@@ -1169,7 +1169,7 @@
   {
     "clip_id": "rlt_trial_truth_051",
     "dataset": "real_life_trial",
-    "tier": "tier_a_public",
+    "tier": "tier_c_hard_negative",
     "domain": "courtroom_testimony",
     "speaker_id": "rlt_S32",
     "label": 0,
@@ -1216,7 +1216,7 @@
   {
     "clip_id": "rlt_trial_truth_053",
     "dataset": "real_life_trial",
-    "tier": "tier_a_public",
+    "tier": "tier_c_hard_negative",
     "domain": "courtroom_testimony",
     "speaker_id": "rlt_S16",
     "label": 0,
@@ -1240,7 +1240,7 @@
   {
     "clip_id": "rlt_trial_truth_054",
     "dataset": "real_life_trial",
-    "tier": "tier_a_public",
+    "tier": "tier_c_hard_negative",
     "domain": "courtroom_testimony",
     "speaker_id": "rlt_S29",
     "label": 0,
@@ -1264,7 +1264,7 @@
   {
     "clip_id": "rlt_trial_truth_055",
     "dataset": "real_life_trial",
-    "tier": "tier_a_public",
+    "tier": "tier_c_hard_negative",
     "domain": "courtroom_testimony",
     "speaker_id": "rlt_S29",
     "label": 0,
@@ -1288,7 +1288,7 @@
   {
     "clip_id": "rlt_trial_truth_056",
     "dataset": "real_life_trial",
-    "tier": "tier_a_public",
+    "tier": "tier_c_hard_negative",
     "domain": "courtroom_testimony",
     "speaker_id": "rlt_S29",
     "label": 0,
@@ -1312,7 +1312,7 @@
   {
     "clip_id": "rlt_trial_truth_057",
     "dataset": "real_life_trial",
-    "tier": "tier_a_public",
+    "tier": "tier_c_hard_negative",
     "domain": "courtroom_testimony",
     "speaker_id": "rlt_S02",
     "label": 0,
@@ -1336,7 +1336,7 @@
   {
     "clip_id": "rlt_trial_truth_058",
     "dataset": "real_life_trial",
-    "tier": "tier_a_public",
+    "tier": "tier_c_hard_negative",
     "domain": "courtroom_testimony",
     "speaker_id": "rlt_S02",
     "label": 0,
@@ -1360,7 +1360,7 @@
   {
     "clip_id": "rlt_trial_truth_059",
     "dataset": "real_life_trial",
-    "tier": "tier_a_public",
+    "tier": "tier_c_hard_negative",
     "domain": "courtroom_testimony",
     "speaker_id": "rlt_S02",
     "label": 0,
@@ -1384,7 +1384,7 @@
   {
     "clip_id": "rlt_trial_truth_060",
     "dataset": "real_life_trial",
-    "tier": "tier_a_public",
+    "tier": "tier_c_hard_negative",
     "domain": "courtroom_testimony",
     "speaker_id": "rlt_S16",
     "label": 0,
