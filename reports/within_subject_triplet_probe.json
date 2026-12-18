@@ -1,0 +1,253 @@
+{
+  "n_speakers": 9,
+  "n_clips": 27,
+  "top1_correct": 5,
+  "top1_accuracy": 0.5556,
+  "random_chance": 0.3333,
+  "comparative_auroc": 0.6358,
+  "rows": [
+    {
+      "clip_id": "pc26_betrayal_s1_c3_truth",
+      "speaker_id": "pc26_gloucester_cast1",
+      "label": 0,
+      "prob_lie": 0.29,
+      "slot": "A",
+      "picked": false,
+      "rationale": "C has the most deliberate opening, with separated words, a slight hesitation before the film title, and a pronounced head tilt. B is quicker and more conversational, although he briefly looks down. A flows relatively smoothly, but the stage cutaway prevents a comparable facial assessment. C is a tentative pick."
+    },
+    {
+      "clip_id": "pc26_betrayal_s1_c2_lie",
+      "speaker_id": "pc26_gloucester_cast1",
+      "label": 1,
+      "prob_lie": 0.31,
+      "slot": "B",
+      "picked": false,
+      "rationale": "C has the most deliberate opening, with separated words, a slight hesitation before the film title, and a pronounced head tilt. B is quicker and more conversational, although he briefly looks down. A flows relatively smoothly, but the stage cutaway prevents a comparable facial assessment. C is a tentative pick."
+    },
+    {
+      "clip_id": "pc26_betrayal_s1_c1_truth",
+      "speaker_id": "pc26_gloucester_cast1",
+      "label": 0,
+      "prob_lie": 0.4,
+      "slot": "C",
+      "picked": true,
+      "rationale": "C has the most deliberate opening, with separated words, a slight hesitation before the film title, and a pronounced head tilt. B is quicker and more conversational, although he briefly looks down. A flows relatively smoothly, but the stage cutaway prevents a comparable facial assessment. C is a tentative pick."
+    },
+    {
+      "clip_id": "pc26_betrayal_s2_c2_truth",
+      "speaker_id": "pc26_gloucester_cast2",
+      "label": 0,
+      "prob_lie": 0.26,
+      "slot": "A",
+      "picked": false,
+      "rationale": "B opens with a conspicuous smile and strongly emphasized 'technically,' then settles into a more controlled expression and measured delivery. A maintains direct engagement with the other participants and emphatic gestures. C contains the clearest verbal hesitation, but the stage cutaway limits visual comparison. B narrowly stands out for its change in expression and vocal emphasis."
+    },
+    {
+      "clip_id": "pc26_betrayal_s2_c1_lie",
+      "speaker_id": "pc26_gloucester_cast2",
+      "label": 1,
+      "prob_lie": 0.4,
+      "slot": "B",
+      "picked": true,
+      "rationale": "B opens with a conspicuous smile and strongly emphasized 'technically,' then settles into a more controlled expression and measured delivery. A maintains direct engagement with the other participants and emphatic gestures. C contains the clearest verbal hesitation, but the stage cutaway limits visual comparison. B narrowly stands out for its change in expression and vocal emphasis."
+    },
+    {
+      "clip_id": "pc26_betrayal_s2_c3_truth",
+      "speaker_id": "pc26_gloucester_cast2",
+      "label": 0,
+      "prob_lie": 0.34,
+      "slot": "C",
+      "picked": false,
+      "rationale": "B opens with a conspicuous smile and strongly emphasized 'technically,' then settles into a more controlled expression and measured delivery. A maintains direct engagement with the other participants and emphatic gestures. C contains the clearest verbal hesitation, but the stage cutaway limits visual comparison. B narrowly stands out for its change in expression and vocal emphasis."
+    },
+    {
+      "clip_id": "pc26_swim_a1_c3_truth",
+      "speaker_id": "pc26_swim_athlete1",
+      "label": 0,
+      "prob_lie": 0.32,
+      "slot": "A",
+      "picked": false,
+      "rationale": "B is the shortest and most compressed statement, with a brighter vocal onset, raised eyebrows and a smile that returns quickly. A begins with an upward glance before settling into sustained engagement, while C has a more gradual transition from smiling to focused delivery. B sounds slightly more rehearsed, although the differences are subtle and the surrounding laughter may explain them."
+    },
+    {
+      "clip_id": "pc26_swim_a1_c2_lie",
+      "speaker_id": "pc26_swim_athlete1",
+      "label": 1,
+      "prob_lie": 0.38,
+      "slot": "B",
+      "picked": true,
+      "rationale": "B is the shortest and most compressed statement, with a brighter vocal onset, raised eyebrows and a smile that returns quickly. A begins with an upward glance before settling into sustained engagement, while C has a more gradual transition from smiling to focused delivery. B sounds slightly more rehearsed, although the differences are subtle and the surrounding laughter may explain them."
+    },
+    {
+      "clip_id": "pc26_swim_a1_c1_truth",
+      "speaker_id": "pc26_swim_athlete1",
+      "label": 0,
+      "prob_lie": 0.3,
+      "slot": "C",
+      "picked": false,
+      "rationale": "B is the shortest and most compressed statement, with a brighter vocal onset, raised eyebrows and a smile that returns quickly. A begins with an upward glance before settling into sustained engagement, while C has a more gradual transition from smiling to focused delivery. B sounds slightly more rehearsed, although the differences are subtle and the surrounding laughter may explain them."
+    },
+    {
+      "clip_id": "pc26_swim_a2_c1_truth",
+      "speaker_id": "pc26_swim_athlete2",
+      "label": 0,
+      "prob_lie": 0.34,
+      "slot": "A",
+      "picked": false,
+      "rationale": "A is more measured, with distinct pauses around the championship and event details. B has a flowing cadence and an open smile. C shows the strongest initial grin, followed by a more controlled expression and a quick glance toward the other participant as she finishes. C is my tentative pick, although the preceding laughter could explain that shift."
+    },
+    {
+      "clip_id": "pc26_swim_a2_c2_truth",
+      "speaker_id": "pc26_swim_athlete2",
+      "label": 0,
+      "prob_lie": 0.24,
+      "slot": "B",
+      "picked": false,
+      "rationale": "A is more measured, with distinct pauses around the championship and event details. B has a flowing cadence and an open smile. C shows the strongest initial grin, followed by a more controlled expression and a quick glance toward the other participant as she finishes. C is my tentative pick, although the preceding laughter could explain that shift."
+    },
+    {
+      "clip_id": "pc26_swim_a2_c3_lie",
+      "speaker_id": "pc26_swim_athlete2",
+      "label": 1,
+      "prob_lie": 0.42,
+      "slot": "C",
+      "picked": true,
+      "rationale": "A is more measured, with distinct pauses around the championship and event details. B has a flowing cadence and an open smile. C shows the strongest initial grin, followed by a more controlled expression and a quick glance toward the other participant as she finishes. C is my tentative pick, although the preceding laughter could explain that shift."
+    },
+    {
+      "clip_id": "pc26_swim_a3_c1_lie",
+      "speaker_id": "pc26_swim_athlete3",
+      "label": 1,
+      "prob_lie": 0.29,
+      "slot": "A",
+      "picked": false,
+      "rationale": "A includes conversational qualifiers and expansive hand gestures. C has a lively, continuous delivery with specific details and sustained engagement with the listeners. B sounds comparatively deliberate, with more segmented phrasing around the ceremony description and a restrained smile while watching the others. B is the modest favorite."
+    },
+    {
+      "clip_id": "pc26_swim_a3_c2_truth",
+      "speaker_id": "pc26_swim_athlete3",
+      "label": 0,
+      "prob_lie": 0.45,
+      "slot": "B",
+      "picked": true,
+      "rationale": "A includes conversational qualifiers and expansive hand gestures. C has a lively, continuous delivery with specific details and sustained engagement with the listeners. B sounds comparatively deliberate, with more segmented phrasing around the ceremony description and a restrained smile while watching the others. B is the modest favorite."
+    },
+    {
+      "clip_id": "pc26_swim_a3_c3_truth",
+      "speaker_id": "pc26_swim_athlete3",
+      "label": 0,
+      "prob_lie": 0.26,
+      "slot": "C",
+      "picked": false,
+      "rationale": "A includes conversational qualifiers and expansive hand gestures. C has a lively, continuous delivery with specific details and sustained engagement with the listeners. B sounds comparatively deliberate, with more segmented phrasing around the ceremony description and a restrained smile while watching the others. B is the modest favorite."
+    },
+    {
+      "clip_id": "pc26_swim_a5_c2_truth",
+      "speaker_id": "pc26_swim_athlete5",
+      "label": 0,
+      "prob_lie": 0.3,
+      "slot": "A",
+      "picked": false,
+      "rationale": "A combines vocal emphasis with a broad hand gesture that accompanies the language claim. C contains several natural phrasing adjustments, illustrative gestures and a change in tone when explaining the outcome. B is comparatively compact and evenly paced, with a brief downward glance and a more controlled finish before the apparent edit to laughter. B is my strongest pick. These probabilities are subjective estimates because delivery alone cannot reliably establish deception."
+    },
+    {
+      "clip_id": "pc26_swim_a5_c3_lie",
+      "speaker_id": "pc26_swim_athlete5",
+      "label": 1,
+      "prob_lie": 0.47,
+      "slot": "B",
+      "picked": true,
+      "rationale": "A combines vocal emphasis with a broad hand gesture that accompanies the language claim. C contains several natural phrasing adjustments, illustrative gestures and a change in tone when explaining the outcome. B is comparatively compact and evenly paced, with a brief downward glance and a more controlled finish before the apparent edit to laughter. B is my strongest pick. These probabilities are subjective estimates because delivery alone cannot reliably establish deception."
+    },
+    {
+      "clip_id": "pc26_swim_a5_c1_truth",
+      "speaker_id": "pc26_swim_athlete5",
+      "label": 0,
+      "prob_lie": 0.23,
+      "slot": "C",
+      "picked": false,
+      "rationale": "A combines vocal emphasis with a broad hand gesture that accompanies the language claim. C contains several natural phrasing adjustments, illustrative gestures and a change in tone when explaining the outcome. B is comparatively compact and evenly paced, with a brief downward glance and a more controlled finish before the apparent edit to laughter. B is my strongest pick. These probabilities are subjective estimates because delivery alone cannot reliably establish deception."
+    },
+    {
+      "clip_id": "pc26_swim_a6_c2_lie",
+      "speaker_id": "pc26_swim_athlete6",
+      "label": 1,
+      "prob_lie": 0.47,
+      "slot": "A",
+      "picked": true,
+      "rationale": "A stands out for the upward glance, brief pause after \u201carm,\u201d and questioning rise on \u201csoccer.\u201d B has a more conversational rhythm and a running gesture, while C carries laughter naturally into the explanation. A is my tentative pick, although these cues are weak evidence of deception."
+    },
+    {
+      "clip_id": "pc26_swim_a6_c1_truth",
+      "speaker_id": "pc26_swim_athlete6",
+      "label": 0,
+      "prob_lie": 0.23,
+      "slot": "B",
+      "picked": false,
+      "rationale": "A stands out for the upward glance, brief pause after \u201carm,\u201d and questioning rise on \u201csoccer.\u201d B has a more conversational rhythm and a running gesture, while C carries laughter naturally into the explanation. A is my tentative pick, although these cues are weak evidence of deception."
+    },
+    {
+      "clip_id": "pc26_swim_a6_c3_truth",
+      "speaker_id": "pc26_swim_athlete6",
+      "label": 0,
+      "prob_lie": 0.3,
+      "slot": "C",
+      "picked": false,
+      "rationale": "A stands out for the upward glance, brief pause after \u201carm,\u201d and questioning rise on \u201csoccer.\u201d B has a more conversational rhythm and a running gesture, while C carries laughter naturally into the explanation. A is my tentative pick, although these cues are weak evidence of deception."
+    },
+    {
+      "clip_id": "pc26_swim_a7_c3_truth",
+      "speaker_id": "pc26_swim_athlete7",
+      "label": 0,
+      "prob_lie": 0.32,
+      "slot": "A",
+      "picked": false,
+      "rationale": "B has a more pronounced rising pitch, a developing smile, and sustained attention toward the listener as the claim ends. A is brisk and emphatic, while C is comparatively even and matter-of-fact. B feels slightly more rehearsed, though the short clips limit confidence."
+    },
+    {
+      "clip_id": "pc26_swim_a7_c2_truth",
+      "speaker_id": "pc26_swim_athlete7",
+      "label": 0,
+      "prob_lie": 0.41,
+      "slot": "B",
+      "picked": true,
+      "rationale": "B has a more pronounced rising pitch, a developing smile, and sustained attention toward the listener as the claim ends. A is brisk and emphatic, while C is comparatively even and matter-of-fact. B feels slightly more rehearsed, though the short clips limit confidence."
+    },
+    {
+      "clip_id": "pc26_swim_a7_c1_lie",
+      "speaker_id": "pc26_swim_athlete7",
+      "label": 1,
+      "prob_lie": 0.27,
+      "slot": "C",
+      "picked": false,
+      "rationale": "B has a more pronounced rising pitch, a developing smile, and sustained attention toward the listener as the claim ends. A is brisk and emphatic, while C is comparatively even and matter-of-fact. B feels slightly more rehearsed, though the short clips limit confidence."
+    },
+    {
+      "clip_id": "pc26_swim_a9_c3_truth",
+      "speaker_id": "pc26_swim_athlete9",
+      "label": 0,
+      "prob_lie": 0.43,
+      "slot": "A",
+      "picked": true,
+      "rationale": "A has the clearest pause before the key detail, a downward gaze followed by a deliberate head lift, and a measured finish. B flows through a childhood recollection with coordinated piano-playing gestures and renewed eye contact. C also features downward gaze but more direct vocal emphasis and an open-handed gesture. A is a modest favorite."
+    },
+    {
+      "clip_id": "pc26_swim_a9_c2_lie",
+      "speaker_id": "pc26_swim_athlete9",
+      "label": 1,
+      "prob_lie": 0.25,
+      "slot": "B",
+      "picked": false,
+      "rationale": "A has the clearest pause before the key detail, a downward gaze followed by a deliberate head lift, and a measured finish. B flows through a childhood recollection with coordinated piano-playing gestures and renewed eye contact. C also features downward gaze but more direct vocal emphasis and an open-handed gesture. A is a modest favorite."
+    },
+    {
+      "clip_id": "pc26_swim_a9_c1_truth",
+      "speaker_id": "pc26_swim_athlete9",
+      "label": 0,
+      "prob_lie": 0.32,
+      "slot": "C",
+      "picked": false,
+      "rationale": "A has the clearest pause before the key detail, a downward gaze followed by a deliberate head lift, and a measured finish. B flows through a childhood recollection with coordinated piano-playing gestures and renewed eye contact. C also features downward gaze but more direct vocal emphasis and an open-handed gesture. A is a modest favorite."
+    }
+  ]
+}

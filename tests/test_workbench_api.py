@@ -77,6 +77,8 @@ def test_workbench_api_endpoints_and_artifact_sandbox(tmp_path: Path) -> None:
     r_detail = client.get("/api/clips/c_demo")
     assert r_detail.status_code == 200
     assert r_detail.json()["clip"]["speaker_id"] == "spk_1"
+    assert len(r_detail.json()["contender_comparison"]) == 1
+    assert r_detail.json()["contender_comparison"][0]["contender_id"] == "b1_classical_av"
 
     # Security check: artifact endpoint MUST reject path traversal outside artifacts_dir
     secret = tmp_path / "secret.jpg"

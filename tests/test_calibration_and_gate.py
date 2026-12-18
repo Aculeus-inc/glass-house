@@ -84,6 +84,20 @@ def test_oof_calibration_and_selective_abstention() -> None:
     assert sel_acc["30%"] >= sel_acc["100%"]
 
 
+def test_small_n_temperature_scaling_preserves_rank_order() -> None:
+    from sklearn.metrics import roc_auc_score
+
+    preds = [
+        _make_pred(f"s{i}", f"spk_{i}", i % 2, 0.58 if i % 2 else 0.44)
+        for i in range(24)
+    ]
+    raw_auc = roc_auc_score([p.label for p in preds], [p.raw_score for p in preds])
+    calibrate_predictions_out_of_fold(preds, alpha=0.20, abstain_margin=0.06, n_folds=4)
+    cal_auc = roc_auc_score([p.label for p in preds], [p.calibrated_prob for p in preds])
+    assert raw_auc == 1.0
+    assert cal_auc >= 0.99
+
+
 def test_rejection_gate_catches_cliff_and_ungrounded_cues() -> None:
     clips = {
         f"c{i}": ClipRecord(

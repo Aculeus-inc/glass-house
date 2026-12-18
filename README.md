@@ -36,19 +36,21 @@
 # 1. Install dependencies (Python 3.12 via uv)
 uv sync
 
-# 2. Run verification test suite
+# 2. Run verification test suite (20 unit, leakage, calibration, grounding, blind-staging & E2E tests)
 uv run pytest -v
 
-# 3. Verify GPT-6.3 Astra API, client video_read, logprobs, and policy boundaries
-#    (requires valid OPENAI_API_KEY in environment)
+# 3. Direct OpenAI API mode (requires valid OPENAI_API_KEY)
 uv run python scripts/day0_probe.py
-
-# 4. Acquire benchmark manifests (Real-Life Trial + Box of Lies + Post-Cutoff Tier B)
-uv run python scripts/acquire_data.py --bol-episodes 6
-
-# 5. Run local Baseline 1 immediately (zero API spend) or full 5-contender tournament
-uv run python scripts/run_tournament.py --local-only
 uv run python scripts/run_tournament.py --budget-usd 15.0 --memorization-audit
+
+# 4. Blinded Astra Orchestrator mode (uses GPT-6.3 Astra via ChatGPT/Codex subscription)
+uv run python scripts/prepare_tournament_panel.py
+# (Spawn read-only blinded workers against ~/.agent-scratch/veritas_blind/* via astra_spawn, then:)
+uv run python scripts/finalize_live_tournament.py
+
+# 5. Acquire/expand datasets (Real-Life Trial + Box of Lies + strictly post-2026-05-18 Tier B)
+uv run python scripts/acquire_data.py --bol-episodes 6
+uv run python scripts/ingest_post_cutoff.py --help
 
 # 6. Launch the Auditable Forensic Workbench UI
 uv run uvicorn veritas.workbench.app:app --host 127.0.0.1 --port 8765

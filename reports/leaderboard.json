@@ -1,9 +1,12 @@
 {
-  "timestamp_utc": "2026-12-18T13:41:04Z",
-  "eval_mode": "speaker_disjoint",
-  "astra_live_enabled": false,
-  "n_clips": 152,
-  "n_speakers": 63,
+  "timestamp_utc": "2026-12-18T14:12:53Z",
+  "eval_mode": "speaker_disjoint_live_5_contender_panel",
+  "astra_live_enabled": true,
+  "astra_transport": "astra-orchestrator (gpt-6.3-astra via ChatGPT ProMax, blinded read-only sandbox)",
+  "n_clips": 36,
+  "n_uncontaminated": 35,
+  "n_speakers": 24,
+  "full_corpus_clips": 175,
   "datasets": [
     "box_of_lies",
     "post_cutoff_2026_bluff",
@@ -14,42 +17,45 @@
     "tier_b_post_cutoff",
     "tier_c_hard_negative"
   ],
-  "quarantined_clips": 0,
+  "quarantined_clips": 1,
+  "quarantined_clip_ids": [
+    "rlt_trial_truth_022"
+  ],
   "total_api_spend_usd": 0.0,
   "contenders": [
     {
-      "contender_id": "b1_classical_av",
-      "n_clips": 152,
-      "n_uncontaminated": 152,
+      "contender_id": "c2_red_blue_astra",
+      "n_clips": 36,
+      "n_uncontaminated": 35,
       "n_refused": 0,
       "n_errors": 0,
-      "auroc_all": 0.60519,
-      "auroc_uncontaminated": 0.60519,
-      "auroc_ci_low": 0.50757,
-      "auroc_ci_high": 0.73425,
+      "auroc_all": 0.57585,
+      "auroc_uncontaminated": 0.56863,
+      "auroc_ci_low": 0.37257,
+      "auroc_ci_high": 0.77039,
       "auroc_by_dataset": {
-        "box_of_lies": 0.67532,
-        "post_cutoff_2026_bluff": 0.125,
-        "real_life_trial": 0.60738
+        "box_of_lies": 0.75,
+        "post_cutoff_2026_bluff": 0.51667,
+        "real_life_trial": 0.55
       },
-      "delta_auroc_vs_b0": null,
-      "delong_p_vs_b0": null,
-      "delta_auroc_vs_b1": null,
-      "delong_p_vs_b1": null,
-      "ece_uncontaminated": 0.077938,
-      "brier_score": 0.248863,
-      "brier_skill_score": 0.004375,
-      "aurc": 0.390929,
+      "delta_auroc_vs_b0": 0.10458,
+      "delong_p_vs_b0": 0.366908,
+      "delta_auroc_vs_b1": 0.12418,
+      "delong_p_vs_b1": 0.461703,
+      "ece_uncontaminated": 0.149621,
+      "brier_score": 0.247558,
+      "brier_skill_score": 0.008959,
+      "aurc": 0.391332,
       "selective_accuracy_at_coverage": {
-        "30%": 0.65217,
-        "50%": 0.60526,
-        "70%": 0.58879,
-        "100%": 0.56579
+        "30%": 0.45455,
+        "50%": 0.61111,
+        "70%": 0.6,
+        "100%": 0.57143
       },
-      "monotonic_selective_accuracy": true,
-      "hard_negative_fpr": 0.26923,
+      "monotonic_selective_accuracy": false,
+      "hard_negative_fpr": 0.0,
       "grounding_verified_rate": 1.0,
-      "total_cues_audited": 703,
+      "total_cues_audited": 90,
       "total_cost_usd": 0.0,
       "cost_per_video_minute_usd": 0.0,
       "max_peak_input_tokens": 0,
@@ -58,57 +64,304 @@
       "audio_cap_breaches": 0,
       "gate_passed": false,
       "gate_failures": [
-        "Calibration failed: ECE=0.077938 > 0.05.",
-        "Hard-negative confounder stress FPR=0.269 > 0.15."
+        "Calibration failed: ECE=0.149621 > 0.05.",
+        "Selective accuracy failed to improve monotonically with abstention.",
+        "Failed lift vs Baseline 0: delta_AUROC=+0.1046 (need >= +0.05), DeLong p=0.3669 (need < 0.05)."
+      ]
+    },
+    {
+      "contender_id": "c3_telemetry_guided_astra",
+      "n_clips": 36,
+      "n_uncontaminated": 35,
+      "n_refused": 0,
+      "n_errors": 0,
+      "auroc_all": 0.56966,
+      "auroc_uncontaminated": 0.54902,
+      "auroc_ci_low": 0.31942,
+      "auroc_ci_high": 0.76934,
+      "auroc_by_dataset": {
+        "box_of_lies": 0.75,
+        "post_cutoff_2026_bluff": 0.475,
+        "real_life_trial": 0.5
+      },
+      "delta_auroc_vs_b0": 0.08497,
+      "delong_p_vs_b0": 0.527916,
+      "delta_auroc_vs_b1": 0.10458,
+      "delong_p_vs_b1": 0.505352,
+      "ece_uncontaminated": 0.122097,
+      "brier_score": 0.245012,
+      "brier_skill_score": 0.01915,
+      "aurc": 0.417144,
+      "selective_accuracy_at_coverage": {
+        "30%": 0.45455,
+        "50%": 0.55556,
+        "70%": 0.6,
+        "100%": 0.57143
+      },
+      "monotonic_selective_accuracy": false,
+      "hard_negative_fpr": 0.0,
+      "grounding_verified_rate": 0.9717,
+      "total_cues_audited": 106,
+      "total_cost_usd": 0.0,
+      "cost_per_video_minute_usd": 0.0,
+      "max_peak_input_tokens": 0,
+      "max_decoded_audio_bytes": 0,
+      "cliff_breaches": 0,
+      "audio_cap_breaches": 0,
+      "gate_passed": false,
+      "gate_failures": [
+        "Calibration failed: ECE=0.122097 > 0.05.",
+        "Selective accuracy failed to improve monotonically with abstention.",
+        "Failed lift vs Baseline 0: delta_AUROC=+0.0850 (need >= +0.05), DeLong p=0.5279 (need < 0.05)."
+      ]
+    },
+    {
+      "contender_id": "b0_transcript_astra",
+      "n_clips": 36,
+      "n_uncontaminated": 35,
+      "n_refused": 0,
+      "n_errors": 0,
+      "auroc_all": 0.48607,
+      "auroc_uncontaminated": 0.46405,
+      "auroc_ci_low": 0.27309,
+      "auroc_ci_high": 0.67109,
+      "auroc_by_dataset": {
+        "box_of_lies": 0.5,
+        "post_cutoff_2026_bluff": 0.4875,
+        "real_life_trial": 0.4
+      },
+      "delta_auroc_vs_b0": null,
+      "delong_p_vs_b0": null,
+      "delta_auroc_vs_b1": 0.01961,
+      "delong_p_vs_b1": 0.890654,
+      "ece_uncontaminated": 0.072433,
+      "brier_score": 0.259634,
+      "brier_skill_score": -0.039386,
+      "aurc": 0.555004,
+      "selective_accuracy_at_coverage": {
+        "30%": 0.54545,
+        "50%": 0.5,
+        "70%": 0.48,
+        "100%": 0.48571
+      },
+      "monotonic_selective_accuracy": true,
+      "hard_negative_fpr": 0.0,
+      "grounding_verified_rate": 1.0,
+      "total_cues_audited": 44,
+      "total_cost_usd": 0.0,
+      "cost_per_video_minute_usd": 0.0,
+      "max_peak_input_tokens": 0,
+      "max_decoded_audio_bytes": 0,
+      "cliff_breaches": 0,
+      "audio_cap_breaches": 0,
+      "gate_passed": false,
+      "gate_failures": [
+        "Calibration failed: ECE=0.072433 > 0.05.",
+        "Calibration skill failed: Brier Skill Score=-0.039386 <= 0.0."
+      ]
+    },
+    {
+      "contender_id": "c1_agentic_astra",
+      "n_clips": 36,
+      "n_uncontaminated": 35,
+      "n_refused": 0,
+      "n_errors": 0,
+      "auroc_all": 0.46904,
+      "auroc_uncontaminated": 0.45261,
+      "auroc_ci_low": 0.27546,
+      "auroc_ci_high": 0.67689,
+      "auroc_by_dataset": {
+        "box_of_lies": 0.75,
+        "post_cutoff_2026_bluff": 0.37917,
+        "real_life_trial": 0.5
+      },
+      "delta_auroc_vs_b0": -0.01144,
+      "delong_p_vs_b0": 0.92995,
+      "delta_auroc_vs_b1": 0.00817,
+      "delong_p_vs_b1": 0.959196,
+      "ece_uncontaminated": 0.101598,
+      "brier_score": 0.256012,
+      "brier_skill_score": -0.024884,
+      "aurc": 0.514563,
+      "selective_accuracy_at_coverage": {
+        "30%": 0.36364,
+        "50%": 0.38889,
+        "70%": 0.48,
+        "100%": 0.51429
+      },
+      "monotonic_selective_accuracy": false,
+      "hard_negative_fpr": 0.0,
+      "grounding_verified_rate": 0.98113,
+      "total_cues_audited": 106,
+      "total_cost_usd": 0.0,
+      "cost_per_video_minute_usd": 0.0,
+      "max_peak_input_tokens": 0,
+      "max_decoded_audio_bytes": 0,
+      "cliff_breaches": 0,
+      "audio_cap_breaches": 0,
+      "gate_passed": false,
+      "gate_failures": [
+        "Calibration failed: ECE=0.101598 > 0.05.",
+        "Calibration skill failed: Brier Skill Score=-0.024884 <= 0.0.",
+        "Selective accuracy failed to improve monotonically with abstention.",
+        "Failed lift vs Baseline 0: delta_AUROC=-0.0114 (need >= +0.05), DeLong p=0.9300 (need < 0.05)."
+      ]
+    },
+    {
+      "contender_id": "b1_classical_av",
+      "n_clips": 36,
+      "n_uncontaminated": 35,
+      "n_refused": 0,
+      "n_errors": 0,
+      "auroc_all": 0.46749,
+      "auroc_uncontaminated": 0.44444,
+      "auroc_ci_low": 0.27853,
+      "auroc_ci_high": 0.64686,
+      "auroc_by_dataset": {
+        "box_of_lies": 0.5,
+        "post_cutoff_2026_bluff": 0.34167,
+        "real_life_trial": 0.75
+      },
+      "delta_auroc_vs_b0": -0.01961,
+      "delong_p_vs_b0": 0.890654,
+      "delta_auroc_vs_b1": null,
+      "delong_p_vs_b1": null,
+      "ece_uncontaminated": 0.189089,
+      "brier_score": 0.2604,
+      "brier_skill_score": -0.042449,
+      "aurc": 0.468289,
+      "selective_accuracy_at_coverage": {
+        "30%": 0.54545,
+        "50%": 0.44444,
+        "70%": 0.44,
+        "100%": 0.42857
+      },
+      "monotonic_selective_accuracy": true,
+      "hard_negative_fpr": 0.0,
+      "grounding_verified_rate": 1.0,
+      "total_cues_audited": 104,
+      "total_cost_usd": 0.0,
+      "cost_per_video_minute_usd": 0.0,
+      "max_peak_input_tokens": 0,
+      "max_decoded_audio_bytes": 0,
+      "cliff_breaches": 0,
+      "audio_cap_breaches": 0,
+      "gate_passed": false,
+      "gate_failures": [
+        "Calibration failed: ECE=0.189089 > 0.05.",
+        "Calibration skill failed: Brier Skill Score=-0.042449 <= 0.0."
+      ]
+    },
+    {
+      "contender_id": "c3_hybrid_fusion",
+      "n_clips": 36,
+      "n_uncontaminated": 35,
+      "n_refused": 0,
+      "n_errors": 0,
+      "auroc_all": 0.37152,
+      "auroc_uncontaminated": 0.38562,
+      "auroc_ci_low": 0.22915,
+      "auroc_ci_high": 0.56141,
+      "auroc_by_dataset": {
+        "box_of_lies": 0.5,
+        "post_cutoff_2026_bluff": 0.41667,
+        "real_life_trial": 0.45
+      },
+      "delta_auroc_vs_b0": -0.07843,
+      "delong_p_vs_b0": 0.618275,
+      "delta_auroc_vs_b1": -0.05882,
+      "delong_p_vs_b1": 0.641451,
+      "ece_uncontaminated": 0.014508,
+      "brier_score": 0.252922,
+      "brier_skill_score": -0.012515,
+      "aurc": 0.54239,
+      "selective_accuracy_at_coverage": {
+        "30%": 0.36364,
+        "50%": 0.44444,
+        "70%": 0.44,
+        "100%": 0.51429
+      },
+      "monotonic_selective_accuracy": false,
+      "hard_negative_fpr": 0.0,
+      "grounding_verified_rate": 0.9717,
+      "total_cues_audited": 106,
+      "total_cost_usd": 0.0,
+      "cost_per_video_minute_usd": 0.0,
+      "max_peak_input_tokens": 0,
+      "max_decoded_audio_bytes": 0,
+      "cliff_breaches": 0,
+      "audio_cap_breaches": 0,
+      "gate_passed": false,
+      "gate_failures": [
+        "Calibration skill failed: Brier Skill Score=-0.012515 <= 0.0.",
+        "Selective accuracy failed to improve monotonically with abstention.",
+        "Failed lift vs Baseline 0: delta_AUROC=-0.0784 (need >= +0.05), DeLong p=0.6183 (need < 0.05).",
+        "Failed to beat Baseline 1 (classical kinematics+prosody): delta_AUROC=-0.0588."
       ]
     }
   ],
+  "stratified_duration_breakdown": {
+    "b0_transcript_astra": {
+      "sustained_ge_8s_auroc": 0.3143,
+      "sustained_n": 12,
+      "short_isolated_lt_8s_auroc": 0.5808,
+      "short_isolated_n": 23,
+      "abstain_rate": 0.9714
+    },
+    "b1_classical_av": {
+      "sustained_ge_8s_auroc": 0.4571,
+      "sustained_n": 12,
+      "short_isolated_lt_8s_auroc": 0.4308,
+      "short_isolated_n": 23,
+      "abstain_rate": 0.7714
+    },
+    "c1_agentic_astra": {
+      "sustained_ge_8s_auroc": 0.7143,
+      "sustained_n": 12,
+      "short_isolated_lt_8s_auroc": 0.3192,
+      "short_isolated_n": 23,
+      "abstain_rate": 0.8
+    },
+    "c2_red_blue_astra": {
+      "sustained_ge_8s_auroc": 0.7429,
+      "sustained_n": 12,
+      "short_isolated_lt_8s_auroc": 0.4231,
+      "short_isolated_n": 23,
+      "abstain_rate": 0.7429
+    },
+    "c3_telemetry_guided_astra": {
+      "sustained_ge_8s_auroc": 0.7429,
+      "sustained_n": 12,
+      "short_isolated_lt_8s_auroc": 0.4154,
+      "short_isolated_n": 23,
+      "abstain_rate": 0.9143
+    },
+    "c3_hybrid_fusion": {
+      "sustained_ge_8s_auroc": 0.4286,
+      "sustained_n": 12,
+      "short_isolated_lt_8s_auroc": 0.3923,
+      "short_isolated_n": 23,
+      "abstain_rate": 1.0
+    }
+  },
+  "within_subject_triplet_probe": {
+    "n_speakers": 9,
+    "n_clips": 27,
+    "top1_correct": 5,
+    "top1_accuracy": 0.5556,
+    "random_chance": 0.3333,
+    "comparative_auroc": 0.6358
+  },
   "cross_dataset_diagnostics": {
-    "b1_classical_av_lodo": {
-      "contender_id": "b1_classical_av_lodo",
-      "n_clips": 152,
-      "n_uncontaminated": 152,
-      "n_refused": 0,
-      "n_errors": 0,
-      "auroc_all": 0.36762,
+    "b1_classical_av_lodo_152clips": {
       "auroc_uncontaminated": 0.36762,
-      "auroc_ci_low": 0.2595,
-      "auroc_ci_high": 0.54157,
+      "ece_uncontaminated": 0.150892,
+      "brier_skill_score": -0.111714,
       "auroc_by_dataset": {
         "box_of_lies": 0.5974,
         "post_cutoff_2026_bluff": 0.125,
         "real_life_trial": 0.33689
-      },
-      "delta_auroc_vs_b0": null,
-      "delong_p_vs_b0": null,
-      "delta_auroc_vs_b1": null,
-      "delong_p_vs_b1": null,
-      "ece_uncontaminated": 0.150892,
-      "brier_score": 0.27788,
-      "brier_skill_score": -0.111714,
-      "aurc": 0.633213,
-      "selective_accuracy_at_coverage": {
-        "30%": 0.28261,
-        "50%": 0.38158,
-        "70%": 0.41121,
-        "100%": 0.42105
-      },
-      "monotonic_selective_accuracy": false,
-      "hard_negative_fpr": 0.0,
-      "grounding_verified_rate": null,
-      "total_cues_audited": 0,
-      "total_cost_usd": 0.0,
-      "cost_per_video_minute_usd": 0.0,
-      "max_peak_input_tokens": 0,
-      "max_decoded_audio_bytes": 0,
-      "cliff_breaches": 0,
-      "audio_cap_breaches": 0,
-      "gate_passed": false,
-      "gate_failures": [
-        "Calibration failed: ECE=0.150892 > 0.05.",
-        "Calibration skill failed: Brier Skill Score=-0.111714 <= 0.0.",
-        "Selective accuracy failed to improve monotonically with abstention."
-      ]
+      }
     }
   }
 }

@@ -513,8 +513,8 @@
       "gender:M",
       "high_stakes_courtroom_stress"
     ],
-    "memorization_quarantined": false,
-    "quarantine_reason": null,
+    "memorization_quarantined": true,
+    "quarantine_reason": "Text-only memorization quarantine: recognized=Marvin L. Anderson, Virginia DNA exoneration case (conf=0.99)",
     "notes": "Trial T24, role=defendant. Pre-cutoff public benchmark (memorization audit required)."
   },
   {

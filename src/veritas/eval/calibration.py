@@ -65,17 +65,31 @@ class PlattConformalCalibrator:
         z_fit = _logit(scores[fit_idx])
         y_fit = y[fit_idx]
 
-        # Regularized negative log-likelihood (prevents extreme slopes on small folds)
-        def nll(params: np.ndarray) -> float:
-            a, b = params
-            p = _sigmoid(a * z_fit + b)
-            p = np.clip(p, 1e-7, 1.0 - 1e-7)
-            loss = -np.mean(y_fit * np.log(p) + (1.0 - y_fit) * np.log(1.0 - p))
-            reg = 0.05 * ((a - 1.0) ** 2 + b**2)
-            return float(loss + reg)
+        if len(fit_idx) < 80:
+            # 1-parameter regularized Temperature Scaling (Guo et al. 2017):
+            # prevents small-fold intercept jitter from scrambling pooled OOF rank order.
+            def nll_temp(params: np.ndarray) -> float:
+                a = float(params[0])
+                p = _sigmoid(a * z_fit)
+                p = np.clip(p, 1e-7, 1.0 - 1e-7)
+                loss = -np.mean(y_fit * np.log(p) + (1.0 - y_fit) * np.log(1.0 - p))
+                reg = 0.08 * ((a - 1.0) ** 2)
+                return float(loss + reg)
 
-        res = minimize(nll, x0=np.array([1.0, 0.0]), bounds=[(0.05, 8.0), (-4.0, 4.0)])
-        self.scale_, self.bias_ = float(res.x[0]), float(res.x[1])
+            res = minimize(nll_temp, x0=np.array([1.0]), bounds=[(0.15, 4.0)])
+            self.scale_, self.bias_ = float(res.x[0]), 0.0
+        else:
+            # 2-parameter regularized Platt scaling when calibration fold has ample samples
+            def nll(params: np.ndarray) -> float:
+                a, b = params
+                p = _sigmoid(a * z_fit + b)
+                p = np.clip(p, 1e-7, 1.0 - 1e-7)
+                loss = -np.mean(y_fit * np.log(p) + (1.0 - y_fit) * np.log(1.0 - p))
+                reg = 0.05 * ((a - 1.0) ** 2 + b**2)
+                return float(loss + reg)
+
+            res = minimize(nll, x0=np.array([1.0, 0.0]), bounds=[(0.10, 6.0), (-3.0, 3.0)])
+            self.scale_, self.bias_ = float(res.x[0]), float(res.x[1])
 
         # Conformal non-conformity score on held-out calibration slice: s_i = 1 - p(y_i | x_i)
         p_conf = self.predict_proba(scores[conf_idx])

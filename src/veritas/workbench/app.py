@@ -160,10 +160,24 @@ def create_app(
         if feat_file.exists():
             telemetry = json.loads(feat_file.read_text(encoding="utf-8"))
 
+        contender_comparison = [
+            {
+                "contender_id": cid,
+                "calibrated_prob": p.get("calibrated_prob"),
+                "raw_score": p.get("raw_score"),
+                "ci_low": p.get("ci_low"),
+                "ci_high": p.get("ci_high"),
+                "decision": p.get("decision"),
+                "n_cues": len(p.get("cues", [])),
+            }
+            for cid, p in sorted(all_contender_preds.items())
+        ]
+
         return {
             "clip": clip.model_dump(),
             "prediction": selected_pred,
             "available_predictions": sorted(all_contender_preds.keys()),
+            "contender_comparison": contender_comparison,
             "local_telemetry": telemetry,
         }
 

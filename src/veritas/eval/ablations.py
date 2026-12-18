@@ -80,8 +80,10 @@ def make_face_crop_only_video(src_path: Path, dst_path: Path) -> Optional[Path]:
     total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) or 60
     step = max(1, total // 15)
 
-    cascade_path = Path(cv2.data.haarcascades) / "haarcascade_frontalface_default.xml"
-    clf = cv2.CascadeClassifier(str(cascade_path))
+    from veritas.features.visual_kinematics import _get_landmarker
+    import mediapipe as mp
+
+    lm = _get_landmarker()
     boxes: list[tuple[int, int, int, int]] = []
     idx = 0
     while True:
@@ -89,12 +91,15 @@ def make_face_crop_only_video(src_path: Path, dst_path: Path) -> Optional[Path]:
         if not ret:
             break
         if idx % step == 0:
-            gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-            faces = clf.detectMultiScale(gray, 1.1, 4, minSize=(40, 40))
-            if len(faces) > 0:
-                # Pick largest face
-                fx, fy, fw, fh = max(faces, key=lambda b: b[2] * b[3])
-                boxes.append((int(fx), int(fy), int(fw), int(fh)))
+            rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+            res = lm.detect(mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb))
+            if res.face_landmarks:
+                lms = res.face_landmarks[0]
+                xs = [p.x * w for p in lms]
+                ys = [p.y * h for p in lms]
+                fx, fy = int(min(xs)), int(min(ys))
+                fw, fh = max(16, int(max(xs) - min(xs))), max(16, int(max(ys) - min(ys)))
+                boxes.append((fx, fy, fw, fh))
         idx += 1
     cap.release()
 
