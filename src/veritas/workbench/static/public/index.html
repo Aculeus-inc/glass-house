@@ -14,6 +14,14 @@
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
     <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3v18l15-9Z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4h5v16H5zm9 0h5v16h-5z"/></symbol>
+    <symbol id="sound" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2zM15 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+    <symbol id="silent" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2zM16 9l6 6m0-6-6 6"/></symbol>
+    <symbol id="cc" viewBox="0 0 24 24"><path d="M1 4h22v16H1zm9 6a3 3 0 1 0 0 4m9-4a3 3 0 1 0 0 4"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H3v6m12-6h6v6M3 14v6h6m12-6v6h-6"/></symbol>
+    <symbol id="shrink" viewBox="0 0 24 24"><path d="M3 10h6V4m6 0v6h6M9 20v-6H3m18 0h-6v6"/></symbol>
+    <symbol id="return" viewBox="0 0 24 24"><path d="M4 3v7h7M4 10a8.5 8.5 0 1 1 1 7"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><path d="M8 8h12v13H8zM4 16V3h12"/></symbol>
     <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-6 6 6-6 6 6M3 15v6h18v-6"/></symbol>
     <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v13m-6-6 6 6 6-6M3 16v5h18v-5"/></symbol>
     <symbol id="paper" viewBox="0 0 24 24"><path d="M5 2h10l4 4v16H5zM9 10h6m-6 4h6m-6 4h4M14 2v5h5"/></symbol>
@@ -42,6 +50,7 @@
       <div class="portrait" id="portrait"></div>
       <div class="cover-content" id="intro" hidden>
         <h1 id="question"></h1>
+        <p id="cover-verdict" class="finding" hidden></p>
         <div class="byline"><strong id="speaker"></strong><span id="where"></span></div>
         <div class="watch">
           <button id="watch" class="primary" data-primary><span class="disc"><svg aria-hidden="true"><use href="#play"/></svg></span>Play tape <span id="length"></span></button>
@@ -63,15 +72,51 @@
       <p class="notice" id="caution" hidden></p>
       <div class="desk">
         <div class="screen">
-          <div class="media">
-            <video id="tape" playsinline controls preload="metadata" aria-label="Selected video"></video>
-            <p hidden id="media-error" role="alert">This video can’t play here. You can still read the evidence.</p>
+          <div id="deck">
+            <div class="media">
+              <video id="tape" playsinline controls preload="none" aria-label="Selected video"></video>
+              <p hidden id="media-error" role="alert">This video can’t play here. You can still read the evidence.</p>
+            </div>
+            <div id="sync" role="region" aria-label="Live captions"></div>
+            <div id="transport" role="group" aria-label="Playback controls" hidden>
+              <div class="timeline">
+                <div class="legend" aria-hidden="true">
+                  <span class="key-window">First 5s</span>
+                  <span class="key-conflict">Record conflict</span>
+                </div>
+                <div id="windows" class="annotations"></div>
+                <div class="rail">
+                  <span id="played" aria-hidden="true"></span>
+                  <input id="scrub" type="range" min="0" step="0.01" value="0" aria-label="Seek in video" disabled>
+                </div>
+                <div id="claims" class="annotations"></div>
+                <span id="marker-tip" role="tooltip" hidden></span>
+              </div>
+              <div class="controls">
+                <button id="toggle" aria-label="Play" aria-keyshortcuts="Space K"><svg aria-hidden="true"><use href="#play"/></svg></button>
+                <span class="clock"><span id="elapsed">0:00.00</span> / <span id="duration">0:00.00</span></span>
+                <button id="speed" aria-label="Change playback speed">1×</button>
+                <button id="mute" aria-label="Mute"><svg aria-hidden="true"><use href="#sound"/></svg></button>
+                <button id="captions" aria-label="Captions" aria-pressed="true" aria-controls="sync" title="Captions"><svg aria-hidden="true"><use href="#cc"/></svg></button>
+                <button id="fullscreen" aria-label="Enter fullscreen"><svg aria-hidden="true"><use href="#expand"/></svg></button>
+              </div>
+            </div>
           </div>
-          <div id="sync"></div>
-          <div class="transport">
-            <button id="replay">Replay answer</button>
-            <button id="speed" aria-label="Change playback speed">1×</button>
-            <a id="original" target="_blank" rel="noopener noreferrer" hidden>Original video</a>
+          <div class="ledger">
+            <div class="ledger-row">
+              <strong id="verdict" class="finding"></strong>
+              <span id="record-count"></span>
+            </div>
+            <p id="asked" hidden></p>
+            <div class="ledger-row">
+              <button id="replay" aria-keyshortcuts="R"><svg aria-hidden="true"><use href="#return"/></svg>Replay answer</button>
+              <a id="original" target="_blank" rel="noopener noreferrer" hidden>Original video</a>
+            </div>
+            <div class="ledger-foot">
+              <p id="copy-state" role="status"></p>
+              <p class="keys">Space play · J/L ±5s · 1–4 cases · R replay</p>
+              <button id="fingerprint" aria-label="Copy full SHA-256 receipt fingerprint" hidden><code id="digest"></code><svg aria-hidden="true"><use href="#copy"/></svg></button>
+            </div>
           </div>
           <p id="source-status" role="status"></p>
           <div id="earlier" hidden>

@@ -5,30 +5,85 @@
   const all = selector => [...document.querySelectorAll(selector)];
   const tape = $("tape");
   const prior = $("prior");
+  const deck = $("deck");
+  const scrub = $("scrub");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const form = $("upload-form");
   const fields = form.elements;
   const jobsPath = "/api/analyze/jobs";
   const authPath = "/api/auth/";
+  // Opening questions and caption changes timed to the four archive recordings.
   const editorial = new Map([
     ["James Clapper", {
       headline: "Does the NSA collect our data?",
-      question: "Does the NSA collect any type of data on millions of Americans?",
-      venue: "Senate Intelligence Committee", format: "Senate hearing"
+      question: "Does the NSA collect any type of data at all on millions or hundreds of millions of Americans?",
+      venue: "Senate Intelligence Committee", format: "Senate hearing",
+      captions: [
+        [0, "Sen. Wyden: …what a dossier is in this context."],
+        [3.2, "Sen. Wyden: So what I wanted to see is if you could give me a yes or no answer"],
+        [7.2, "Sen. Wyden: to the question, does the NSA collect any type of data at all"],
+        [13.1, "Sen. Wyden: on millions or hundreds of millions of Americans?"],
+        [17.82, "Clapper: No, sir."], [19.69, "Sen. Wyden: It does not?"], [22.13, "Clapper: Not wittingly."],
+        [24, "Clapper: There are cases where they could inadvertently, perhaps, collect,"],
+        [29.5, "Clapper: but not, not wittingly."], [31.54, "Sen. Wyden: All right."]
+      ]
     }],
     ["Tobacco company executives", {
       headline: "Is nicotine not addictive?",
       question: "Do you believe nicotine is not addictive?",
-      venue: "House Subcommittee on Health and the Environment", format: "House hearing"
+      venue: "House Subcommittee on Health and the Environment", format: "House hearing",
+      captions: [
+        [0, "Rep. Wyden: …ask you first, and I’d like to just go down the row,"],
+        [3.1, "Rep. Wyden: whether each of you believes that nicotine is not addictive."],
+        [7.2, "Rep. Wyden: I heard virtually all of you touch on it. And just yes or no,"],
+        [10.7, "Rep. Wyden: do you believe nicotine is not addictive?"],
+        [13.22, "Campbell (Philip Morris): I believe nicotine is not addictive, yes."], [15.19, "Rep. Wyden: Mr. Johnston."],
+        [16.76, "Johnston (R.J. Reynolds): Congressman, cigarettes and nicotine clearly do not meet"],
+        [21.6, "Johnston: the classic definitions of addiction. There is no intoxication…"],
+        [24.85, "Rep. Wyden: All right. We’ll take that as a no. And again, time is short."],
+        [28.3, "Rep. Wyden: If you could just… I think each of you believe nicotine is not addictive."],
+        [31.6, "Rep. Wyden: We just would like to have this for the record."],
+        [34.47, "Taddeo (U.S. Tobacco): I don’t believe that nicotine or our products are addictive."],
+        [37.3, "Rep. Wyden: All right."], [38.79, "Tisch (Lorillard): I believe nicotine is not addictive."],
+        [42.18, "Horrigan (Liggett): I believe nicotine is not addictive."],
+        [45.8, "Sandefur (Brown & Williamson): I believe that nicotine is not addictive."],
+        [49.29, "Donald Johnston (American Tobacco): And I too believe that nicotine is not addictive."], [51.94, "Rep. Wyden: All right."]
+      ]
     }],
     ["Elizabeth Holmes", {
       headline: "How many tests can Edison run?",
-      question: "How many tests can Edison do?",
-      venue: "Theranos CEO on CNBC’s Mad Money", format: "CEO interview", still: 9.8
+      question: "How many tests can your device Edison do? The Wall Street Journal says it can only do 15 out of 240.",
+      venue: "Theranos CEO on CNBC’s Mad Money", format: "CEO interview", still: 9.8,
+      captions: [
+        [0, "Jim Cramer: Well, how many tests can your device Edison do?"],
+        [3, "Jim Cramer: The Wall Street Journal says it can only do 15 out of 240."],
+        [8.84, "Holmes: Yeah, so we had communicated to The Wall Street Journal that"],
+        [11.38, "Holmes: we have submitted over 130 pre-submissions to FDA"],
+        [14.8, "Holmes: with tests running on our proprietary devices,"],
+        [17.8, "Holmes: and have been taking those through the FDA submission process."],
+        [21.93, "Holmes: Every test that we offer in our laboratory can run on our proprietary devices."],
+        [27.2, "Holmes: We bring tests up on our proprietary devices based on the frequency with which they’re run."],
+        [32.6, "Holmes: So at any given point in time, we’re running the tests that are most commonly ordered."],
+        [37.7, "Holmes: And we’ve also done a lot of…"]
+      ]
     }],
     ["Sam Bankman-Fried", {
       headline: "Were FTX funds sent to Alameda?",
-      question: "Did you know FTX funds were funneled to Alameda?",
-      venue: "Former FTX CEO on Good Morning America", format: "CEO interview"
+      question: "Caroline Ellison says you knew that FTX funds were being funneled to Alameda. Did you know that?",
+      venue: "Former FTX CEO on Good Morning America", format: "CEO interview",
+      captions: [
+        [0, "Stephanopoulos: I do want to move on, but just, just finally on this. — Yep."],
+        [2.4, "Stephanopoulos: This is really a yes or no question. — Yep."],
+        [5.55, "Stephanopoulos: Caroline Ellison says you knew that FTX funds were being funneled to Alameda."],
+        [10.9, "Stephanopoulos: Did you know that?"],
+        [12.22, "Bankman-Fried: I knew that there is an open margin position there, and that involved a dollar borrow."],
+        [15.12, "Stephanopoulos: I know, but that’s not what I’m asking."],
+        [17.1, "Stephanopoulos: If she’s in court and you’re in court and she’s under oath… — Yep."],
+        [21.2, "Stephanopoulos: And you’re asked, did you know that these funds were being funneled to Alameda?"],
+        [26.4, "Stephanopoulos: What is your answer?"], [28.4, "[Silence]"],
+        [32.89, "Bankman-Fried: I did not know that there is any improper, uh, use of customer funds."],
+        [38.44, "Stephanopoulos: You also took out a one billion…"]
+      ]
     }]
   ]);
 
@@ -118,9 +173,34 @@
     target.focus({ preventScroll: true });
   }
 
+  let transition;
+  function crossfade(region, change) {
+    transition?.skipTransition();
+    if (reduced.matches || !document.startViewTransition) {
+      transition = null;
+      delete document.documentElement.dataset.swap;
+      change();
+      if (!reduced.matches) $(region).animate?.([{ opacity: .4 }, { opacity: 1 }],
+        { duration: 240, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+      return;
+    }
+    document.documentElement.dataset.swap = region;
+    const swap = document.startViewTransition(() => {
+      if (transition === swap) change();
+    });
+    transition = swap;
+    // Superseding an in-flight transition can reject ready before the next paint.
+    swap.ready.then(() => swap.finished, () => swap.updateCallbackDone).then(() => {
+      if (transition !== swap) return;
+      transition = null;
+      delete document.documentElement.dataset.swap;
+    });
+  }
+
   function dialogOpen(id) {
     const dialog = $(id);
     if (!dialog.open) {
+      stopPreview(true);
       tape.pause();
       prior.pause();
       dialog.showModal();
@@ -149,6 +229,89 @@
   }
   $("navigation").querySelector("a").onclick = () => $("navigation").close();
 
+  function claimTime(story) {
+    return story.receipt_audits?.[0]?.video_start_s ?? story.five_second_clusters?.[0]?.stimulus_t0 ?? 0;
+  }
+
+  // Only one silent preview owns a decoder. Keep the still in place under it.
+  let preview, releaseTimer;
+  function releasePreview() {
+    clearTimeout(releaseTimer);
+    if (!preview) return;
+    preview.removeAttribute("src");
+    preview.load();
+    preview.remove();
+    preview = null;
+  }
+
+  function stopPreview(immediate = false) {
+    if (!preview) return;
+    preview.onloadedmetadata = preview.onplaying = preview.onseeked = null;
+    preview.ontimeupdate = preview.onended = preview.onerror = null;
+    preview.pause();
+    const visible = preview.classList.contains("live");
+    preview.classList.remove("live");
+    if (immediate || reduced.matches || !visible) releasePreview();
+    else releaseTimer = setTimeout(releasePreview, 260);
+  }
+
+  function previewOn(target, sample, large = false) {
+    function start(event) {
+      if (event.pointerType === "touch" || reduced.matches || document.hidden || document.querySelector("dialog[open]")) return;
+      if (event.type === "focus" && !focusTarget.matches(":focus-visible")) return;
+      const item = large ? featured : sample;
+      const frame = target.querySelector(".frame");
+      if (!item || !frame || (frame.contains(preview) && !preview.paused)) return;
+      stopPreview(true);
+      const video = el("video", null, "preview");
+      preview = video;
+      video.preload = "none";
+      video.defaultMuted = video.muted = true;
+      video.playsInline = true;
+      video.tabIndex = -1;
+      video.disablePictureInPicture = true;
+      const at = claimTime(item.consumer_read);
+      const failed = () => {
+        if (preview === video) stopPreview(true);
+      };
+      video.onerror = failed;
+      video.onloadedmetadata = () => {
+        if (video.currentTime < at) video.currentTime = at;
+      };
+      video.onplaying = video.onseeked = video.ontimeupdate = video.onended = () => {
+        if (!video.paused && !video.seeking && video.currentTime >= at - .01) video.classList.add("live");
+        if (video.ended || video.currentTime >= at + 5) {
+          video.currentTime = at;
+          if (video.paused) video.play().catch(failed);
+        }
+      };
+      frame.append(video);
+      video.src = videoPath(item);
+      video.currentTime = at;
+      video.defaultPlaybackRate = video.playbackRate = large ? 0.85 : 1;
+      video.play().catch(failed);
+    }
+    function stop() {
+      if (target.contains(preview)) stopPreview();
+    }
+    const focusTarget = large ? $("watch") : target;
+    target.addEventListener("pointerenter", start);
+    if (large) focusTarget.addEventListener("pointerenter", start);
+    target.addEventListener("pointerleave", stop);
+    target.addEventListener("pointercancel", stop);
+    focusTarget.addEventListener("focus", start);
+    focusTarget.addEventListener("blur", stop);
+  }
+  previewOn($("cover"), null, true);
+  reduced.addEventListener("change", () => {
+    if (reduced.matches) {
+      transition?.skipTransition();
+      stopPreview(true);
+    }
+  });
+  window.addEventListener("pagehide", () => stopPreview(true));
+  window.addEventListener("blur", () => stopPreview(true));
+
   function artwork(sample, large = false) {
     const story = sample.consumer_read;
     const source = url(story.moments?.find(m => m.crop_url)?.crop_url
@@ -159,12 +322,13 @@
       const still = el("video");
       still.muted = true;
       still.playsInline = true;
-      still.preload = "auto";
+      still.preload = "metadata";
       still.tabIndex = -1;
       const at = editorial.get(story.speaker)?.still ?? story.receipt_audits?.[0]?.video_start_s ?? 0.1;
       still.src = videoPath(sample) + "#t=" + Number(at);
-      still.onerror = () => frame.replaceChildren();
-      frame.replaceChildren(still);
+      still.onerror = () => still.remove();
+      frame.querySelector("img")?.remove();
+      frame.prepend(still);
     }
     if (source?.pathname === "/api/artifact") {
       const image = el("img");
@@ -192,17 +356,16 @@
     }
     $("collection").textContent = samples.every(item => item.is_historical_showcase)
       ? "Historical Public Record" : "Example videos";
-    for (const item of samples) {
+    for (const [index, item] of samples.entries()) {
       const name = item.speaker || item.title;
       const meta = editorial.get(name);
-      const pick = button(null, () => {
-        select(item);
-        moveTo("top");
-      }, "case");
+      const pick = button(null, () => switchCase(item, true), "case");
       pick.dataset.id = item.clip_id;
+      if (index < 4) pick.setAttribute("aria-keyshortcuts", String(index + 1));
       const label = el("span");
       label.append(el("strong", name), el("span", [meta?.format, item.event_date?.slice(0, 4)].filter(Boolean).join(" · ")));
       pick.append(artwork(item), label);
+      previewOn(pick, item);
       $("cases").append(pick);
     }
     if (!selected?.job_id) select(samples[0]);
@@ -225,10 +388,64 @@
     }
   }
 
+  function switchCase(item, toCover) {
+    stopPreview(true);
+    if (toCover) moveTo("top");
+    else if (!document.fullscreenElement) moveTo("case-title");
+    if (selected !== item || transition) crossfade("cover", () => select(item));
+  }
+
+  function storyFor(item) {
+    return item.is_historical_showcase && editorial.get(item.speaker || item.consumer_read.speaker);
+  }
+
+  function verifiedCount() {
+    const verified = (read.receipt_audits || []).filter(a => a.citation_verified && a.citation);
+    return new Set(verified.map(a => a.url || a.citation)).size;
+  }
+
+  const findings = new Map([
+    ["CONFLICTS WITH RECORD", "Conflicts with record"],
+    ["DODGED QUESTION", "Dodged question"],
+    ["MATCHES RECORD", "Matches record"],
+    ["NEEDS RECEIPT", "Needs receipt"]
+  ]);
+
+  let copyTimer;
+  function ledger() {
+    const count = verifiedCount();
+    $("verdict").textContent = card?.verdict_stamp || "NEEDS RECEIPT";
+    $("record-count").textContent = count + " verified record" + (count === 1 ? "" : "s");
+    $("asked").textContent = storyFor(selected)?.question || selected.question_context || "";
+    show("asked", $("asked").textContent);
+    const hash = card?.repro_hash;
+    clearTimeout(copyTimer);
+    $("copy-state").textContent = "";
+    $("digest").textContent = hash ? "Receipt SHA-256 " + hash.slice(0, 8) + "…" + hash.slice(-4) : "";
+    show("fingerprint", /^[a-f0-9]{64}$/i.test(hash));
+    $("fingerprint").title = "Copy receipt SHA-256 · " + (hash || "");
+  }
+
+  $("fingerprint").onclick = async () => {
+    const hash = card?.repro_hash;
+    const { signal } = clipRequest;
+    const status = $("copy-state");
+    try {
+      await navigator.clipboard.writeText(hash);
+      if (signal.aborted) return;
+      clearTimeout(copyTimer);
+      status.textContent = "SHA-256 copied";
+      copyTimer = setTimeout(() => { status.textContent = ""; }, 2000);
+    } catch {
+      if (signal.aborted) return;
+      status.replaceChildren("Select and copy the SHA-256 ", el("code", hash));
+    }
+  };
+
   function cover(item) {
     featured = item;
     const name = item.speaker || item.title || read.speaker;
-    const meta = item.is_historical_showcase && editorial.get(name);
+    const meta = storyFor(item);
     const headline = meta?.headline || item.question_context || item.title || item.filename;
     const q = $("question");
     q.textContent = headline;
@@ -239,7 +456,10 @@
     $("speaker").textContent = name || item.filename;
     $("where").textContent = [meta?.venue || item.event_title, item.event_date?.slice(0, 4)].filter(Boolean).join(", ");
     $("length").textContent = time(item.duration_seconds);
-    $("portrait").classList.toggle("switching", $("portrait").hasChildNodes());
+    const result = findings.get(card?.verdict_stamp);
+    const count = verifiedCount();
+    $("cover-verdict").textContent = result ? result + " · " + count + " verified record" + (count === 1 ? "" : "s") : "";
+    show("cover-verdict", result);
     $("portrait").replaceChildren(artwork(item, true));
     $("portrait").dataset.subject = name;
     show("intro", true);
@@ -252,6 +472,7 @@
   }
 
   function select(item) {
+    stopPreview(true);
     clipRequest?.abort();
     clipRequest = new AbortController();
     const { signal } = clipRequest;
@@ -264,9 +485,12 @@
     tape.removeAttribute("poster");
     const poster = url(read.moments?.find(m => m.crop_url)?.crop_url, true);
     if (poster?.pathname === "/api/artifact") tape.poster = poster.href;
+    tape.preload = "none";
     tape.src = videoPath(item);
     tape.playbackRate = 1;
-    $("speed").textContent = "1×";
+    setTransport();
+    updateControls();
+    ledger();
     show("media-error", false);
     const previous = url(item.prior_video_url, true);
     if (previous?.pathname.startsWith("/api/video/")) prior.src = previous.href;
@@ -279,10 +503,8 @@
     document.querySelector('[data-view="compare"]').hidden = !prior.hasAttribute("src") && !read.then_vs_now_pairs?.length;
     $("case-title").textContent = item.speaker || item.filename || item.title;
     $("context").textContent = item.job_id
-      ? item.question_context || read.speaker || ""
+      ? read.speaker || ""
       : [read.event_title, read.event_date].filter(Boolean).join(" · ");
-    const question = item.is_historical_showcase && editorial.get(item.speaker || read.speaker)?.question;
-    if (question) $("context").prepend(el("strong", question));
     $("caution").textContent = [read.holdback_reason, item.diagnostic].filter(Boolean).join(" ");
     show("caution", $("caution").textContent);
     $("source-status").textContent = "";
@@ -294,10 +516,10 @@
     }
     $("preview").replaceChildren();
     show("work", true);
+    setDuration(item.duration_seconds);
     if (!item.job_id) cover(item);
     else for (const b of $("cases").children) b.setAttribute("aria-pressed", "false");
     display("records");
-    sync();
     api(clipPath(), { signal }).then(detail => {
       if (signal.aborted) return;
       const source = url(detail.clip?.source_url);
@@ -305,20 +527,117 @@
         $("original").href = source.href;
         show("original", true);
       }
-      if (!item.duration_seconds) item.duration_seconds = detail.clip?.duration_seconds;
+      if (!item.duration_seconds && detail.clip?.duration_seconds) {
+        item.duration_seconds = detail.clip.duration_seconds;
+        if (!duration) setDuration(item.duration_seconds);
+      }
     }).catch(() => {
       if (!signal.aborted) $("source-status").textContent = "Extra video details couldn’t load.";
     });
   }
 
   function enterWork(play) {
+    stopPreview(true);
     if (selected !== featured) select(featured);
     else if (!play) display("records");
     moveTo("case-title");
-    if (play) jump(0);
+    if (play) {
+      tape.muted = false;
+      if (!tape.volume) tape.volume = 1;
+      jump(0);
+    }
   }
   $("watch").onclick = () => enterWork(true);
   $("examine").onclick = () => enterWork(false);
+
+  let duration = 0;
+  // Widen nearby touch targets away from each other, leaving the ink on the exact frame.
+  function positionTargets(lane) {
+    const size = lane.clientHeight;
+    if (!size) return;
+    const marks = [...lane.children].map(mark => ({
+      button: mark.firstElementChild, start: mark.offsetLeft, center: mark.offsetLeft + mark.offsetWidth / 2,
+      width: Math.max(size, mark.offsetWidth)
+    })).sort((a, b) => a.center - b.center);
+    const limit = lane.clientWidth;
+    let edge = 0;
+    marks.forEach(({ button, start, center, width }, i) => {
+      const next = marks[i + 1];
+      const right = next ? Math.min(next.start, (center + next.center) / 2) : limit;
+      const left = Math.min(limit - width, Math.max(edge, Math.min(center - width / 2, right - width)));
+      button.style.left = left - start + width / 2 + "px";
+      edge = left + width;
+    });
+  }
+  const railSize = new ResizeObserver(entries => {
+    for (const entry of entries) positionTargets(entry.target);
+  });
+  railSize.observe($("windows"));
+  railSize.observe($("claims"));
+
+  function annotate(lane, start, end, label, kind) {
+    if (!Number.isFinite(start) || start < 0 || start >= duration) return;
+    const mark = el("span", null, "mark " + kind);
+    mark.style.left = 100 * start / duration + "%";
+    if (end != null) mark.style.width = 100 * (Math.min(end, duration) - start) / duration + "%";
+    const tip = $("marker-tip");
+    const text = time(start, true) + " · " + label;
+    const link = button(null, () => {
+      tip.hidden = true;
+      jump(start, end);
+    });
+    link.setAttribute("aria-label", "Play " + text);
+    link.onpointerenter = link.onfocus = () => {
+      const mid = end != null ? (start + Math.min(end, duration)) / 2 : start;
+      tip.style.left = Math.min(78, Math.max(22, 100 * mid / duration)) + "%";
+      tip.textContent = text;
+      tip.hidden = false;
+    };
+    link.onpointerleave = link.onblur = () => { tip.hidden = true; };
+    mark.append(link);
+    $(lane).append(mark);
+  }
+
+  function setDuration(seconds) {
+    duration = Number.isFinite(seconds) && seconds > 0 ? Math.round(seconds * 100) / 100 : 0;
+    scrub.disabled = !duration;
+    scrub.max = duration;
+    $("duration").textContent = duration ? time(duration, true) : "–:––";
+    $("windows").replaceChildren();
+    $("claims").replaceChildren();
+    show("marker-tip", false);
+    if (!duration) return;
+    for (const window of read.five_second_clusters || []) {
+      annotate("windows", window.stimulus_t0, window.window_end, "First 5 seconds · " + window.trigger_summary, "bracket");
+    }
+    for (const audit of read.receipt_audits || []) {
+      const label = audit.verdict_label + " · “" + audit.claim_text + "”";
+      annotate("claims", audit.video_start_s, null, label, audit.verdict === "contradicts" ? "conflict" : "claim");
+    }
+    positionTargets($("windows"));
+    positionTargets($("claims"));
+  }
+
+  function seek(seconds) {
+    replayEnd = null;
+    if (!tape.readyState) tape.preload = "metadata";
+    tape.currentTime = Math.min(duration || Infinity, Math.max(0, seconds));
+    sync();
+  }
+
+  function play(player) {
+    const { signal } = clipRequest;
+    player.play().catch(error => {
+      if (signal.aborted || error.name === "AbortError") return;
+      if (player === tape) setTransport(false);
+      $("source-status").textContent = "Try the play button on the video.";
+    });
+    const area = player === tape ? deck : player;
+    const rect = area.getBoundingClientRect();
+    if (!document.fullscreenElement && (rect.top < 0 || rect.bottom > innerHeight)) {
+      area.scrollIntoView({ block: "center" });
+    }
+  }
 
   function jump(start, end = null, player = tape) {
     if (!player.hasAttribute("src")) return;
@@ -327,11 +646,12 @@
       replayEnd = end;
     } else tape.pause();
     player.currentTime = Math.max(0, Number(start) || 0);
-    player.play().catch(error => {
-      if (error.name !== "AbortError") $("source-status").textContent = "Try the play button on the video.";
-    });
-    const rect = player.getBoundingClientRect();
-    if (rect.top < 0 || rect.bottom > innerHeight) player.scrollIntoView({ block: "center" });
+    play(player);
+  }
+
+  function togglePlayback() {
+    if (tape.paused) play(tape);
+    else tape.pause();
   }
 
   function timed(label, start, end, player = tape) {
@@ -343,21 +663,28 @@
 
   function sync() {
     if (!selected) return;
-    const t = tape.currentTime;
-    if (replayEnd != null && t >= replayEnd) {
+    if (replayEnd != null && tape.currentTime >= replayEnd) {
       tape.pause();
-      const stop = replayEnd;
+      tape.currentTime = replayEnd;
       replayEnd = null;
-      tape.currentTime = stop;
     }
     for (const m of markers) {
       const now = m.player.currentTime;
       m.link.classList.toggle("current", now >= m.start && now < (m.end ?? m.start + 2));
     }
-    const cue = read.moments?.find(m => t >= m.start_sec && t < m.end_sec);
-    const turn = read.qa_turns?.findLast(turn => t >= turn.start_s && t < turn.end_s);
-    const caption = cue?.detail || turn?.text_summary || "";
-    if ($("sync").textContent !== caption) $("sync").textContent = caption;
+    const t = tape.currentTime;
+    const clock = time(t, true);
+    if ($("elapsed").textContent !== clock) $("elapsed").textContent = clock;
+    scrub.value = t;
+    scrub.setAttribute("aria-valuetext", clock + " of " + $("duration").textContent);
+    $("played").style.width = (duration ? Math.min(100, 100 * t / duration) : 0) + "%";
+    const caption = storyFor(selected)?.captions?.findLast(([start]) => t >= start)?.[1]
+      || read.moments?.find(m => t >= m.start_sec && t < m.end_sec)?.detail
+      || read.qa_turns?.findLast(turn => t >= turn.start_s && t < turn.end_s)?.text_summary || "";
+    if ($("sync").textContent !== caption) {
+      $("sync").textContent = caption;
+      $("sync").scrollTop = 0;
+    }
     if ($("window-range")) $("window-range").value = t;
   }
   // Native timeupdate can skip an entire brief expression between ticks.
@@ -369,22 +696,97 @@
   for (const player of [tape, prior]) {
     player.ontimeupdate = player.onseeked = sync;
     player.onplay = () => {
+      stopPreview(true);
       (player === tape ? prior : tape).pause();
+      updateControls();
       cancelAnimationFrame(animation);
       track();
     };
   }
-  tape.onerror = () => show("media-error", true);
+  function icon(id, symbol, label) {
+    const control = $(id);
+    control.querySelector("use").setAttribute("href", "#" + symbol);
+    control.setAttribute("aria-label", label);
+    control.title = label;
+  }
+
+  function updateControls() {
+    const muted = tape.muted || !tape.volume;
+    const full = document.fullscreenElement === deck;
+    icon("toggle", tape.paused ? "play" : "pause", tape.paused ? "Play" : "Pause");
+    icon("mute", muted ? "silent" : "sound", muted ? "Unmute" : "Mute");
+    icon("fullscreen", full ? "shrink" : "expand", full ? "Exit fullscreen" : "Enter fullscreen");
+    $("speed").textContent = tape.playbackRate + "×";
+    $("speed").title = "Change playback speed";
+    $("speed").setAttribute("aria-label", "Change playback speed, currently " + tape.playbackRate + "×");
+  }
+
+  function setTransport(enhance = true) {
+    const custom = enhance && Boolean(tape.canPlayType("video/mp4")) && scrub.type === "range";
+    tape.controls = !custom;
+    tape.onclick = custom ? togglePlayback : null;
+    show("transport", custom);
+    show("sync", !custom || $("captions").getAttribute("aria-pressed") === "true");
+  }
+
+  tape.ondurationchange = () => {
+    if (selected && Number.isFinite(tape.duration) && tape.duration > 0 && Math.round(tape.duration * 100) / 100 !== duration) {
+      setDuration(tape.duration);
+      sync();
+    }
+  };
+  tape.onpause = tape.onended = tape.onvolumechange = tape.onratechange = updateControls;
+  tape.onerror = () => show("media-error", tape.hasAttribute("src"));
   prior.onerror = () => {
     if (prior.hasAttribute("src")) $("source-status").textContent = "The earlier video couldn’t load.";
   };
-  $("replay").onclick = () => jump(read.receipt_audits?.[0]?.video_start_s ?? read.five_second_clusters?.[0]?.stimulus_t0 ?? 0);
+  $("toggle").onclick = togglePlayback;
+  scrub.oninput = () => seek(scrub.valueAsNumber);
+  $("replay").onclick = () => jump(claimTime(read));
   $("speed").onclick = () => {
-    const rates = [1, 0.75, 0.5, 1.25, 1.5];
+    const rates = [0.5, 0.75, 1, 1.25];
     tape.playbackRate = rates[(rates.indexOf(tape.playbackRate) + 1) % rates.length];
-    $("speed").textContent = tape.playbackRate + "×";
   };
+  $("mute").onclick = () => {
+    tape.muted = !tape.muted && tape.volume > 0;
+    if (!tape.volume) tape.volume = 1;
+  };
+  $("captions").onclick = () => {
+    $("sync").hidden = !$("sync").hidden;
+    $("captions").setAttribute("aria-pressed", String(!$("sync").hidden));
+  };
+  document.addEventListener("fullscreenchange", updateControls);
+  $("fullscreen").onclick = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (deck.requestFullscreen) await deck.requestFullscreen();
+      else tape.webkitEnterFullscreen();
+    } catch {
+      $("source-status").textContent = "Fullscreen isn’t available here.";
+    }
+  };
+  show("fullscreen", deck.requestFullscreen || tape.webkitEnterFullscreen);
 
+  document.addEventListener("keydown", event => {
+    if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey
+      || document.querySelector("dialog[open]") || event.target.isContentEditable
+      || event.target.closest?.("input, textarea, select, dialog, video[controls]")) return;
+    const key = event.key.toLowerCase();
+    if (key === "escape") show("marker-tip", false);
+    if (key === " " && event.target.closest?.("button, summary, a[href]")) return;
+    if (/^[1-4]$/.test(key)) {
+      const item = samples[Number(key) - 1];
+      if (item && !event.repeat) switchCase(item, $("work").getBoundingClientRect().top > innerHeight / 2);
+      return;
+    }
+    if (!selected || ![" ", "k", "j", "l", "r"].includes(key)) return;
+    event.preventDefault();
+    if (key === "j" || key === "l") seek(tape.currentTime + (key === "l" ? 5 : -5));
+    else if (!event.repeat) {
+      if (key === "r") jump(claimTime(read));
+      else togglePlayback();
+    }
+  });
 
   function paragraph(parent, title, text) {
     if (text) parent.append(el("h4", title), el("p", text));
@@ -414,7 +816,7 @@
     for (const a of audits) {
       const section = el("article");
       section.append(timed("“" + a.claim_text + "”", a.video_start_s, a.video_end_s),
-        el("h4", a.verdict_label), el("p", a.explanation));
+        el("h4", a.verdict_label, a.verdict === "contradicts" ? "finding conflict-label" : ""), el("p", a.explanation));
       if (a.citation_verified && a.citation) {
         const source = el("div", null, "source");
         source.append(citation(a.citation, a.url));
@@ -436,8 +838,8 @@
     if (follow) {
       paragraph(panel, "What to ask next", follow);
       panel.append(button("Explore follow-ups", () => {
-        display("follow");
         moveTo("views");
+        crossfade("findings", () => display("follow"));
       }, "text-link"));
     }
   }
@@ -470,9 +872,7 @@
       slider.setAttribute("aria-label", "Scrub the response in seconds");
       slider.oninput = () => {
         tape.pause();
-        replayEnd = null;
-        tape.currentTime = slider.valueAsNumber;
-        sync();
+        seek(slider.valueAsNumber);
       };
       const play = button("Play " + time(window.stimulus_t0, true) + " – " + time(window.window_end, true),
         () => jump(window.stimulus_t0, window.window_end), "outline");
@@ -547,7 +947,9 @@
     ({ records, moments, compare, follow })[next](panel, index);
     sync();
   }
-  for (const b of all("[data-view]")) b.onclick = () => display(b.dataset.view);
+  for (const b of all("[data-view]")) {
+    b.onclick = () => crossfade("findings", () => display(b.dataset.view));
+  }
 
   async function previewCard() {
     const target = selected;
@@ -561,6 +963,7 @@
       const data = await api(path, { signal });
       if (signal.aborted || target !== selected || !$("receipt").open) return;
       card = data;
+      ledger();
       state.textContent = "1200 × 675 PNG";
       const image = el("img");
       image.src = path + ".png";
@@ -687,6 +1090,7 @@
     if (connected() && $("studio").open) $("account").close();
   };
   document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopPreview(true);
     if (!document.hidden && !$("inputs").disabled) refreshAuth();
   });
   window.addEventListener("pageshow", event => {
@@ -886,13 +1290,17 @@
       clipRequest?.abort();
       selected = read = card = null;
       markers = [];
+      setDuration(0);
+      clearTimeout(copyTimer);
+      $("fingerprint").removeAttribute("title");
       for (const media of [tape, prior]) {
         media.pause();
         media.removeAttribute("src");
         media.removeAttribute("poster");
         media.load();
       }
-      for (const id of ["case-title", "context", "caution", "sync", "findings", "preview"]) $(id).replaceChildren();
+      for (const id of ["case-title", "context", "caution", "sync", "findings", "preview",
+        "verdict", "record-count", "asked", "digest", "copy-state"]) $(id).replaceChildren();
       for (const id of ["save", "save-preview"]) $(id).removeAttribute("href");
       show("work", false);
     }

@@ -29,7 +29,11 @@ const names = {
   parlor_game_bluff: 'Parlor bluffing',
   c4_veritas_v2_post_cutoff_150: 'VERITAS v2 · Post-May 2026',
   b0_transcript_post_cutoff_150: 'Transcript · Post-May 2026',
-  b1_classical_post_cutoff_150: 'Classical FACS · Post-May 2026'
+  b1_classical_post_cutoff_150: 'Classical FACS · Post-May 2026',
+  b0_wave3_transcript: 'B0 · Transcript-Only',
+  c5_wave3_direct_av: 'v3 · Direct Multimodal AV',
+  c6_wave3_tba_only: 'v4 · 5-Second TBA Only',
+  c7_wave3_glasshouse_v5_sue: 'v5 · Glass House Full SUE + 5s TBA + Receipts'
 };
 const title = value => String(value ?? '').toLowerCase().replaceAll('_', ' ').replace(/^./, c => c.toUpperCase());
 const nameOf = key => Object.hasOwn(names, key) ? names[key] : title(key);
@@ -901,13 +905,46 @@ function neutralV3(data) {
   </section>`;
 }
 
+function wave3CivicV5(data) {
+  if (!data || !Array.isArray(data.contenders)) return '';
+  const c = data.cohort || {};
+  const v5 = data.contenders.find(r => r.contender_id === 'c7_wave3_glasshouse_v5_sue') || data.contenders[data.contenders.length - 1];
+  const dl = data.paired_delong_tests || {};
+  const par = data.bipartisan_fairness_gate_v5 || v5?.partisan_parity || {};
+  const sue = data.sue_diagnostics || {};
+  const partyLine = Object.entries(par.party_fpr || {}).map(([g, d]) =>
+    `${escapeHTML(g.toUpperCase())} ${mono(percent(d.fpr))} (n=${mono(d.n_truthful)})`
+  ).join(' · ');
+  const gateBadge = par.passed ? '<span class="green">PASSED</span>' : '<span class="red">FAILED</span>';
+  return `<section class="block"><h2>Glass House Wave 3 · Post-May 2026 Political &amp; Corporate Q→A 4-Way Blinded Ablation · ${mono(c.n_clips || 24)} clips</h2>
+    <p class="finding">Strictly post-${escapeHTML(data.cutoff_date || '2026-05-18')} (${escapeHTML(data.date_range?.[0] || '')} to ${escapeHTML(data.date_range?.[1] || '')}) full Q→A Congressional hearings (${mono(c.n_political_clips)} clips balanced across <code>party:dem</code> and <code>party:rep</code>) and public CEO interviews (${mono(c.n_corporate_clips)} clips paired with live 2026 SEC EDGAR 10-Q/8-K and USAspending receipts across ${mono(c.n_speakers)} speakers; $0.00 extra API spend via blinded read-only Astra workers). Glass House v5 (Full SUE + 5s TBA + Primary Receipts) achieves ${mono(number(v5?.auroc_raw))} raw / ${mono(number(v5?.auroc_calibrated))} calibrated AUROC (${dl.v5_vs_b0_raw ? `${mono(signed(dl.v5_vs_b0_raw.diff))} vs Transcript-Only B0, p = ${mono(number(dl.v5_vs_b0_raw.p_value))}` : ''}${dl.v5_vs_v4_tba_only_raw ? `; ${mono(signed(dl.v5_vs_v4_tba_only_raw.diff))} vs 5s TBA without receipts, p = ${mono(number(dl.v5_vs_v4_tba_only_raw.p_value))}` : ''}).</p>
+    <p><strong>Automated Bipartisan Fairness &amp; Citation Gate · ${gateBadge}</strong> ${partyLine ? `Truthful FPR: ${partyLine} (gap ${mono(percent(par.max_fpr_gap))}, limit ≤ 5.0%).` : ''} Hostile hard-negative FPR: ${mono(percent(par.hard_negative_fpr))} (limit ≤ 10.0%). Primary-record citation grounding: ${mono(percent(par.citation_grounding_rate))} (${mono(sue.verified_audits || 0)}/${mono(sue.total_audits || 0)} verified; limit 100.0%).</p>
+    ${table(['Contender', 'Raw AUROC', 'Cal AUROC', 'Political Raw', 'Corporate Raw', 'ECE', 'Grounding', 'Hostile FPR', 'Partisan Gap', 'Parity Gate'],
+      data.contenders.map(r => {
+        const p = r.partisan_parity || {};
+        return [
+          escapeHTML(r.display_name || r.contender_id),
+          mono(number(r.auroc_raw)),
+          mono(number(r.auroc_calibrated)),
+          mono(number(r.political_raw_auroc)),
+          mono(number(r.corporate_raw_auroc)),
+          mono(number(r.ece)),
+          r.cue_grounding_rate != null ? mono(percent(r.cue_grounding_rate)) : '—',
+          p.hard_negative_fpr != null ? mono(percent(p.hard_negative_fpr)) : '—',
+          p.max_fpr_gap != null ? mono(percent(p.max_fpr_gap)) : '—',
+          p.passed ? '<span class="green">PASS</span>' : '<span class="red">FAIL</span>',
+        ];
+      }))}
+  </section>`;
+}
+
 function tbaV4(data) {
   if (!data || !Array.isArray(data.contenders)) return '';
   const c = data.cohort || {};
   const diag = data.tba_cluster_diagnostics || {};
   const lead = data.contenders[0];
   return `<section class="block"><h2>VERITAS v4 · TBA 5-Second Stimulus-Cluster Controlled A/B · ${mono(c.n_clips || 53)} clips</h2>
-    <p class="finding">Controlled ablation on the exact same strictly post-${escapeHTML(data.cutoff_date || '2026-05-18')} <em>The Traitors</em> Roundtable clips (${mono(c.n_traitor_lies)} Traitor lies / ${mono(c.n_faithful_truths)} Faithful truths). Forcing question-anchored verbal evasion scoring onto short edited monologues without an audible interviewer question dropped AUROC to ${mono(number(lead?.auroc_calibrated))} (${mono('0.546')} on clips ≥10s vs ${mono('0.448')} on clips &lt;10s; ${mono(percent(lead?.cue_grounding_rate))} grounded), while direct <code>Convincing</code>-style flags hit ${mono('69.2%')} precision (${mono(diag.convincing_lies)} lies / ${mono(diag.convincing_truths)} truths) and 5s clusters fired on ${mono(diag.lies_with_cluster)}/30 lies vs ${mono(diag.truths_with_cluster)}/23 truths. This proves empirically why FiveTell gates TBA 5-second scoring strictly on real Q→A stimulus turns and falls back to direct audiovisual baseline scoring (${mono('0.615')} AUROC) on questionless monologues.</p>
+    <p class="finding">Controlled ablation on the exact same strictly post-${escapeHTML(data.cutoff_date || '2026-05-18')} <em>The Traitors</em> Roundtable clips (${mono(c.n_traitor_lies)} Traitor lies / ${mono(c.n_faithful_truths)} Faithful truths). Forcing question-anchored verbal evasion scoring onto short edited monologues without an audible interviewer question dropped AUROC to ${mono(number(lead?.auroc_calibrated))} (${mono('0.546')} on clips ≥10s vs ${mono('0.448')} on clips &lt;10s; ${mono(percent(lead?.cue_grounding_rate))} grounded), while direct <code>Convincing</code>-style flags hit ${mono('69.2%')} precision (${mono(diag.convincing_lies)} lies / ${mono(diag.convincing_truths)} truths) and 5s clusters fired on ${mono(diag.lies_with_cluster)}/30 lies vs ${mono(diag.truths_with_cluster)}/23 truths. This proves empirically why Glass House gates TBA 5-second scoring strictly on real Q→A stimulus turns and falls back to direct audiovisual baseline scoring (${mono('0.615')} AUROC) on questionless monologues.</p>
     ${table(['Contender', 'Raw AUROC', 'Cal AUROC', 'ECE', 'Brier skill', 'Grounding', 'CA S04 Raw', 'AU S03 Raw'],
       data.contenders.map(r => [
         escapeHTML(r.display_name || r.contender_id),
@@ -952,7 +989,8 @@ async function loadBenchmark() {
   try {
     const lb = await api('leaderboard');
     const cohort = lb.v2_flagship_120;
-    target.innerHTML = (cohort ? primary(cohort) : '<h1>Benchmark &amp; Gate</h1><p>No paired benchmark available.</p>')
+    target.innerHTML = wave3CivicV5(lb.wave3_civic_corporate)
+      + (cohort ? primary(cohort) : '<h1>Benchmark &amp; Gate</h1><p>No paired benchmark available.</p>')
       + tbaV4(lb.v4_tba_cluster)
       + neutralV3(lb.v3_neutral_baseline)
       + extended(lb.post_cutoff_extended) + archive(lb);
