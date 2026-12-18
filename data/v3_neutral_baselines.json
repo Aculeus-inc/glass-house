@@ -1,0 +1,112 @@
+[
+  {
+    "speaker_id": "traitors_ca4_ty_mcdonald",
+    "speaker_name": "Ty McDonald",
+    "show": "The Traitors Canada S04E01",
+    "source_url": "https://www.bilibili.com/video/BV1PYkzzGET3?t=149",
+    "event_date": "2026-09-21",
+    "duration_seconds": 9.65,
+    "video_path": "data/raw/post_cutoff_2026/baselines/neutral_traitors_ca4_ty_mcdonald.mp4",
+    "baseline_type": "verified_pre_game_neutral",
+    "has_role_chyron": false
+  },
+  {
+    "speaker_id": "traitors_ca4_kane_fritzler",
+    "speaker_name": "Kane Fritzler",
+    "show": "The Traitors Canada S04E01",
+    "source_url": "https://www.bilibili.com/video/BV1PYkzzGET3?t=195",
+    "event_date": "2026-09-21",
+    "duration_seconds": 10.7,
+    "video_path": "data/raw/post_cutoff_2026/baselines/neutral_traitors_ca4_kane_fritzler.mp4",
+    "baseline_type": "verified_pre_game_neutral",
+    "has_role_chyron": false
+  },
+  {
+    "speaker_id": "traitors_ca4_van_goth",
+    "speaker_name": "Van Goth",
+    "show": "The Traitors Canada S04E01",
+    "source_url": "https://www.bilibili.com/video/BV1PYkzzGET3?t=265",
+    "event_date": "2026-09-21",
+    "duration_seconds": 10.0,
+    "video_path": "data/raw/post_cutoff_2026/baselines/neutral_traitors_ca4_van_goth.mp4",
+    "baseline_type": "verified_pre_game_neutral",
+    "has_role_chyron": false
+  },
+  {
+    "speaker_id": "traitors_ca4_spicy_vee",
+    "speaker_name": "Spicy Vee",
+    "show": "The Traitors Canada S04E01",
+    "source_url": "https://www.bilibili.com/video/BV1PYkzzGET3?t=351",
+    "event_date": "2026-09-21",
+    "duration_seconds": 12.0,
+    "video_path": "data/raw/post_cutoff_2026/baselines/neutral_traitors_ca4_spicy_vee.mp4",
+    "baseline_type": "verified_pre_game_neutral",
+    "has_role_chyron": false
+  },
+  {
+    "speaker_id": "traitors_ca4_taya_valkyrie",
+    "speaker_name": "Taya Valkyrie",
+    "show": "The Traitors Canada S04E01",
+    "source_url": "https://www.bilibili.com/video/BV1PYkzzGET3?t=377",
+    "event_date": "2026-09-21",
+    "duration_seconds": 10.45,
+    "video_path": "data/raw/post_cutoff_2026/baselines/neutral_traitors_ca4_taya_valkyrie.mp4",
+    "baseline_type": "verified_pre_game_neutral",
+    "has_role_chyron": false
+  },
+  {
+    "speaker_id": "traitors_ca4_katelyn_sinclair",
+    "speaker_name": "Katelyn Sinclair",
+    "show": "The Traitors Canada S04E01",
+    "source_url": "https://www.bilibili.com/video/BV1PYkzzGET3?t=413",
+    "event_date": "2026-09-21",
+    "duration_seconds": 9.15,
+    "video_path": "data/raw/post_cutoff_2026/baselines/neutral_traitors_ca4_katelyn_sinclair.mp4",
+    "baseline_type": "verified_pre_game_neutral",
+    "has_role_chyron": false
+  },
+  {
+    "speaker_id": "traitors_ca4_kyle",
+    "speaker_name": "Kyle",
+    "show": "The Traitors Canada S04E01",
+    "source_url": "https://www.bilibili.com/video/BV1PYkzzGET3?t=794",
+    "event_date": "2026-09-21",
+    "duration_seconds": 8.6,
+    "video_path": "data/raw/post_cutoff_2026/baselines/neutral_traitors_ca4_kyle.mp4",
+    "baseline_type": "verified_pre_game_neutral",
+    "has_role_chyron": false
+  },
+  {
+    "speaker_id": "traitors_au3_rhys",
+    "speaker_name": "Rhys Nicholson",
+    "show": "The Traitors Australia S03E01",
+    "source_url": "https://www.bilibili.com/video/BV1ASpY6tEAF?t=1116",
+    "event_date": "2026-08-04",
+    "duration_seconds": 8.0,
+    "video_path": "data/raw/post_cutoff_2026/baselines/neutral_traitors_au3_rhys.mp4",
+    "baseline_type": "verified_pre_game_neutral",
+    "has_role_chyron": false
+  },
+  {
+    "speaker_id": "traitors_au3_kirby_bentley",
+    "speaker_name": "Kirby Bentley",
+    "show": "The Traitors Australia S03E01",
+    "source_url": "https://www.bilibili.com/video/BV1ASpY6tEAF?t=1360",
+    "event_date": "2026-08-04",
+    "duration_seconds": 14.2,
+    "video_path": "data/raw/post_cutoff_2026/baselines/neutral_traitors_au3_kirby_bentley.mp4",
+    "baseline_type": "verified_pre_game_neutral",
+    "has_role_chyron": false
+  },
+  {
+    "speaker_id": "traitors_au3_krissy_marsh",
+    "speaker_name": "Krissy Marsh",
+    "show": "The Traitors Australia S03E01",
+    "source_url": "https://www.bilibili.com/video/BV1ASpY6tEAF?t=160",
+    "event_date": "2026-08-04",
+    "duration_seconds": 6.2,
+    "video_path": "data/raw/post_cutoff_2026/baselines/neutral_traitors_au3_krissy_marsh.mp4",
+    "baseline_type": "verified_pre_game_neutral",
+    "has_role_chyron": false
+  }
+]

@@ -1,0 +1,171 @@
+"""Per-upload Responses transport for the existing blinded two-stage runner."""
+
+from __future__ import annotations
+
+import base64
+import io
+import json
+import re
+from pathlib import Path
+from typing import Callable
+
+import av
+import httpx
+
+from veritas.astra.client_video import extract_audio_wav_slice, probe_video_metadata
+from veritas.auth.openai_oauth import RESOURCE
+from veritas.config import ASTRA_MODEL_ID
+
+
+class OpenAIUsageLimitError(RuntimeError):
+    error_code = "usage_limit_reached"
+
+    def __init__(self):
+        super().__init__("You've reached your OpenAI usage limit.")
+
+
+def _failure(error: dict) -> None:
+    code = str(error.get("code") or error.get("type", "")).lower()
+    if any(word in code for word in ("usage_limit", "rate_limit", "insufficient_quota")):
+        raise OpenAIUsageLimitError
+    raise RuntimeError("OpenAI could not complete this request.")
+
+
+def _check(response: httpx.Response) -> None:
+    if response.status_code == 429:
+        raise OpenAIUsageLimitError
+    if not response.is_success:
+        response.read()
+        try:
+            body = response.json()
+        except ValueError:
+            body = {}
+        _failure(body.get("error") or {})
+
+
+def _media(path: Path, limit: int) -> list[dict]:
+    meta = probe_video_metadata(path)
+    parts = []
+    # Decode only once and keep just the selected, resized frames in memory.
+    step = meta.duration_seconds / limit
+    next_time = 0.0
+    with av.open(str(path), format="mov") as media:
+        stream = media.streams.video[0]
+        start = float((stream.start_time or 0) * stream.time_base)
+        for i, frame in enumerate(media.decode(stream)):
+            t = float(frame.time) - start if frame.time is not None else i / meta.source_fps
+            if t + 0.0001 < next_time:
+                continue
+            image = frame.to_image()
+            if frame.rotation:
+                image = image.rotate(frame.rotation, expand=True)
+            image.thumbnail((640, 640))
+            buf = io.BytesIO()
+            image.save(buf, format="JPEG", quality=85)
+            parts.extend([
+                {"type": "input_text", "text": f"{path.name} at {t:.3f}s"},
+                {"type": "input_image", "image_url": "data:image/jpeg;base64," +
+                 base64.b64encode(buf.getvalue()).decode("ascii")},
+            ])
+            next_time += step
+            if len(parts) >= 2 * limit:
+                break
+    if not parts:
+        raise RuntimeError("No video frames could be read.")
+    audio, _ = extract_audio_wav_slice(path, meta, 0, 45, sample_rate=16000)
+    if audio:
+        parts.extend([
+            {"type": "input_text", "text": f"{path.name} audio from 0s to {min(45, meta.duration_seconds):g}s"},
+            {"type": "input_audio", "audio_url": audio["audio_url"]},
+        ])
+    elif meta.has_audio:
+        raise RuntimeError("The audio track could not be read.")
+    return parts
+
+
+def _events(response: httpx.Response):
+    data = []
+    for line in response.iter_lines():
+        if line.startswith("data:"):
+            data.append(line[5:].lstrip())
+        elif line == "" and data:
+            if data == ["[DONE]"]:
+                return
+            yield json.loads("\n".join(data))
+            data.clear()
+    if data and data != ["[DONE]"]:
+        yield json.loads("\n".join(data))
+
+
+def _read_result(response: httpx.Response) -> dict:
+    chunks = []
+    for event in _events(response):
+        kind = event.get("type")
+        result = event.get("response") or {}
+        if kind == "response.output_text.delta":
+            chunks.append(event["delta"])
+        elif kind in ("response.failed", "response.incomplete", "error"):
+            _failure(result.get("error") or event.get("error") or event)
+        elif kind == "response.completed":
+            if result.get("error") or result.get("status", "completed") != "completed":
+                _failure(result.get("error") or {})
+            text = "".join(chunks) or result.get("output_text") or "".join(
+                part["text"] for item in result.get("output", []) for part in item.get("content", [])
+                if part.get("type") == "output_text"
+            )
+            # Some compatible models wrap the object in a Markdown JSON block.
+            fenced = re.fullmatch(r"\s*\x60{3}(?:json)?\s*(.*?)\s*\x60{3}\s*", text, re.I | re.S)
+            obj = json.loads(fenced.group(1) if fenced else text)
+            if isinstance(obj, dict):
+                return obj
+            raise ValueError("Expected a JSON object.")
+    raise RuntimeError("The OpenAI stream ended before completion.")
+
+
+def openai_user_runner(
+    bearer: str | Callable[[], str], *, api_key: bool = False, model: str = ASTRA_MODEL_ID,
+    transport: httpx.BaseTransport | None = None,
+) -> Callable:
+    """Make one runner per job. Resolve credentials again at each stage for rotation."""
+    selected = None
+
+    def run(stage: Path, prompt: str, output_schema: dict) -> dict:
+        nonlocal selected
+        token = bearer() if callable(bearer) else bearer
+        with httpx.Client(base_url=RESOURCE, headers={"Authorization": f"Bearer {token}"},
+                          transport=transport, timeout=360) as client:
+            if selected is None:
+                response = client.get("models")
+                _check(response)
+                catalog = response.json()
+                eligible = {row.get("slug") or row.get("id") for row in catalog.get("models", [])
+                            if row.get("visibility") == "list"}
+                if api_key and "models" not in catalog:
+                    eligible = {row.get("id") for row in catalog.get("data", [])
+                                if row.get("visibility", "list") == "list"}
+                if model not in eligible:
+                    raise RuntimeError("The selected model is unavailable for this account.")
+                selected = model
+
+            examiner = (stage / "target.mp4").is_file()
+            content = [{"type": "input_text", "text": prompt}]
+            if examiner:
+                content.append({"type": "input_text", "text": (
+                    "The file and tool references above refer to the attached timestamped frames "
+                    "and audio. Use just these samples and the inline evidence. "
+                    "Do not infer events between frames or beyond the audio provided."
+                )})
+                for name, limit in (("reference.mp4", 6), ("target.mp4", 12)):
+                    if (stage / name).is_file():
+                        content.extend(_media(stage / name, limit))
+            payload = {
+                "model": selected, "store": False, "stream": True,
+                "input": [{"role": "user", "content": content}],
+                "text": {"format": {"type": "json_schema", "name": "examiner" if examiner else "judge",
+                                    "schema": output_schema, "strict": True}},
+            }
+            with client.stream("POST", "responses", json=payload) as response:
+                _check(response)
+                return _read_result(response)
+
+    return run

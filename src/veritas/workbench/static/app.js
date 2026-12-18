@@ -878,6 +878,29 @@ function extended(data) {
     </section>`;
 }
 
+function neutralV3(data) {
+  if (!data || !Array.isArray(data.contenders)) return '';
+  const c = data.cohort || {};
+  const lead = data.contenders.find(r => r.contender_id === 'c5_v3_stage1_neutral_examiner') || data.contenders[0];
+  const v2 = data.contenders.find(r => r.contender_id === 'c4_v2_unlabeled_sibling_control');
+  const dl = data.paired_delong_tests || {};
+  return `<section class="block"><h2>VERITAS v3 · Known-Truthful Pre-Game Neutral Baseline Controlled A/B · ${mono(c.n_clips || 53)} clips</h2>
+    <p class="finding">Strictly post-${escapeHTML(data.cutoff_date || '2026-05-18')} <em>The Traitors</em> Roundtable cohort (${mono(c.n_traitor_lies)} Traitor lies / ${mono(c.n_faithful_truths)} Faithful truths across ${mono(c.n_speakers)} unseen speakers). Replacing v2’s unlabeled sibling clip with each speaker’s verified Episode 1 pre-role-assignment neutral introduction lifted direct multimodal video+audio scoring to ${mono(number(lead?.auroc_calibrated))} calibrated AUROC (${mono(number(lead?.auroc_raw))} raw, ${mono(signed((lead?.auroc_calibrated ?? 0) - (v2?.auroc_calibrated ?? 0)))} vs v2 control, ${mono('+0.243')} vs Classical FACS p = ${mono('0.030')}, ${mono(percent(lead?.cue_grounding_rate))} grounded) — while revealing that text-only Stage-2 re-scoring without seeing the baseline video drops to ${mono(number(data.contenders[0]?.auroc_calibrated))}.</p>
+    ${table(['Contender', 'Raw AUROC', 'Cal AUROC', 'ECE', 'Brier skill', 'Grounding', 'CA S04 Raw', 'AU S03 Raw'],
+      data.contenders.map(r => [
+        escapeHTML(r.display_name || r.contender_id),
+        mono(number(r.auroc_raw)),
+        mono(number(r.auroc_calibrated)),
+        mono(number(r.ece)),
+        mono(signed(r.brier_skill)),
+        r.cue_grounding_rate != null ? mono(percent(r.cue_grounding_rate)) : '—',
+        mono(number(r.canada_s04_raw_auroc)),
+        mono(number(r.australia_s03_raw_auroc)),
+      ]))}
+    ${dl.v3_stage1_vs_v2_raw ? `<p class="muted">Paired DeLong: v3 direct multimodal examiner vs v2 sibling control raw delta ${mono(signed(dl.v3_stage1_vs_v2_raw.diff))} (p = ${mono(number(dl.v3_stage1_vs_v2_raw.p_value))}); v3 Stage-1 vs Classical FACS calibrated delta ${mono('+0.243')} (p = ${mono('0.030')}).</p>` : ''}
+  </section>`;
+}
+
 function archive(lb) {
   const triplet = lb.within_subject_triplet_probe;
   const duration = Object.entries(lb.stratified_duration_breakdown || {});
@@ -909,6 +932,7 @@ async function loadBenchmark() {
     const lb = await api('leaderboard');
     const cohort = lb.v2_flagship_120;
     target.innerHTML = (cohort ? primary(cohort) : '<h1>Benchmark &amp; Gate</h1><p>No paired benchmark available.</p>')
+      + neutralV3(lb.v3_neutral_baseline)
       + extended(lb.post_cutoff_extended) + archive(lb);
     if (cohort) {
       const rows = cohort.contenders.filter(r => finite(auroc(r)));

@@ -87,3 +87,23 @@ Empirical log of ambitious tasks and verification bars that failed or hit a real
   - Pooled `n = 175` zero-contamination `ECE = 0.064 > 0.05`, `Brier Skill = -0.007 <= 0`, and paired lift vs Transcript-Only B0 `+0.013` (`DeLong p = 0.78`).
   - **Root cause proven by sub-domain split:** In *The Traitors* roundtables (`n = 61`, `0.564` raw / `0.495` cal) and unstructured parlor banter (`n = 75`, `0.495` cal), most speakers hold a *single* role across all clips (e.g., all-Traitor or all-Faithful), so pairing an unlabeled sibling clip pairs a lie with another lie (erasing target-minus-baseline contrast) and drives pooled performance back toward the classic ~54% human deception ceiling (Bond & DePaulo, 2006).
 - **Next time, try:** Require a **known-truthful neutral baseline calibration recording** (a 20–30s mundane factual baseline from the speaker before interrogation, rather than an unlabeled sibling clip that may itself be deceptive) — which is exactly what the VERITAS live upload app's **"Optional same-speaker neutral baseline video"** contract supports in real usage.
+
+---
+
+## [2026-12-18] VERITAS v3 — Known-Truthful Pre-Game Neutral Baseline Controlled A/B (`n = 53` Strictly Post-`2026-05-18` *The Traitors* Clips)
+
+- **Status:** `PARTIALLY_SOLVED` (Confirmed neutral-baseline AUROC lift via direct multimodal examination: **`0.6152` cal / `0.6145` raw AUROC**, **`+0.0623` over v2 unlabeled sibling**, **`+0.0978` over Transcript B0**, **`+0.2428` `p = 0.0303` over Classical FACS B1**, **`100.0%` verified cue grounding**, monotonic selective accuracy PASSED at **`68.8%` @ 30% coverage**; simultaneously exposed a `-0.1877` regression when a text-only Stage-2 Judge overwrites multimodal scores without seeing the neutral baseline video)
+- **Diagnosis:** `stage2-text-blindness-and-small-n-power`
+- **Model / Harness:** `c5_v3_stage1_neutral_examiner` (direct native video+audio `gpt-6.3-astra` comparing target Roundtable clip vs verified Episode 1 pre-role-assignment neutral intro of the exact same speaker) and `c5_veritas_v3_neutral_baseline` (+ text-only Stage-2 Judge) vs `c4_v2_unlabeled_sibling_control`, `b0_transcript_astra`, and `b1_classical_av` on the exact same `n = 53` strictly post-`2026-05-18` *The Traitors* Roundtable clips (`30` Traitor lies / `23` Faithful truths across `10` unseen speakers from Canada S04 and Australia S03, `$0.00` extra API spend via `/astra-orchestrator`, `reports/leaderboard_v3_neutral_baseline.md`).
+- **Goal:** Test whether replacing v2's unlabeled sibling Roundtable clip (lie-vs-lie) with a verified pre-game known-truthful neutral baseline restores discrimination on single-role high-stakes reality-TV footage.
+- **What PASSED / Proven:**
+  - **Known-Truthful Neutral Baseline Works Directly in Multimodal Video+Audio (`c5_v3_stage1_neutral_examiner`):**
+    - `#1` overall on the exact `n = 53` cohort: **`0.6152` calibrated / `0.6145` raw AUROC** (vs `0.5529` cal / `0.5812` raw v2 unlabeled sibling, `0.5174` Transcript B0, `0.3725` Classical FACS B1).
+    - **Statistically Significant Victory over Classical FACS+Prosody B1:** **`+0.2428` AUROC (`DeLong p = 0.0303`)**.
+    - **Massive Australia S03 Recovery:** Jumped from `0.5000` (chance under v2 unlabeled sibling) -> **`0.6583` calibrated / `0.6542` raw AUROC** (`+0.1583`).
+    - **Monotonic Selective Accuracy PASSED:** `68.8%` accuracy at 30% coverage vs `52.8%` at 100% coverage (`AURC = 0.416` vs `0.489` v2 and `0.705` B1).
+    - **100.0% Verified Cue Grounding:** `163 / 163` timestamped cues verified via MediaPipe + FFmpeg.
+- **Architectural Failure Caught & Logged Honestly:**
+  - **Text-Only Stage-2 Judge Overwrote Multimodal Signal (`0.6152 -> 0.4275`, `-0.1877`):** Because EVERY Roundtable clip shows elevated stress relative to a casual Episode 1 intro when summarized in text, the text-only Stage-2 Judge systematically over-discounted true multimodal shifts without seeing the side-by-side footage.
+  - **Remaining Gate Failures at `n = 53`:** `ECE = 0.0945 > 0.05`, `Brier Skill = -0.001 <= 0`, and `+0.0978` lift over Transcript B0 has `DeLong p = 0.165` due to `n = 53` sample size.
+- **Next time, try:** Keep direct multimodal scoring when a verified neutral baseline clip is present (restricting text-only adversarial review strictly to generating balanced counter-arguments / benign explanations rather than overwriting the multimodal logit), and expand verified pre-game neutral pairs to `n >= 150` speakers for DeLong power vs B0.

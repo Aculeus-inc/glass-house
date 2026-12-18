@@ -4,15 +4,21 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Callable, Optional
 
-from fastapi import FastAPI, Form, HTTPException, Query, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse
+import httpx
+import jwt
+from fastapi import FastAPI, Form, HTTPException, Query, Request, UploadFile
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
 
 from veritas.astra.codex_live_runner import find_codex_binary
+from veritas.astra.openai_user_runner import openai_user_runner
+from veritas.auth.openai_oauth import COOKIE, AuthError, OpenAIOAuth, Session
 from veritas.config import (
     ARTIFACTS_DIR,
     ASTRA_MODEL_ID,
@@ -26,9 +32,16 @@ from veritas.config import (
 from veritas.contenders.c4_veritas_v2 import CONTENDER_ID
 from veritas.eval.datasets import load_all_manifests
 from veritas.schemas import ClipRecord
+from veritas.workbench.consumer import build_curated_samples, sample_id, translate_prediction_to_consumer_read
 from veritas.workbench.jobs import UploadJobManager
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
+AUTH_ERRORS = (ValueError, KeyError, TypeError, OSError, httpx.HTTPError, jwt.PyJWTError)
+
+
+def _loopback(request: Request) -> bool:
+    return (request.url.hostname in {"127.0.0.1", "localhost"} and request.client is not None
+            and request.client.host in {"127.0.0.1", "::1", "testclient"})
 
 
 def create_app(
@@ -38,7 +51,11 @@ def create_app(
     cache_dir: Path = CACHE_DIR,
     uploads_dir: Optional[Path] = None,
     live_runner_fn: Optional[Callable] = None,
+    *,
+    config_dir: Path | None = None,
+    openai_transport: httpx.BaseTransport | None = None,
 ) -> FastAPI:
+    auth = OpenAIOAuth(config_dir, openai_transport)
     jobs = UploadJobManager(
         uploads_dir or DATA_DIR / "uploads", artifacts_dir, reports_dir, cache_dir, live_runner_fn,
     )
@@ -53,6 +70,122 @@ def create_app(
     app = FastAPI(title="VERITAS Forensic Workbench", version="0.1.0", lifespan=lifespan)
     if STATIC_DIR.exists():
         app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+    @app.middleware("http")
+    async def browser(request: Request, call_next):
+        if request.method in {"POST", "DELETE"}:
+            origin = request.headers.get("origin")
+            if ((origin and origin != str(request.base_url).rstrip("/"))
+                    or request.headers.get("sec-fetch-site") == "cross-site"):
+                return JSONResponse({"detail": "Open CalmTell to continue."}, 403)
+        response = await call_next(request)
+        if hasattr(request.state, "session_id"):
+            sid = request.state.session_id
+            if response.status_code < 400 and sid != request.cookies.get(COOKIE):
+                response.set_cookie(COOKIE, sid, httponly=True, samesite="lax", secure=request.url.scheme == "https")
+            response.headers["Cache-Control"] = "private, no-store"
+            response.headers["Referrer-Policy"] = "no-referrer"
+        return response
+
+    def session(request: Request) -> Session:
+        if not hasattr(request.state, "session"):
+            request.state.session_id, request.state.session = auth.session(request.cookies.get(COOKIE))
+        return request.state.session
+
+    def rotate(request: Request) -> None:
+        try:
+            request.state.session_id = auth.rotate(request.state.session_id, request.state.session)
+        except AuthError:
+            raise HTTPException(409, "Your sign-in changed. Refresh the page.") from None
+
+    def owner(request: Request) -> str | None:
+        if live_runner_fn is not None:
+            return None
+        current = session(request)
+        if _loopback(request) and (not current.explicit or current.mode == "local_codex"):
+            return None  # Preserve the desktop workbench's local history across restarts.
+        return current.owner
+
+    @app.get("/api/auth/status")
+    def auth_status(request: Request) -> dict:
+        loopback = _loopback(request)
+        return session(request).status(loopback and find_codex_binary() is not None, auth.available(loopback))
+
+    @app.post("/api/auth/openai/start")
+    def start(request: Request) -> dict:
+        try:
+            url = auth.start(session(request), _loopback(request), request.url.port or 80,
+                             request.url.hostname == "localhost")
+        except AUTH_ERRORS:
+            raise HTTPException(503, "ChatGPT sign-in is unavailable here.") from None
+        return {"authorize_url": url}
+
+    @app.get("/auth/callback")
+    @app.get("/api/auth/openai/callback")
+    def callback(request: Request):
+        current = session(request)
+        params = request.query_params
+        if len(params.multi_items()) != len(params):
+            raise HTTPException(400, "Invalid sign-in response.")
+        try:
+            if not auth.available(_loopback(request)):
+                raise AuthError
+            if _loopback(request) and request.url.hostname == "127.0.0.1":
+                relay = auth.localhost_return(dict(params), request.url.port or 80)
+                if relay:
+                    return RedirectResponse(relay, 303)
+            connected = auth.callback(current, dict(params))
+        except AUTH_ERRORS:
+            raise HTTPException(400, "Sign-in could not be verified. Please try again.") from None
+        if not connected:
+            return RedirectResponse("/?error=access_denied", 303)
+        rotate(request)
+        result = "connected" if current.plan_sharing_enabled else "identity_only"
+        return RedirectResponse(f"/?auth={result}", 303)
+
+    @app.post("/api/auth/api-key")
+    async def api_key(request: Request) -> dict:
+        # FastAPI validation errors include the offending input. Never echo a key.
+        try:
+            body = await request.json()
+        except ValueError:
+            body = None
+        key = body.get("api_key") if isinstance(body, dict) else None
+        if not isinstance(key, str) or not re.fullmatch(r"sk-[A-Za-z0-9_-]{5,512}", key.strip()):
+            raise HTTPException(400, "Enter an OpenAI API key.")
+        return await run_in_threadpool(switch_mode, request, "api_key", key.strip())
+
+    def switch_mode(request: Request, mode: str, key: str = "") -> dict:
+        current = session(request)
+        with current.lock:
+            rotate(request)
+            current.switch(mode, key)
+        return auth_status(request)
+
+    @app.post("/api/auth/confirm-welcome")
+    def confirm(request: Request) -> dict:
+        current = session(request)
+        with current.lock:
+            if current.first_sign_in_confirmation_needed:
+                current.confirmed.add((current.client_id, current.subject))
+                current.first_sign_in_confirmation_needed = False
+        return auth_status(request)
+
+    @app.post("/api/auth/use-local-codex")
+    def use_local(request: Request) -> dict:
+        if not auth_status(request)["local_codex_available"]:
+            raise HTTPException(403, "Local analysis is unavailable here.")
+        return switch_mode(request, "local_codex")
+
+    @app.post("/api/auth/logout")
+    def logout(request: Request) -> dict:
+        current = session(request)
+        rotate(request)
+        try:
+            auth.logout(current)
+        except AuthError as exc:
+            return dict(auth_status(request), warning=str(exc))
+        return auth_status(request)
 
     def _load_clips_map(uploads: dict) -> dict[str, ClipRecord]:
         clips = load_all_manifests(manifests_dir)
@@ -94,18 +227,36 @@ def create_app(
 
     @app.get("/", response_class=HTMLResponse)
     def index() -> HTMLResponse:
+        public = STATIC_DIR / "public" / "index.html"
+        if not public.is_file():
+            return research()
+        html = public.read_text(encoding="utf-8")
+        alternate = '<link rel="alternate" href="/research" title="VERITAS Forensic Workbench">'
+        return HTMLResponse(html.replace("</head>", alternate + "\n</head>", 1))
+
+    @app.get("/research", response_class=HTMLResponse)
+    def research() -> HTMLResponse:
         idx_file = STATIC_DIR / "index.html"
         if not idx_file.exists():
             raise HTTPException(status_code=404, detail="Workbench UI not found")
         return HTMLResponse(idx_file.read_text(encoding="utf-8"))
 
+    @app.get("/api/samples")
+    def samples() -> list[dict]:
+        predictions = {}
+        for name in sorted(_ordered_contenders({}), key=lambda n: not n.startswith("c4_veritas_v2")):
+            for cid, pred in _load_predictions(name).items():
+                if pred.get("decision") and not pred.get("refused") and not pred.get("error"):
+                    predictions.setdefault(cid, pred)
+        return build_curated_samples(_load_clips_map({}), predictions, artifacts_dir)
+
     @app.get("/api/status")
-    def get_status() -> dict[str, Any]:
+    def get_status(request: Request) -> dict[str, Any]:
         day0 = {}
         day0_path = reports_dir / "day0_probe_report.json"
         if day0_path.exists():
             day0 = json.loads(day0_path.read_text(encoding="utf-8"))
-        uploads = jobs.load_completed_upload_records()
+        uploads = jobs.load_completed_upload_records(owner(request))
         contenders = _ordered_contenders(uploads)
         clips = _load_clips_map(uploads)
         return {
@@ -124,32 +275,59 @@ def create_app(
 
     @app.post("/api/analyze/upload", status_code=202)
     def upload(
+        request: Request,
         video: UploadFile,
         baseline_video: Optional[UploadFile] = None,
         domain: str = Form("interview_statement"),
         speaker_label: str = Form("uploaded_speaker"),
         notes: str = Form(""),
         analysis_mode: str = Form("auto"),
+        model: str = Form(ASTRA_MODEL_ID),
     ) -> dict:
+        runner = None
+        job_owner = None
+        if live_runner_fn is None:
+            current = session(request)
+            with current.lock:
+                mode = auth_status(request)["mode"]
+                generation = current.generation
+                if mode in ("chatgpt_oauth", "api_key"):
+                    job_owner = current.owner
+                    try:
+                        auth.bearer(current, generation)
+                    except AUTH_ERRORS:
+                        needs_plan = not current.plan_sharing_enabled
+                        return JSONResponse({
+                            "detail": "Reconnect ChatGPT and allow plan usage, or add an OpenAI API key.",
+                            "error_code": "plan_sharing_required" if needs_plan else "auth_required",
+                        }, 403 if needs_plan else 401)
+                    runner = openai_user_runner(lambda: auth.bearer(current, generation), api_key=mode == "api_key",
+                                                model=model, transport=openai_transport)
+                elif mode != "local_codex":
+                    return JSONResponse({
+                        "detail": "Connect your ChatGPT account or add an OpenAI API key to analyze your video.",
+                        "error_code": "auth_required",
+                    }, 401)
         try:
-            return jobs.submit(video, baseline_video, domain, speaker_label, notes, analysis_mode)
+            return jobs.submit(video, baseline_video, domain, speaker_label, notes, analysis_mode,
+                               runner_fn=runner, owner=job_owner)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     @app.get("/api/analyze/jobs")
-    def list_jobs() -> list[dict]:
-        return jobs.list_jobs()
+    def list_jobs(request: Request) -> list[dict]:
+        return jobs.list_jobs(owner(request))
 
     @app.get("/api/analyze/jobs/{job_id}")
-    def get_job(job_id: str) -> dict:
-        job = jobs.get_job(job_id)
+    def get_job(job_id: str, request: Request) -> dict:
+        job = jobs.get_job(job_id, owner(request))
         if job is None:
             raise HTTPException(status_code=404, detail="Job not found")
         return job
 
     @app.delete("/api/analyze/jobs/{job_id}")
-    def delete_job(job_id: str) -> dict:
-        result = jobs.cancel_or_delete_job(job_id)
+    def delete_job(job_id: str, request: Request) -> dict:
+        result = jobs.cancel_or_delete_job(job_id, owner(request))
         if result is None:
             raise HTTPException(status_code=404, detail="Job not found")
         return result
@@ -194,11 +372,12 @@ def create_app(
 
     @app.get("/api/clips")
     def list_clips(
+        request: Request,
         contender_id: Optional[str] = Query(default=None),
         dataset: Optional[str] = Query(default=None),
         tier: Optional[str] = Query(default=None),
     ) -> list[dict[str, Any]]:
-        uploads = jobs.load_completed_upload_records()
+        uploads = jobs.load_completed_upload_records(owner(request))
         clips_map = _load_clips_map(uploads)
         if contender_id is None:
             avail = _ordered_contenders(uploads)
@@ -256,10 +435,16 @@ def create_app(
     @app.get("/api/clips/{clip_id}")
     def get_clip_detail(
         clip_id: str,
+        request: Request,
         contender_id: Optional[str] = Query(default=None),
     ) -> dict[str, Any]:
-        uploads = jobs.load_completed_upload_records()
+        uploads = jobs.load_completed_upload_records(owner(request))
         clips_map = _load_clips_map(uploads)
+        if clip_id.startswith("sample-"):
+            clip_id = next((cid for cid in clips_map if sample_id(cid) == clip_id), clip_id)
+            if contender_id is None:
+                contender_id = next((name for name in _ordered_contenders({}) if name.startswith("c4_veritas_v2")
+                                     and clip_id in _load_predictions(name)), None)
         clip = clips_map.get(clip_id)
         if clip is None:
             raise HTTPException(status_code=404, detail=f"Clip {clip_id} not found")
@@ -328,6 +513,9 @@ def create_app(
         return {
             "clip": clip_data,
             "prediction": selected_pred,
+            "consumer_read": translate_prediction_to_consumer_read(
+                clip_data, selected_pred, telemetry, bool(ref_ids), artifacts_dir=artifacts_dir,
+            ) if selected_pred else None,
             "available_predictions": [c["contender_id"] for c in contender_comparison],
             "contender_comparison": contender_comparison,
             "reference_clips": reference_clips,
@@ -335,13 +523,16 @@ def create_app(
         }
 
     @app.get("/api/video/{clip_id}")
-    def stream_video(clip_id: str) -> FileResponse:
+    def stream_video(clip_id: str, request: Request) -> FileResponse:
         try:
-            vpath = jobs.video_path(clip_id)
+            vpath = jobs.video_path(clip_id, owner(request))
         except (ValueError, OSError, RuntimeError) as exc:
             raise HTTPException(status_code=403, detail="Invalid upload storage path") from exc
         if vpath is None:
-            clip = _load_clips_map({}).get(clip_id)
+            clips = _load_clips_map({})
+            clip = clips.get(clip_id)
+            if clip_id.startswith("sample-"):
+                clip = next((c for cid, c in clips.items() if sample_id(cid) == clip_id), None)
             if clip is None:
                 raise HTTPException(status_code=404, detail="Clip not found")
             vpath = Path(clip.video_path)
@@ -350,10 +541,12 @@ def create_app(
         return FileResponse(str(vpath), media_type="video/mp4")
 
     @app.get("/api/artifact")
-    def get_artifact_image(path: str = Query(...)) -> FileResponse:
+    def get_artifact_image(request: Request, path: str = Query(...)) -> FileResponse:
         """Serve verified cue crop thumbnails strictly inside project artifacts_dir."""
         root_allowed = artifacts_dir.resolve()
         try:
+            if path.startswith("~"):
+                path = bytes.fromhex(path[1:]).decode()
             p = Path(path)
             if ".." in p.parts or (p.drive and not p.is_absolute()) or p.drive.startswith("\\\\"):
                 raise ValueError
@@ -362,9 +555,12 @@ def create_app(
                 project_path = (PROJECT_ROOT / p).resolve()
                 if project_path.is_relative_to(root_allowed):
                     resolved = project_path
-            resolved.relative_to(root_allowed)
+            relative = resolved.relative_to(root_allowed)
         except (ValueError, OSError, RuntimeError):
             raise HTTPException(status_code=403, detail="Artifact path outside allowed artifacts directory")
+        if (len(relative.parts) >= 2 and relative.parts[0].lower() == "uploads"
+                and relative.parts[1] not in jobs.load_completed_upload_records(owner(request))):
+            raise HTTPException(status_code=404, detail="Artifact image not found")
         if not resolved.is_file() or resolved.suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp"):
             raise HTTPException(status_code=404, detail="Artifact image not found")
         return FileResponse(str(resolved))
