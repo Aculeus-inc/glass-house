@@ -15,7 +15,7 @@ import sys
 import time
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
-SCRATCH = pathlib.Path(r"C:\Users\jerem\.agent-scratch\wave3_discovery")
+SCRATCH = pathlib.Path.home() / ".agent-scratch" / "wave3_discovery"
 OUT_VID_DIR = REPO / "data" / "videos" / "wave3_civic_corporate"
 OUT_MANIFEST = REPO / "data" / "manifests" / "wave3_civic_corporate_2026.json"
 CUTOFF_DATE = "2026-05-18"

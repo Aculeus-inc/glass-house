@@ -1,5 +1,6 @@
 # GLASS HOUSE
 
+**Live App:** https://glass-house.app · **Research Benchmark:** https://glass-house.app/research · **Open-Source Repo:** https://github.com/Aculeus-inc/glass-house  
 **Open-source public-record & video accountability — MIT Licensed.**
 
 Glass House hands ordinary citizens the exact behavioral and primary-record examination tools that hedge funds and investigative teams keep behind closed doors. Upload any hearing, CEO Q&A, press briefing, or interview—using **your own ChatGPT or OpenAI API account** with zero paywall—and inspect what shifts in the first five seconds alongside immutable public records.
