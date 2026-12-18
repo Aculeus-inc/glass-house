@@ -395,7 +395,7 @@ details:last-of-type { margin-bottom: 12px; }
   .portrait[data-subject="Elizabeth Holmes"] video { object-position: 73% 30%; }
   .portrait::after, .portrait[data-subject]::after {
     height: clamp(290px, 82vw, 480px);
-    background: linear-gradient(0deg, #111210 2%, rgba(17,18,16,.85) 19%, transparent 50%);
+    background: linear-gradient(0deg, #111210 14%, rgba(17,18,16,.92) 34%, transparent 62%);
   }
   .cover-content { width: 100%; }
   h1 { line-height: 1.015; letter-spacing: -.051em; margin-left: 0; }
