@@ -4,23 +4,29 @@ from __future__ import annotations
 
 import json
 import os
+from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, Form, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
+from veritas.astra.codex_live_runner import find_codex_binary
 from veritas.config import (
     ARTIFACTS_DIR,
+    ASTRA_MODEL_ID,
     CACHE_DIR,
+    DATA_DIR,
     LAWFUL_USE_NOTICE,
     MANIFESTS_DIR,
     PROJECT_ROOT,
     REPORTS_DIR,
 )
+from veritas.contenders.c4_veritas_v2 import CONTENDER_ID
 from veritas.eval.datasets import load_all_manifests
 from veritas.schemas import ClipRecord
+from veritas.workbench.jobs import UploadJobManager
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
@@ -30,30 +36,48 @@ def create_app(
     reports_dir: Path = REPORTS_DIR,
     artifacts_dir: Path = ARTIFACTS_DIR,
     cache_dir: Path = CACHE_DIR,
+    uploads_dir: Optional[Path] = None,
+    live_runner_fn: Optional[Callable] = None,
 ) -> FastAPI:
-    app = FastAPI(title="VERITAS Forensic Workbench", version="0.1.0")
+    jobs = UploadJobManager(
+        uploads_dir or DATA_DIR / "uploads", artifacts_dir, reports_dir, cache_dir, live_runner_fn,
+    )
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        try:
+            yield
+        finally:
+            jobs.shutdown()
+
+    app = FastAPI(title="VERITAS Forensic Workbench", version="0.1.0", lifespan=lifespan)
     if STATIC_DIR.exists():
         app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
-    def _load_clips_map() -> dict[str, ClipRecord]:
+    def _load_clips_map(uploads: dict) -> dict[str, ClipRecord]:
         clips = load_all_manifests(manifests_dir)
         for c in clips:
             if c.label == 0 and "high_stakes_courtroom_stress" in c.confounder_tags:
                 c.tier = "tier_c_hard_negative"
-        return {c.clip_id: c for c in clips}
+        result = {c.clip_id: c for c in clips}
+        for cid, record in uploads.items():
+            result[cid] = ClipRecord(**dict(record["clip"], label=0))
+        return result
 
     def _load_predictions(contender_id: str) -> dict[str, dict[str, Any]]:
+        if any(ch in contender_id for ch in "/\\:\x00"):
+            return {}
         pfile = reports_dir / "predictions" / f"{contender_id}.json"
         if not pfile.exists():
             return {}
         items = json.loads(pfile.read_text(encoding="utf-8"))
         return {item["clip_id"]: item for item in items}
 
-    def _ordered_contenders() -> list[str]:
+    def _ordered_contenders(uploads: dict) -> list[str]:
         preds_dir = reports_dir / "predictions"
-        if not preds_dir.exists():
-            return []
         raw = sorted(p.stem for p in preds_dir.glob("*.json"))
+        if uploads and CONTENDER_ID not in raw:
+            raw.append(CONTENDER_ID)
         priority = [
             "c4_veritas_v2_flagship",
             "b0_transcript_astra_v2_120",
@@ -81,9 +105,13 @@ def create_app(
         day0_path = reports_dir / "day0_probe_report.json"
         if day0_path.exists():
             day0 = json.loads(day0_path.read_text(encoding="utf-8"))
-        contenders = _ordered_contenders()
-        clips = _load_clips_map()
+        uploads = jobs.load_completed_upload_records()
+        contenders = _ordered_contenders(uploads)
+        clips = _load_clips_map(uploads)
         return {
+            "codex_cli_available": find_codex_binary() is not None,
+            "live_engine": f"codex exec ({ASTRA_MODEL_ID})",
+            "n_user_uploads": sum(not record["is_baseline"] for record in uploads.values()),
             "lawful_use_notice": LAWFUL_USE_NOTICE,
             "n_clips": len(clips),
             "n_speakers": len({c.speaker_id for c in clips.values()}),
@@ -93,6 +121,38 @@ def create_app(
             "openai_key_present": bool(os.environ.get("OPENAI_API_KEY")),
             "day0_probe": day0,
         }
+
+    @app.post("/api/analyze/upload", status_code=202)
+    def upload(
+        video: UploadFile,
+        baseline_video: Optional[UploadFile] = None,
+        domain: str = Form("interview_statement"),
+        speaker_label: str = Form("uploaded_speaker"),
+        notes: str = Form(""),
+        analysis_mode: str = Form("auto"),
+    ) -> dict:
+        try:
+            return jobs.submit(video, baseline_video, domain, speaker_label, notes, analysis_mode)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.get("/api/analyze/jobs")
+    def list_jobs() -> list[dict]:
+        return jobs.list_jobs()
+
+    @app.get("/api/analyze/jobs/{job_id}")
+    def get_job(job_id: str) -> dict:
+        job = jobs.get_job(job_id)
+        if job is None:
+            raise HTTPException(status_code=404, detail="Job not found")
+        return job
+
+    @app.delete("/api/analyze/jobs/{job_id}")
+    def delete_job(job_id: str) -> dict:
+        result = jobs.cancel_or_delete_job(job_id)
+        if result is None:
+            raise HTTPException(status_code=404, detail="Job not found")
+        return result
 
     @app.get("/api/intake-check")
     def intake_check(
@@ -138,9 +198,10 @@ def create_app(
         dataset: Optional[str] = Query(default=None),
         tier: Optional[str] = Query(default=None),
     ) -> list[dict[str, Any]]:
-        clips_map = _load_clips_map()
+        uploads = jobs.load_completed_upload_records()
+        clips_map = _load_clips_map(uploads)
         if contender_id is None:
-            avail = _ordered_contenders()
+            avail = _ordered_contenders(uploads)
             contender_id = avail[0] if avail else None
         preds = _load_predictions(contender_id) if contender_id else {}
 
@@ -150,15 +211,17 @@ def create_app(
                 continue
             if tier and clip.tier != tier:
                 continue
-            pred = preds.get(cid)
+            pred = uploads[cid]["prediction"] if cid in uploads else preds.get(cid)
             out.append(
                 {
                     "clip_id": clip.clip_id,
+                    "filename": uploads[cid].get("filename") if cid in uploads else None,
                     "dataset": clip.dataset,
                     "tier": clip.tier,
                     "domain": clip.domain,
                     "speaker_id": clip.speaker_id,
-                    "label": clip.label,
+                    "label": None if cid in uploads else clip.label,
+                    "is_user_upload": cid in uploads,
                     "duration_seconds": clip.duration_seconds,
                     "confounder_tags": clip.confounder_tags,
                     "memorization_quarantined": clip.memorization_quarantined,
@@ -178,8 +241,16 @@ def create_app(
                     ),
                 }
             )
-        # Put scored clips first so users immediately land on analyzed footage
-        out.sort(key=lambda r: (0 if r["prediction_summary"] is not None else 1, r["dataset"], r["clip_id"]))
+        # Put user uploads first, then scored benchmark clips so users immediately land on analyzed footage
+        out.sort(
+            key=lambda r: (
+                0 if r["is_user_upload"] and r["prediction_summary"] is not None else (
+                    1 if r["is_user_upload"] else (2 if r["prediction_summary"] is not None else 3)
+                ),
+                r["dataset"],
+                r["clip_id"],
+            )
+        )
         return out
 
     @app.get("/api/clips/{clip_id}")
@@ -187,14 +258,19 @@ def create_app(
         clip_id: str,
         contender_id: Optional[str] = Query(default=None),
     ) -> dict[str, Any]:
-        clips_map = _load_clips_map()
+        uploads = jobs.load_completed_upload_records()
+        clips_map = _load_clips_map(uploads)
         clip = clips_map.get(clip_id)
         if clip is None:
             raise HTTPException(status_code=404, detail=f"Clip {clip_id} not found")
 
         preds_dir = reports_dir / "predictions"
         all_contender_preds: dict[str, Any] = {}
-        if preds_dir.exists():
+        record = uploads.get(clip_id)
+        if record:
+            if record["prediction"]:
+                all_contender_preds[CONTENDER_ID] = record["prediction"]
+        elif preds_dir.exists():
             for pfile in sorted(preds_dir.glob("*.json")):
                 pmap = _load_predictions(pfile.stem)
                 if clip_id in pmap:
@@ -209,7 +285,9 @@ def create_app(
         # Load cached local kinematic/prosodic telemetry if present
         telemetry: Optional[dict[str, Any]] = None
         feat_file = cache_dir / "features" / f"{clip_id}.json"
-        if feat_file.exists():
+        if record:
+            telemetry = record["local_telemetry"]
+        elif feat_file.exists():
             telemetry = json.loads(feat_file.read_text(encoding="utf-8"))
 
         contender_comparison = [
@@ -223,7 +301,7 @@ def create_app(
                 "intake_status": p.get("intake_status"),
                 "n_cues": len(p.get("cues", [])),
             }
-            for cid in _ordered_contenders()
+            for cid in _ordered_contenders(uploads)
             if cid in all_contender_preds
             for p in [all_contender_preds[cid]]
         ]
@@ -239,8 +317,16 @@ def create_app(
             if rid in clips_map
         ]
 
+        clip_data = clip.model_dump()
+        if record:
+            clip_data.update(
+                is_user_upload=True,
+                filename=record.get("filename"),
+                label=None,
+                video_path=f"/api/video/{clip_id}",
+            )
         return {
-            "clip": clip.model_dump(),
+            "clip": clip_data,
             "prediction": selected_pred,
             "available_predictions": [c["contender_id"] for c in contender_comparison],
             "contender_comparison": contender_comparison,
@@ -250,28 +336,38 @@ def create_app(
 
     @app.get("/api/video/{clip_id}")
     def stream_video(clip_id: str) -> FileResponse:
-        clips_map = _load_clips_map()
-        clip = clips_map.get(clip_id)
-        if clip is None:
-            raise HTTPException(status_code=404, detail="Clip not found")
-        vpath = Path(clip.video_path)
-        if not vpath.exists():
+        try:
+            vpath = jobs.video_path(clip_id)
+        except (ValueError, OSError, RuntimeError) as exc:
+            raise HTTPException(status_code=403, detail="Invalid upload storage path") from exc
+        if vpath is None:
+            clip = _load_clips_map({}).get(clip_id)
+            if clip is None:
+                raise HTTPException(status_code=404, detail="Clip not found")
+            vpath = Path(clip.video_path)
+        if not vpath.is_file():
             raise HTTPException(status_code=404, detail="Video file missing on disk")
         return FileResponse(str(vpath), media_type="video/mp4")
 
     @app.get("/api/artifact")
     def get_artifact_image(path: str = Query(...)) -> FileResponse:
         """Serve verified cue crop thumbnails strictly inside project artifacts_dir."""
-        p = Path(path)
-        resolved = (p if p.is_absolute() else (PROJECT_ROOT / p)).resolve()
         root_allowed = artifacts_dir.resolve()
         try:
+            p = Path(path)
+            if ".." in p.parts or (p.drive and not p.is_absolute()) or p.drive.startswith("\\\\"):
+                raise ValueError
+            resolved = (root_allowed / p).resolve()
+            if not p.is_absolute() and not resolved.is_file():
+                project_path = (PROJECT_ROOT / p).resolve()
+                if project_path.is_relative_to(root_allowed):
+                    resolved = project_path
             resolved.relative_to(root_allowed)
-        except ValueError:
+        except (ValueError, OSError, RuntimeError):
             raise HTTPException(status_code=403, detail="Artifact path outside allowed artifacts directory")
-        if not resolved.exists() or resolved.suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp"):
+        if not resolved.is_file() or resolved.suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp"):
             raise HTTPException(status_code=404, detail="Artifact image not found")
-        return FileResponse(str(resolved), media_type="image/jpeg")
+        return FileResponse(str(resolved))
 
     return app
 

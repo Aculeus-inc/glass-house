@@ -20,14 +20,16 @@
    - MediaPipe 1.4 `FaceLandmarker` (52 ARKit digital FACS blendshapes + 3D head pose + smile/brow asymmetry + non-Duchenne ratio + blink bursts + 40–350ms transient spike detector).
    - 100 Hz acoustic prosody (autocorrelation F0 pitch, local jitter/shimmer, VAD hesitation pauses, syllabic speech rate, spectral centroid, and cross-modal AV lag correlation).
 4. **VERITAS v2 Flagship & 5-Contender Scientific Tournament (`src/veritas/contenders/`, `src/veritas/eval/intake.py`):**
-   - `c4_veritas_v2_flagship` (**v2 Flagship**): Mechanical zero-leakage Intake Gate (`AUTO_ABSTAIN` on isolated `<15s` clips without a speaker baseline; within-subject comparative group or unlabeled reference baseline pairing; sustained `>=15s` self-baselining) + local 15fps MediaPipe FACS & 100 Hz prosody spike telemetry + Stage-1 Dual Prosecution/Defense Examiner → Stage-2 Independent Blinded Adversarial Judge (`0.695` AUROC across `n=120` balanced clips / 52 speakers, `+0.152` over Classical FACS+Prosody with DeLong `p=0.025`, `0.658` zero-contamination post-May 2026 AUROC, `0.0%` stressed-truthful FPR across 25 courtroom controls, `99.2%` verified grounding).
+   - `c4_veritas_v2_flagship` (**v2 Flagship**): Mechanical zero-leakage Intake Gate (`AUTO_ABSTAIN` on isolated `<15s` clips without a speaker baseline; within-subject comparative group or unlabeled reference baseline pairing; sustained `>=15s` self-baselining) + local 15fps MediaPipe FACS & 100 Hz prosody spike telemetry + Stage-1 Dual Prosecution/Defense Examiner → Stage-2 Independent Blinded Adversarial Judge.
+     - **Balanced `n = 120` Cohort (52 speakers):** `0.695` AUROC (`+0.152` over Classical FACS+Prosody, DeLong `p = 0.025`), `0.0%` stressed-truthful FPR across 25 courtroom controls, `+0.091` Brier Skill, `99.2%` verified grounding (`reports/leaderboard_v2_120.md`).
+     - **Extended Post-May 2026 Zero-Contamination Cohort (`n = 175`, 44 unseen speakers, `2026-05-21`–`2026-10-26`):** `#1` overall at `0.544` calibrated / `0.563` raw AUROC (`+0.081` vs Classical FACS, `ECE = 0.064`, `98.8%` grounding), reaching `0.722–0.750` on same-speaker self-confessed interviews and `0.673–0.685` on Two Truths & a Lie while honestly failing universal single-role gating (`reports/leaderboard_post_cutoff_150.md`).
    - `b0_transcript_astra`: Transcript-only GPT-6.3 Astra (verbal + memorization floor).
    - `b1_classical_av`: 100% local MediaPipe 52-blendshape FACS + 100 Hz prosody + cross-modal sync (OOF LogReg + LightGBM).
    - `c1_agentic_astra`: Pure Agentic Astra `video_read` (Within-Subject Baseline → Coarse Scan → High-FPS `frames.crop` Zoom).
    - `c2_red_blue_astra`: Adversarial Red/Blue Cross-Examination (Prosecutor + Defense benign-confounder passes → Judge).
    - `c3_telemetry_guided_astra` / `c3_hybrid_fusion`: Local 15–30fps FACS & 100 Hz prosody spike telemetry guiding Astra targeted `video_read` zoom.
-5. **Auditable Forensic Workbench (`src/veritas/workbench/`):**
-   - FastAPI + single-page Forensic Timeline UI displaying synchronized video playback, clickable verified cue markers, calibrated posterior + conformal confidence ruler with shaded `ABSTAIN` zone, extracted crop filmstrips, mandatory Defense benign counter-explanations, local FACS/prosody telemetry, and the live Tournament Leaderboard & Gate audit.
+5. **Auditable Forensic Workbench & Live ProMax Video Analyzer (`src/veritas/workbench/`, `src/veritas/astra/codex_live_runner.py`):**
+   - FastAPI + Frost-and-Slate archival forensic UI (`Taste Skill 2.6`) with **Forensic Inspector** (266+ clips, synchronized video playback, clickable multi-lane cue timeline, proportional conformal confidence ruler with shaded `ABSTAIN` zone, verified MediaPipe crop filmstrips, mandatory Defense counter-explanations), **Analyze Video** (drag-and-drop MP4/MOV/WebM/MKV upload + optional same-speaker neutral baseline powered live by `gpt-6.3-astra` via ChatGPT ProMax Codex Desktop CLI with `$0` API spend), and **Benchmark & Gate** (paired `n = 120` + extended `n = 175` post-May 2026 leaderboards).
 
 ---
 
@@ -37,7 +39,7 @@
 # 1. Install dependencies (Python 3.12 via uv)
 uv sync
 
-# 2. Run verification test suite (24 unit, zero-leakage property, calibration, grounding, blind-staging & E2E tests)
+# 2. Run verification test suite (33 unit, zero-leakage property, calibration, grounding, blind-staging & live upload E2E tests)
 uv run pytest -v
 
 # 3. Direct OpenAI API mode (requires valid OPENAI_API_KEY)

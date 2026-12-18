@@ -15,6 +15,7 @@ artifacts/
 data/raw/
 data/videos/
 data/cache/
+data/uploads/
 models/*.task
 *.mp4
 *.mkv

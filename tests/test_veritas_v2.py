@@ -214,3 +214,34 @@ def test_calibration_preserves_intake_auto_abstain(tmp_path: Path) -> None:
     active_out = [p for p in out if p.clip_id != "spkD_1"]
     assert all(p.calibrated_prob is not None for p in active_out)
     assert sum(p.calibrated_prob > 0.5 for p in active_out if p.label == 1) >= 6
+
+
+def test_oof_calibration_stratified_group_prevents_base_rate_inversion() -> None:
+    """Large single-label speakers must not invert pooled OOF AUROC via unbalanced fold intercepts."""
+    import numpy as np
+    from sklearn.metrics import roc_auc_score
+
+    preds: list[ContenderPrediction] = []
+    # Create 25 speakers (10 clips each = 250 clips -> triggers 2-param Platt) with alternating single-label speakers
+    for spk_idx in range(25):
+        lbl = 1 if spk_idx < 12 else 0
+        for clip_j in range(10):
+            base = 0.62 if lbl == 1 else 0.38
+            jitter = ((spk_idx * 7 + clip_j * 3) % 11 - 5) * 0.015
+            preds.append(
+                ContenderPrediction(
+                    clip_id=f"s{spk_idx:02d}_c{clip_j}",
+                    contender_id="c4_veritas_v2_flagship",
+                    speaker_id=f"spk_{spk_idx:02d}",
+                    dataset="post_cutoff_2026_bluff",
+                    tier="tier_b_post_cutoff",
+                    label=lbl,  # type: ignore[arg-type]
+                    raw_score=round(min(0.95, max(0.05, base + jitter)), 4),
+                    intake_status="ELIGIBLE_WITH_BASELINE",
+                )
+            )
+    out = calibrate_predictions_out_of_fold(preds, alpha=0.20, abstain_margin=0.08, n_folds=5)
+    y = np.array([p.label for p in out])
+    raw = np.array([p.raw_score for p in out])
+    cal = np.array([float(p.calibrated_prob) for p in out])
+    assert roc_auc_score(y, cal) >= roc_auc_score(y, raw) - 0.03

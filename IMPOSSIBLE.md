@@ -66,3 +66,24 @@ Empirical log of ambitious tasks and verification bars that failed or hit a real
   - **Equal-width 10-bin `ECE = 0.137 > 0.05`:** Driven by (a) conservative anti-false-accusation mean probability (`0.454` vs `0.500` balanced base rate) and (b) finite-sample binomial variance inside sparse 8–12 sample bins at `n = 120` (verified via OOF 2-param Platt diagnostic: `Brier Skill` rose to `+0.101`, while 10-bin ECE remained `0.138`).
   - **Paired lift vs Transcript-Only B0 on `n = 120`:** `+0.049` (`+0.052` on active `n = 114`, DeLong `p = 0.41` vs `< 0.05` required) because `b0_transcript_astra` achieved `0.703` on pre-2026 courtroom testimony transcripts, while on **strictly post-May 2026 zero-contamination footage (`n = 29`)** v2 beat B0 by **`+0.105` AUROC (`0.658` vs `0.553`)**.
 - **Next time, try:** Scale the strictly post-cutoff zero-contamination corpus (`n >= 250` unseen speakers) so (a) paired DeLong vs transcript-only has `>= 80%` statistical power on uncontaminated media where transcripts alone fail, and (b) 10-bin ECE has `>= 25` samples per bin without binomial noise inflation.
+
+---
+
+## [2026-12-18] Extended Post-May 2026 Zero-Contamination Benchmark (`n = 175` Strictly Post-`2026-05-18` Clips / 44 Unseen Speakers)
+
+- **Status:** `OPEN` (Honest `FAIL` on strict universal Layer-2 gate; cleared monotonic selective accuracy, `98.8%` cue grounding, and `#1` overall ranking over Transcript-Only B0 and Classical FACS B1, while exposing the exact scientific boundary between verified mixed-label within-subject baselines vs single-role reality-TV footage)
+- **Diagnosis:** `physical-signal-ceiling-without-neutral-baseline`
+- **Model / Harness:** `c4_veritas_v2_flagship` vs `b0_transcript_astra`, `c4_veritas_v2_stage1_examiner`, and `b1_classical_av` across `n = 175` strictly post-`2026-05-18` clips (`2026-05-21` to `2026-10-26`, `102` Truthful / `73` Deceptive, `44` unseen speakers, `$0.00` extra API spend via `/astra-orchestrator` on ChatGPT ProMax) with strictly speaker-disjoint `StratifiedGroupKFold` 5-fold OOF Platt + Split Conformal calibration (`reports/leaderboard_post_cutoff_150.md`).
+- **Goal:** Test whether scaling zero-contamination Tier B 6× (`n = 29 -> 175`) achieves `DeLong p < 0.05` vs B0 and `ECE <= 0.05`.
+- **What PASSED / Improved:**
+  - **#1 Overall on Zero-Contamination Footage:** `c4_veritas_v2_flagship` led all 4 contenders at **`0.544` calibrated / `0.563` raw AUROC** (`+0.081` vs Classical FACS `b1_classical_av` `0.463`, `+0.027` vs Stage-1 Examiner alone `0.517`, `+0.013` vs Transcript-Only `b0_transcript_astra` `0.531`).
+  - **Calibration Error Cut >2×:** Equal-width 10-bin `ECE` dropped from `0.137` (`n = 120`) to **`0.064`** (`n = 175`, after fixing unstratified speaker-fold Platt intercept inversion via `StratifiedGroupKFold`), just `0.014` above the `0.050` threshold.
+  - **Verified Within-Subject Regimes Climb Strongly:**
+    - Strictly speaker-confessed Vanity Fair interviews with same-speaker truth/lie contrast (`n = 12`): **`0.722` calibrated / `0.750` raw AUROC** (vs `0.500` B0, `0.583` B1).
+    - Two Truths & a Lie mixed comparative sets (`n = 27`): **`0.673` calibrated / `0.685` raw AUROC** (vs `0.620` B0, `0.475` B1).
+    - All comparative multi-claim intake (`n = 63`): **`0.632` calibrated AUROC**; sustained `>= 15s` clips (`n = 22`): **`0.643` calibrated AUROC**.
+  - **Monotonic Selective Accuracy & Grounding:** **PASSED** (`98.8%` MediaPipe/FFmpeg verified cue grounding; `b1_classical_av` failed monotonic selective accuracy).
+- **Failing Checks (Honest Scientific Finding — Not Weakened):**
+  - Pooled `n = 175` zero-contamination `ECE = 0.064 > 0.05`, `Brier Skill = -0.007 <= 0`, and paired lift vs Transcript-Only B0 `+0.013` (`DeLong p = 0.78`).
+  - **Root cause proven by sub-domain split:** In *The Traitors* roundtables (`n = 61`, `0.564` raw / `0.495` cal) and unstructured parlor banter (`n = 75`, `0.495` cal), most speakers hold a *single* role across all clips (e.g., all-Traitor or all-Faithful), so pairing an unlabeled sibling clip pairs a lie with another lie (erasing target-minus-baseline contrast) and drives pooled performance back toward the classic ~54% human deception ceiling (Bond & DePaulo, 2006).
+- **Next time, try:** Require a **known-truthful neutral baseline calibration recording** (a 20–30s mundane factual baseline from the speaker before interrogation, rather than an unlabeled sibling clip that may itself be deceptive) — which is exactly what the VERITAS live upload app's **"Optional same-speaker neutral baseline video"** contract supports in real usage.

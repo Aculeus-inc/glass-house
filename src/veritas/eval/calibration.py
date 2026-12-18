@@ -15,6 +15,7 @@ import numpy as np
 from scipy.optimize import minimize
 from scipy.stats import norm
 from sklearn.metrics import brier_score_loss, roc_auc_score
+from sklearn.model_selection import StratifiedGroupKFold
 
 from veritas.schemas import ContenderPrediction, DecisionClass
 
@@ -161,8 +162,25 @@ def calibrate_predictions_out_of_fold(
             p.decision = "ABSTAIN"
         return predictions
 
-    # Deterministic speaker assignment to k folds
-    spk_to_fold = {spk: i % k for i, spk in enumerate(speakers)}
+    # Deterministic speaker-disjoint fold assignment stratified by class balance
+    # (prevents OOF Platt intercept inversion when large single-label speakers cluster in one fold).
+    y_valid = np.array([p.label for p in valid], dtype=int)
+    g_valid = np.array([p.speaker_id for p in valid])
+    class_counts = np.bincount(y_valid) if len(y_valid) else np.array([])
+    min_class = int(class_counts[class_counts > 0].min()) if np.any(class_counts > 0) else 0
+    k_strat = min(k, min_class)
+    if len(np.unique(y_valid)) >= 2 and k_strat >= 2:
+        sgkf = StratifiedGroupKFold(n_splits=k_strat)
+        fold_splits = list(sgkf.split(np.zeros(len(valid)), y_valid, g_valid))
+    else:
+        spk_to_fold = {spk: i % k for i, spk in enumerate(speakers)}
+        fold_splits = [
+            (
+                np.array([i for i, p in enumerate(valid) if spk_to_fold[p.speaker_id] != f], dtype=int),
+                np.array([i for i, p in enumerate(valid) if spk_to_fold[p.speaker_id] == f], dtype=int),
+            )
+            for f in range(k)
+        ]
 
     # Prefer logit_score blended with raw_score when logit_score exists
     def _base_score(pred: ContenderPrediction) -> float:
@@ -170,10 +188,10 @@ def calibrate_predictions_out_of_fold(
             return 0.5 * pred.raw_score + 0.5 * pred.logit_score
         return pred.raw_score
 
-    for fold_idx in range(k):
-        train_p = [p for p in valid if spk_to_fold[p.speaker_id] != fold_idx]
-        test_p = [p for p in valid if spk_to_fold[p.speaker_id] == fold_idx]
-        if not test_p:
+    for train_idx, test_idx in fold_splits:
+        train_p = [valid[i] for i in train_idx]
+        test_p = [valid[i] for i in test_idx]
+        if not test_p or not train_p:
             continue
         cal = PlattConformalCalibrator(alpha=alpha, abstain_margin=abstain_margin)
         cal.fit(
