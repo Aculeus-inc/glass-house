@@ -3,235 +3,225 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#F5F2EE">
-  <title>CalmTell · A second read on your video</title>
-  <meta name="description" content="Replay the moments when someone’s expression, voice or words change, and consider what else might explain them.">
+  <meta name="theme-color" content="#09090B">
+  <meta name="description" content="Replay the five seconds after a question lands. Compare changes in wording, voice and expression, then find the next question to ask.">
+  <title>FiveTell — Spot what shifts in five seconds.</title>
+  <link rel="canonical" href="https://fivetell.com/">
   <link rel="icon" href="/static/public/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Newsreader:wght@400&amp;display=swap">
   <link rel="stylesheet" href="/static/public/styles.css">
   <script defer src="/static/public/app.js"></script>
 </head>
 <body>
-  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
     <symbol id="chat" viewBox="3 3 34 34">
       <path d="M32.8377 17.282C33.2127 16.25 33.3072 15.218 33.2127 14.1875C33.1197 13.1571 32.7447 12.1251 32.2752 11.1876C31.4322 9.78209 30.2127 8.6571 28.8072 8.0001C27.3072 7.34461 25.7127 7.15711 24.1197 7.53211C23.3698 6.78212 22.5253 6.12512 21.5878 5.65713C20.6503 5.18913 19.5253 5.00013 18.4948 5.00013C16.8851 4.99074 15.3125 5.48246 13.9948 6.40712C12.6824 7.34311 11.7449 8.6571 11.2754 10.1571C10.1504 10.4376 9.21289 10.9071 8.27539 11.4696C7.4324 12.1251 6.77541 12.9696 6.21291 13.8126C5.36992 15.2195 5.08792 16.8125 5.27542 18.407C5.46399 19.9968 6.11605 21.496 7.1504 22.718C6.79608 23.7086 6.66795 24.7659 6.77541 25.8124C6.86991 26.8444 7.2449 27.8749 7.7129 28.8124C8.55739 30.2194 9.77538 31.3444 11.1824 31.9999C12.6824 32.6569 14.2753 32.8444 15.8698 32.4694C16.6198 33.2194 17.4628 33.8749 18.4003 34.3444C19.3378 34.8139 20.4628 34.9999 21.4948 34.9999C23.1043 35.0097 24.6769 34.5185 25.9947 33.5944C27.3072 32.6569 28.2447 31.3444 28.7127 29.8444C29.7719 29.6432 30.7682 29.1934 31.6197 28.5319C32.4627 27.8749 33.2127 27.1249 33.6822 26.1874C34.5251 24.7819 34.8071 23.1875 34.6196 21.5945C34.4322 20 33.8697 18.5015 32.8377 17.282ZM21.5878 33.0304C20.0878 33.0304 18.9628 32.5609 17.9323 31.7179C17.9323 31.7179 18.0253 31.6234 18.1198 31.6234L24.1197 28.1554C24.2862 28.0803 24.4196 27.9469 24.4947 27.7804C24.5698 27.636 24.6021 27.4731 24.5877 27.3109V18.875L27.1197 20.375V27.3124C27.1455 28.0547 27.0215 28.7945 26.755 29.4878C26.4885 30.181 26.085 30.8134 25.5687 31.3473C25.0523 31.8811 24.4337 32.3054 23.7497 32.5949C23.0658 32.8843 22.3305 33.0314 21.5878 33.0304ZM9.49488 27.8749C8.83789 26.7499 8.55739 25.4374 8.83789 24.125C8.83789 24.125 8.93239 24.2195 9.02539 24.2195L15.0253 27.6874C15.1693 27.7638 15.3325 27.7966 15.4948 27.7819C15.6823 27.7819 15.8698 27.7819 15.9628 27.6874L23.2753 23.4695V26.3749L17.1823 29.9374C16.5506 30.3042 15.8527 30.5427 15.1287 30.6393C14.4046 30.7358 13.6686 30.6884 12.9629 30.4999C11.4629 30.1249 10.2449 29.1874 9.49488 27.8749ZM7.9004 14.8445C8.56239 13.7234 9.58826 12.8627 10.8074 12.4056V19.532C10.8074 19.718 10.8074 19.907 10.9004 20C10.9755 20.1665 11.1089 20.2998 11.2754 20.375L18.5878 24.5944L16.0573 26.0944L10.0574 22.625C9.41842 22.2639 8.85742 21.7797 8.40684 21.2004C7.95627 20.6211 7.62506 19.9582 7.4324 19.25C7.05741 17.8445 7.1504 16.157 7.9004 14.8445ZM28.6197 19.625L21.3073 15.407L23.8377 13.9071L29.8377 17.375C30.7752 17.9375 31.5252 18.6875 31.9947 19.625C32.4642 20.5625 32.7447 21.5945 32.6502 22.7195C32.5603 23.7755 32.1699 24.7837 31.5252 25.6249C30.8697 26.4694 30.0252 27.1249 28.9947 27.4999V20.375C28.9947 20.1875 28.9947 20 28.9002 19.907C28.9002 19.907 28.8072 19.718 28.6197 19.625ZM31.1502 15.875C31.1502 15.875 31.0572 15.782 30.9627 15.782L24.9627 12.3126C24.7752 12.2196 24.6822 12.2196 24.4947 12.2196C24.3072 12.2196 24.1197 12.2196 24.0252 12.3126L16.7128 16.532V13.6251L22.8073 10.0626C23.7448 9.50009 24.7752 9.31259 25.9002 9.31259C26.9322 9.31259 27.9627 9.68759 28.9002 10.3446C29.7447 11.0001 30.4947 11.8446 30.8697 12.7821C31.2447 13.7196 31.3377 14.8445 31.1502 15.875ZM15.4003 21.125L12.8699 19.625V12.5946C12.8699 11.5626 13.1503 10.4376 13.7128 9.59459C14.2753 8.6571 15.1198 8.0001 16.0573 7.53211C17.0127 7.05249 18.0956 6.88812 19.1503 7.06261C20.1823 7.15711 21.2128 7.62511 22.0573 8.2821C22.0573 8.2821 21.9628 8.3751 21.8698 8.3751L15.8698 11.8446C15.7033 11.9197 15.57 12.0531 15.4948 12.2196C15.4003 12.4071 15.4003 12.5001 15.4003 12.6876V21.125ZM16.7128 18.125L19.9948 16.25L23.2753 18.125V21.875L19.9948 23.75L16.7128 21.875V18.125Z" fill="currentColor"/>
     </symbol>
-    <symbol id="cross" viewBox="0 0 24 24">
-      <path d="m6 6 12 12M6 18 18 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <symbol id="upload-icon" viewBox="0 0 24 24">
+      <path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/>
     </symbol>
-    <symbol id="film" viewBox="0 0 24 24">
-      <rect x="2" y="4" width="20" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="1.7"/>
-      <path d="M10 8.5v7l5.5-3.5Z" fill="currentColor"/>
+    <symbol id="copy-icon" viewBox="0 0 24 24">
+      <rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V5q0-2 2-2h11v1"/>
     </symbol>
+    <symbol id="play-icon" viewBox="0 0 16 16">
+      <path d="M4 2.5 13 8l-9 5.5Z" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="close-icon" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
   </svg>
-  <header class="wrap">
-    <a class="brand" href="/" aria-label="CalmTell home">
-      <svg viewBox="0 0 147 32" width="147" height="32" aria-hidden="true">
-        <g fill="none" stroke-width="4.2" stroke-linecap="round">
-    <path stroke="#04535E" d="M10.4 26.8A12.2 12.2 0 1 1 26.8 10.4Q22 5.6 15.3 7.7"/>
-    <path stroke="#1F2421" d="M21.6 5.2A12.2 12.2 0 1 1 5.2 21.6Q10 26.4 16.7 24.3"/>
-  </g>
-  <circle cx="16" cy="16" r="3.5" fill="#C99D66"/>
-        <g fill="none" stroke="#1F2421" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M57 10a9.5 9.5 0 1 0 0 12M72.5 12v13m0-6.5a6.4 6.4 0 1 1-12.8 0 6.4 6.4 0 1 1 12.8 0ZM78 6v19M84 12v13m0-7.5c0-7.6 10-7.6 10 0V25m0-7.5c0-7.6 10-7.6 10 0V25M107 7h15m-7.5 0v18M133 22.5a6.6 6.6 0 1 1 1-4.5h-12M139 6v19m5-19v19"/>
-  </g>
-      </svg>
-    </a>
-    <button class="icon-button" id="menu" aria-controls="links" aria-expanded="false" aria-label="Menu">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-    </button>
-    <nav id="links" aria-label="Main">
-      <a href="#samples">Samples</a><a href="#how">How it works</a><a href="/research">Accuracy</a>
-    </nav>
-    <button id="account" class="chat-button" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#chat"/></svg><span>Continue with ChatGPT</span></button>
-  </header>
-  <main>
-    <div class="wrap opening">
-      <div class="intro">
-        <h1>Upload a video for a <span>second read</span> on how someone comes across.</h1>
-        <p>See the exact moments where expression, voice, and wording shift, alongside plain reasons those same moments could simply be nerves.</p>
-        <svg class="strip" aria-hidden="true" viewBox="0 0 346 101" fill="none">
-          <defs>
-            <clipPath id="frame"><rect width="106" height="80" rx="5"/></clipPath>
-            <g id="portrait">
-              <path fill="#34362D" d="M22 73C3 59 20 44 18 33S29 6 42 8Q65-6 77 12C91 13 88 28 91 33Q111 63 82 73Z"/>
-              <path fill="#D8986D" d="m43 44-4 22 23 5 1-19Z"/>
-              <path fill="#965539" d="M42 47q5 15 20 16l1-12Z"/>
-              <path fill="#ECAF82" d="M33 36q13-1 18-21 12 16 27 14 6 26-12 29-18 3-29-15c-12 0-12-15-4-11Z"/>
-              <path stroke="#774432" stroke-width="1.5" stroke-linecap="round" d="m63 34 3 7-4 1M31 36l3 3"/>
-              <circle cx="33" cy="44" r="3" fill="#F9D492"/>
-              <path fill="#12585C" d="M6 88q0-21 33-27 7 13 24 2 26 4 31 25Z"/>
-              <path stroke="#83ABA0" stroke-width="2" d="M35 62q12 20 33 2"/>
-            </g>
-            <path id="eyes" d="M49 35h.1M71 35h.1" stroke="#302B24" stroke-width="3.6" stroke-linecap="round"/>
-          </defs>
-          <g stroke="#B9AB95" stroke-dasharray="5 5" stroke-width="3"><path d="M1 4h344M1 97h344"/></g>
-          <g stroke="#482F21" stroke-width="2" stroke-linecap="round">
-            <g transform="translate(0 10)" clip-path="url(#frame)">
-              <rect width="106" height="80" fill="#E8D5B6" stroke="none"/>
-              <g transform="rotate(-5 55 50)"><use href="#portrait" stroke="none"/><use href="#eyes"/>
-                <path d="M43 30q5-3 10-1m14 0q4-2 8 0M56 47q6 3 12-1"/></g>
-            </g>
-            <g transform="translate(120 10)" clip-path="url(#frame)">
-              <rect width="106" height="80" fill="#D4DFD7" stroke="none"/>
-              <use href="#portrait" stroke="none"/><path d="M43 29q5 1 10-2m14 0q5 3 8 2M46 35q4 3 7 0m15 0q3 3 6 0M57 48l9-1"/>
-            </g>
-            <g transform="translate(240 10)" clip-path="url(#frame)">
-              <rect width="106" height="80" fill="#E9D4BF" stroke="none"/>
-              <g transform="rotate(6 55 50)"><use href="#portrait" stroke="none"/><use href="#eyes"/>
-                <path d="M43 29q4-5 10-3m14 2q4-3 9 0"/><path d="M54 46q8 5 16-1-6 14-16 1Z" fill="#FFF9F1" stroke-width="1.5"/></g>
-            </g>
-          </g>
-        </svg>
-      </div>
-      <form id="studio" class="paper" aria-label="Video upload">
-        <fieldset id="inputs">
-          <div id="main-slot" class="slot">
-            <input type="file" name="video" accept=".mp4,.mov,.webm" hidden>
-            <button class="drop" type="button">
-              <svg width="68" height="52" viewBox="0 0 68 52" aria-hidden="true" fill="none">
-                <rect x="15" y="3" width="42" height="33" rx="7" transform="rotate(10 15 3)" fill="#EAD6B9"/>
-                <rect x="6" y="14" width="43" height="32" rx="7" transform="rotate(-6 6 14)" fill="white" stroke="currentColor" stroke-width="2"/>
-                <path d="m24 21 1 13 11-8Z" fill="currentColor"/>
-                <circle cx="51" cy="37" r="14" fill="#04535E"/>
-                <path d="M51 43V31m-5 5 5-5 5 5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-              <strong>Drop your video here</strong>
-              <span>MP4, MOV, or WebM up to 150 MB</span>
-              <span class="pick">Choose a video</span>
-            </button>
-            <div class="selection" hidden></div>
-          </div>
-          <details id="compare">
-            <summary>Add a 15-second normal-talking clip of the same person (optional, makes the read much sharper)</summary>
-            <p>A short clip of them chatting casually helps separate their everyday habits from real shifts.</p>
-            <div id="extra-slot" class="slot">
-              <input type="file" name="baseline_video" accept=".mp4,.mov,.webm" hidden>
-              <button class="drop" type="button"><span class="pick">Choose baseline clip</span> or drop it here</button>
-              <div class="selection" hidden></div>
-            </div>
-          </details>
-          <input id="notes" name="notes" type="text" aria-label="What's happening in this clip? (optional)" placeholder="What's happening in this clip? (optional)" maxlength="1000">
-        </fieldset>
-        <p id="problem" role="alert"></p>
-        <div id="actions" class="row">
-          <button id="analyze" type="submit" class="primary" disabled>Analyze video</button>
-          <div id="billing">Sign in with ChatGPT or add an API key to run your own videos <button type="button" class="link">Connect</button></div>
-        </div>
-        <div id="working" hidden>
-          <div class="row"><span id="stage" role="status"></span><button type="button" id="cancel" class="link">Cancel</button></div>
-          <progress id="progress" max="100" aria-label="Video read progress"></progress>
-        </div>
-        <div id="limit" class="amber" role="alert" hidden>
-          <h2>Usage limit reached</h2>
-          <div class="row"><a class="primary" href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener">Manage usage</a>
-            <button type="button" class="link" id="switch-key">Use an OpenAI API key instead</button></div>
-        </div>
-        <div class="row" id="saved" hidden>
-          <button type="button" class="link" id="return-read">View my read</button>
-          <button type="button" class="link" id="delete">Delete my video</button>
-        </div>
-      </form>
+  <header>
+    <div class="wrap mast">
+      <a class="brand" href="/" aria-label="FiveTell home"><img src="/static/public/logo.svg" width="130" height="32" alt="FiveTell"></a>
+      <button id="menu" aria-expanded="false" aria-controls="navigation" aria-label="Menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg>
+      </button>
+      <nav id="navigation" aria-label="Main">
+        <a href="#room">Screening room</a>
+        <a href="#how">How it works</a>
+        <a href="/research">Research</a>
+      </nav>
+      <button id="account" aria-haspopup="dialog">
+        <svg aria-hidden="true"><use href="#chat"/></svg><span>Continue with ChatGPT</span>
+      </button>
     </div>
-    <section id="read" class="wrap" tabindex="-1" aria-labelledby="read-title" hidden>
-      <div class="row section-header">
-        <h2 id="read-title"></h2>
-        <span id="sample-tag" class="pill">Sample clip</span>
-        <button id="clear" class="secondary"></button>
-      </div>
-      <div class="read-grid">
+  </header>
+  <main class="wrap">
+    <section id="room" aria-labelledby="headline">
+      <div class="intro">
         <div>
-          <video id="player" controls playsinline preload="metadata" aria-label="Selected video"></video>
-          <p id="media-note" role="status"></p>
-          <div id="timeline" role="group" aria-label="Jump to a moment"></div>
-          <div class="row times"><time id="elapsed">0:00</time><time id="duration"></time></div>
+          <h1 id="headline">Spot what shifts in five seconds.</h1>
+          <p>Drop any interview, pitch, or conversation to see where an answer drifts—and the exact follow-up question to ask next.</p>
         </div>
-        <div>
-          <div id="verdict">
-            <div class="row"><h3 id="verdict-label"></h3><span id="confidence" class="pill"></span></div>
-            <p id="summary"></p>
+        <div class="mode">
+          <div class="switcher" role="group" aria-label="Choose a video">
+            <button id="explore" aria-pressed="true" aria-controls="screen">Explore live clips</button>
+            <button id="upload" aria-pressed="false" aria-controls="intake" aria-label="Analyze a video" class="primary">
+              <svg aria-hidden="true"><use href="#upload-icon"/></svg>Analyze your video
+            </button>
           </div>
-          <div class="amber" id="hold" hidden>
-            <p id="reason"></p>
-            <div class="row"><button id="add-clip" class="secondary">Add a normal-talking clip</button>
-              <button id="force" class="link">Run full check anyway</button></div>
+          <div class="hint">or drop an MP4 anywhere on the stage</div>
+        </div>
+      </div>
+      <div class="stage" id="stage">
+        <div id="screen">
+          <div class="media">
+            <div class="monitor">
+              <video id="player" controls preload="metadata" playsinline aria-label="Screening room video"></video>
+              <div class="overlay">
+                <span id="clip-title">Loading clips…</span>
+                <span class="clock" dir="ltr"><span id="elapsed">0:00</span> / <span id="duration">0:00</span></span>
+              </div>
+            </div>
+            <div id="media-note" role="status"></div>
+            <nav id="timeline" aria-label="Jump to a moment in the video" dir="ltr">
+              <div class="ruler" id="ruler"></div>
+              <span class="track-label"><i class="window-key"></i>5s window</span><div id="windows" class="track"></div>
+              <span class="track-label"><i class="word-key"></i>Wording</span><div id="wording" class="track"></div>
+              <span class="track-label"><i class="voice-key"></i>Voice &amp; face</span><div id="voice" class="track"></div>
+              <div class="cursor" aria-hidden="true"><i id="playhead"></i></div>
+            </nav>
+            <nav id="samples" aria-label="Sample clips"></nav>
           </div>
-          <h3 id="watch">Moments to watch</h3>
-          <div id="moments"></div>
+          <aside aria-label="Clip analysis">
+            <div class="overview">
+              <div class="row"><strong id="verdict">Waiting for a clip</strong><span id="confidence"></span></div>
+              <div id="directness"></div>
+            </div>
+            <div id="tabs" role="tablist" aria-label="Clip details">
+              <button id="tab-breakdown" role="tab" aria-controls="breakdown" aria-selected="true">Breakdown</button>
+              <button id="tab-questions" role="tab" aria-controls="questions" aria-selected="false" tabindex="-1">Follow-ups</button>
+              <button id="tab-record" role="tab" aria-controls="record" aria-selected="false" tabindex="-1">On record</button>
+            </div>
+            <div class="panels">
+              <div role="tabpanel" id="breakdown" aria-labelledby="tab-breakdown" tabindex="0">
+                <h2 id="cluster-title">5-second clusters</h2>
+                <div id="clusters"></div>
+                <div id="balance"></div>
+                <div id="short" hidden>
+                  <p id="reason"></p>
+                  <div class="row">
+                    <button id="compare-again" class="secondary">Add a comparison clip</button>
+                    <button id="force" class="secondary" hidden>Run full check anyway</button>
+                  </div>
+                </div>
+              </div>
+              <div role="tabpanel" id="questions" aria-labelledby="tab-questions" tabindex="0" hidden>
+                <h2>Next questions to ask</h2>
+                <div id="prompts"></div>
+              </div>
+              <div role="tabpanel" id="record" aria-labelledby="tab-record" tabindex="0" hidden>
+                <h2>On the timeline</h2>
+                <div id="moments"></div>
+                <div id="claims"></div>
+              </div>
+            </div>
+          </aside>
+        </div>
+        <div id="intake" hidden>
+          <form id="studio">
+            <h2>Analyze a video</h2>
+            <fieldset id="inputs">
+              <label class="drop" id="main-slot">
+                <input type="file" id="video" name="video" accept=".mp4,.mov,.webm" aria-label="Choose your video">
+                <svg aria-hidden="true"><use href="#upload-icon"/></svg>
+                <strong>Drop your video here or choose a file</strong>
+                <span>MP4, MOV, or WebM up to 150 MB</span>
+              </label>
+              <label for="question">What question were they answering? <span>(optional — anchors the 5-second window)</span></label>
+              <input id="question" name="question_context" type="text" autocomplete="off" placeholder="What happened next?">
+              <label class="comparison">
+                <input type="checkbox" role="switch" id="compare" aria-controls="extra-slot">
+                Compare against a 15-second normal-talking clip of the same person (optional)
+              </label>
+              <label class="drop" id="extra-slot" hidden>
+                <input type="file" id="baseline" name="baseline_video" accept=".mp4,.mov,.webm" aria-label="Choose comparison video">
+                <strong>Drop a comparison clip or choose a file</strong>
+                <span>MP4, MOV, or WebM up to 150 MB</span>
+              </label>
+            </fieldset>
+            <p class="notice">Only share videos you have permission to use. Analysis uses your OpenAI account. Delete uploads here before signing out.</p>
+            <div id="actions" class="row">
+              <button class="primary" id="analyze" disabled>Analyze video</button>
+              <span id="billing"></span>
+            </div>
+            <div id="working" hidden>
+              <div class="row"><span role="status" id="progress-label"></span><button class="secondary" type="button" id="cancel">Cancel</button></div>
+              <progress id="progress" max="100" aria-labelledby="progress-label"></progress>
+            </div>
+            <p id="problem" role="alert"></p>
+            <div id="limit" hidden>
+              <p>Usage limit reached. Check your plan or switch to an API key to try again.</p>
+              <div class="row">
+                <a href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener">Manage usage</a>
+                <button id="switch-key" type="button" class="secondary">Use an API key</button>
+              </div>
+            </div>
+          </form>
+          <section id="history" aria-labelledby="history-title">
+            <h2 id="history-title">Your session clips</h2>
+            <div id="jobs" aria-live="polite"></div>
+          </section>
         </div>
       </div>
-      <div class="pair">
-        <div class="paper"><h3>What stood out</h3><ul id="stood"></ul></div>
-        <div class="paper"><h3>Why it could just be nerves</h3><ul id="nerves"></ul></div>
-      </div>
-      <p id="tip"></p>
     </section>
-    <section id="samples" class="wrap">
-      <div class="row section-header"><h2>Try it on a real clip first</h2><p>No sign-in needed</p></div>
-      <div id="choices" aria-live="polite">Loading clips…</div>
-    </section>
-    <section id="how">
-      <div class="wrap explain">
-        <div><h2>How a read works</h2>
-          <p>Watch for a change in expression, a quicker pace or higher pitch, or a shift in the words someone chooses.</p>
-          <p>Maybe they always pause before a name. A 15-second clip of them chatting gives you a way to see which habits are familiar and which moments stand out.</p>
-        </div>
-        <ol aria-label="Comparing two clips">
-          <li><svg viewBox="0 0 80 56" aria-hidden="true"><use href="#film" width="80" height="56"/></svg>Normal clip</li>
-          <li><svg viewBox="0 0 80 56" aria-hidden="true"><use href="#film" width="80" height="56"/><path d="M22 52h36m-9-3v6" stroke="currentColor" stroke-width="2"/></svg>Target clip</li>
-          <li><svg viewBox="0 0 80 56" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="14" y="6" width="52" height="44" rx="6"/><path d="M40 15v26m-18-21h11m-11 8h11m-11 8h6m19-16h11m-11 8h11m-11 8h6"/></svg>Balanced read</li>
-        </ol>
-      </div>
-    </section>
-    <section class="wrap privacy">
-      <h2>Privacy and fair use</h2>
-      <div class="pair">
-        <div><h3>Your videos stay yours</h3>
-          <p>Only share clips you have permission to use. Reads use your OpenAI account with storage turned off for the response. CalmTell never uses your videos to train AI. Delete your upload in one click before you leave.</p>
-        </div>
-        <div><h3>Built for curiosity, not verdicts</h3>
-          <p>Use a read for communication coaching, interview prep, storytelling, podcasts or social deduction games. A shift can’t prove a lie. Never use a read in court, for legal decisions, hiring, HR screening or school grading.</p>
-        </div>
-      </div>
+    <section id="how" aria-labelledby="method">
+      <h2 id="method">How the five-second read works</h2>
+      <ol>
+        <li><h3>Anchor the question</h3><p>Mark the moment a tough question lands or someone makes a claim.</p></li>
+        <li><h3>Require a cluster</h3><p>One nervous twitch means little on its own. We look for two or more shifts in wording, voice or expression within five seconds.</p></li>
+        <li><h3>Know what to ask next</h3><p>Pair each flagged moment with an innocent explanation and a follow-up question that gets to the detail you need.</p></li>
+      </ol>
     </section>
   </main>
   <footer class="wrap">
-    <a href="/"><img width="110" height="24" src="/static/public/logo.svg" alt="CalmTell"></a>
-    <span>Privacy-first video reflection</span><a href="/research">Research &amp; accuracy</a>
+    <span>For reflection and interview prep — never a lie detector or legal verdict</span>
+    <a href="/research">Research &amp; benchmarks</a>
+    <a href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener">Manage OpenAI usage</a>
   </footer>
   <dialog id="connect" aria-labelledby="connect-title">
-    <button class="close icon-button" aria-label="Close"><svg aria-hidden="true"><use href="#cross"/></svg></button>
-    <h2 id="connect-title">Connect your OpenAI account</h2>
+    <div class="row">
+      <h2 id="connect-title">OpenAI account</h2>
+      <button class="close" aria-label="Close"><svg aria-hidden="true"><use href="#close-icon"/></svg></button>
+    </div>
     <div id="profile" hidden>
       <p id="identity"></p>
-      <p id="before-logout" hidden>Want to delete your video? Do that before disconnecting. You may lose access to it when you sign out.</p>
-      <a class="usage" href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener">Manage usage in ChatGPT</a>
-      <div class="row"><button id="switch" class="link">Switch account</button><button id="logout" class="secondary">Disconnect account</button></div>
+      <a href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener">Manage usage</a>
+      <p>Delete any uploads you no longer need before signing out. You may lose access to them.</p>
+      <div class="row"><button id="switch" class="secondary">Switch account</button><button id="logout">Sign out</button></div>
     </div>
     <div id="methods">
       <div id="plan">
-        <p>Run video reads using your existing ChatGPT Plus or Pro plan. CalmTell never sees your chats and never charges you.</p>
-        <button id="oauth" class="chat-button"><svg aria-hidden="true"><use href="#chat"/></svg>Continue with ChatGPT</button>
+        <p>Use your ChatGPT plan for video analysis.</p>
+        <button id="oauth"><svg aria-hidden="true"><use href="#chat"/></svg>Continue with ChatGPT</button>
       </div>
-      <p id="pending" hidden>We’re waiting for OpenAI to bring ChatGPT sign-in to partner sites like ours. You can use an API key here today or connect ChatGPT on a local install.</p>
-      <form id="key-form" autocomplete="off" method="post">
-        <label for="key">Use your own OpenAI API key</label>
-        <p>Held in memory for your active browser session only. Never saved to disk.</p>
-        <div class="row"><input type="password" id="key" placeholder="sk-..." required autocomplete="off" spellcheck="false"><button class="primary">Connect key</button></div>
+      <p id="pending" hidden>ChatGPT sign-in is unavailable here. You can still connect with an OpenAI API key.</p>
+      <form id="key-form" method="post" autocomplete="off">
+        <label for="key">Use an OpenAI API key</label>
+        <p>This browser session only. Your key stays in memory and is never saved to disk. API charges may apply.</p>
+        <div class="row">
+          <input id="key" type="password" autocomplete="off" required spellcheck="false" placeholder="sk-...">
+          <button class="secondary">Connect key</button>
+        </div>
       </form>
-      <button id="local" class="secondary" hidden>Use local ChatGPT / Codex desktop</button>
+      <button id="local" class="secondary" hidden>Use local ChatGPT desktop</button>
     </div>
     <p id="account-error" role="alert"></p>
   </dialog>
   <dialog id="welcome" aria-labelledby="welcome-title">
-    <svg width="46" height="46" aria-hidden="true"><use href="#chat"/></svg>
     <h2 id="welcome-title">You're using your ChatGPT plan</h2>
-    <p>Eligible video reads use your ChatGPT plan, and you can manage your usage in ChatGPT settings.</p>
-    <a class="usage" href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener">Manage usage in ChatGPT</a>
+    <p>Video analysis counts toward your plan. You can check your remaining usage in ChatGPT.</p>
+    <a href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener">Manage usage</a>
     <p id="welcome-error" role="alert"></p>
     <button id="confirm" class="primary" autofocus>Got it</button>
+  </dialog>
+  <dialog id="remove" aria-labelledby="remove-title">
+    <h2 id="remove-title">Delete this clip?</h2>
+    <p id="remove-message"></p>
+    <div class="row">
+      <button id="keep" class="secondary" autofocus>Keep clip</button>
+      <button id="delete">Delete clip</button>
+    </div>
   </dialog>
   <div id="toast" role="status"></div>
 </body>

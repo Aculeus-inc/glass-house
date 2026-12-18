@@ -901,6 +901,27 @@ function neutralV3(data) {
   </section>`;
 }
 
+function tbaV4(data) {
+  if (!data || !Array.isArray(data.contenders)) return '';
+  const c = data.cohort || {};
+  const diag = data.tba_cluster_diagnostics || {};
+  const lead = data.contenders[0];
+  return `<section class="block"><h2>VERITAS v4 · TBA 5-Second Stimulus-Cluster Controlled A/B · ${mono(c.n_clips || 53)} clips</h2>
+    <p class="finding">Controlled ablation on the exact same strictly post-${escapeHTML(data.cutoff_date || '2026-05-18')} <em>The Traitors</em> Roundtable clips (${mono(c.n_traitor_lies)} Traitor lies / ${mono(c.n_faithful_truths)} Faithful truths). Forcing question-anchored verbal evasion scoring onto short edited monologues without an audible interviewer question dropped AUROC to ${mono(number(lead?.auroc_calibrated))} (${mono('0.546')} on clips ≥10s vs ${mono('0.448')} on clips &lt;10s; ${mono(percent(lead?.cue_grounding_rate))} grounded), while direct <code>Convincing</code>-style flags hit ${mono('69.2%')} precision (${mono(diag.convincing_lies)} lies / ${mono(diag.convincing_truths)} truths) and 5s clusters fired on ${mono(diag.lies_with_cluster)}/30 lies vs ${mono(diag.truths_with_cluster)}/23 truths. This proves empirically why FiveTell gates TBA 5-second scoring strictly on real Q→A stimulus turns and falls back to direct audiovisual baseline scoring (${mono('0.615')} AUROC) on questionless monologues.</p>
+    ${table(['Contender', 'Raw AUROC', 'Cal AUROC', 'ECE', 'Brier skill', 'Grounding', 'CA S04 Raw', 'AU S03 Raw'],
+      data.contenders.map(r => [
+        escapeHTML(r.display_name || r.contender_id),
+        mono(number(r.auroc_raw)),
+        mono(number(r.auroc_calibrated)),
+        mono(number(r.ece)),
+        mono(signed(r.brier_skill)),
+        r.cue_grounding_rate != null ? mono(percent(r.cue_grounding_rate)) : '—',
+        mono(number(r.canada_s04_raw_auroc)),
+        mono(number(r.australia_s03_raw_auroc)),
+      ]))}
+  </section>`;
+}
+
 function archive(lb) {
   const triplet = lb.within_subject_triplet_probe;
   const duration = Object.entries(lb.stratified_duration_breakdown || {});
@@ -932,6 +953,7 @@ async function loadBenchmark() {
     const lb = await api('leaderboard');
     const cohort = lb.v2_flagship_120;
     target.innerHTML = (cohort ? primary(cohort) : '<h1>Benchmark &amp; Gate</h1><p>No paired benchmark available.</p>')
+      + tbaV4(lb.v4_tba_cluster)
       + neutralV3(lb.v3_neutral_baseline)
       + extended(lb.post_cutoff_extended) + archive(lb);
     if (cohort) {

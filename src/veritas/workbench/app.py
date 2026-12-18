@@ -29,7 +29,6 @@ from veritas.config import (
     PROJECT_ROOT,
     REPORTS_DIR,
 )
-from veritas.contenders.c4_veritas_v2 import CONTENDER_ID
 from veritas.eval.datasets import load_all_manifests
 from veritas.schemas import ClipRecord
 from veritas.workbench.consumer import build_curated_samples, sample_id, translate_prediction_to_consumer_read
@@ -77,7 +76,7 @@ def create_app(
             origin = request.headers.get("origin")
             if ((origin and origin != str(request.base_url).rstrip("/"))
                     or request.headers.get("sec-fetch-site") == "cross-site"):
-                return JSONResponse({"detail": "Open CalmTell to continue."}, 403)
+                return JSONResponse({"detail": "Open FiveTell to continue."}, 403)
         response = await call_next(request)
         if hasattr(request.state, "session_id"):
             sid = request.state.session_id
@@ -209,8 +208,10 @@ def create_app(
     def _ordered_contenders(uploads: dict) -> list[str]:
         preds_dir = reports_dir / "predictions"
         raw = sorted(p.stem for p in preds_dir.glob("*.json"))
-        if uploads and CONTENDER_ID not in raw:
-            raw.append(CONTENDER_ID)
+        for record in uploads.values():
+            prediction = record["prediction"]
+            if prediction and prediction["contender_id"] not in raw:
+                raw.append(prediction["contender_id"])
         priority = [
             "c4_veritas_v2_flagship",
             "b0_transcript_astra_v2_120",
@@ -225,14 +226,37 @@ def create_app(
         order = {k: i for i, k in enumerate(priority)}
         return sorted(raw, key=lambda name: (order.get(name, 999), name))
 
+    _samples_cache: list[dict] | None = None
+
+    def _curated_samples() -> list[dict]:
+        nonlocal _samples_cache
+        if _samples_cache is None:
+            predictions = {}
+            for name in sorted(_ordered_contenders({}), key=lambda n: not n.startswith("c4_veritas_v2")):
+                for cid, pred in _load_predictions(name).items():
+                    if pred.get("decision") and not pred.get("refused") and not pred.get("error"):
+                        predictions.setdefault(cid, pred)
+            _samples_cache = build_curated_samples(
+                _load_clips_map({}), predictions, artifacts_dir, reports_dir=reports_dir
+            )
+        return _samples_cache
+
     @app.get("/", response_class=HTMLResponse)
-    def index() -> HTMLResponse:
+    def index(request: Request) -> HTMLResponse:
         public = STATIC_DIR / "public" / "index.html"
         if not public.is_file():
             return research()
         html = public.read_text(encoding="utf-8")
+        if "</head>" not in html:
+            return HTMLResponse(html)
         alternate = '<link rel="alternate" href="/research" title="VERITAS Forensic Workbench">'
-        return HTMLResponse(html.replace("</head>", alternate + "\n</head>", 1))
+        safe_samples = json.dumps(_curated_samples(), ensure_ascii=False).replace("</", "<\\/")
+        safe_auth = json.dumps(auth_status(request), ensure_ascii=False).replace("</", "<\\/")
+        hydration = (
+            f'<script id="initial-samples" type="application/json">{safe_samples}</script>\n'
+            f'<script id="initial-auth" type="application/json">{safe_auth}</script>'
+        )
+        return HTMLResponse(html.replace("</head>", f"{alternate}\n{hydration}\n</head>", 1))
 
     @app.get("/research", response_class=HTMLResponse)
     def research() -> HTMLResponse:
@@ -243,12 +267,7 @@ def create_app(
 
     @app.get("/api/samples")
     def samples() -> list[dict]:
-        predictions = {}
-        for name in sorted(_ordered_contenders({}), key=lambda n: not n.startswith("c4_veritas_v2")):
-            for cid, pred in _load_predictions(name).items():
-                if pred.get("decision") and not pred.get("refused") and not pred.get("error"):
-                    predictions.setdefault(cid, pred)
-        return build_curated_samples(_load_clips_map({}), predictions, artifacts_dir)
+        return _curated_samples()
 
     @app.get("/api/status")
     def get_status(request: Request) -> dict[str, Any]:
@@ -281,6 +300,7 @@ def create_app(
         domain: str = Form("interview_statement"),
         speaker_label: str = Form("uploaded_speaker"),
         notes: str = Form(""),
+        question_context: str = Form(""),
         analysis_mode: str = Form("auto"),
         model: str = Form(ASTRA_MODEL_ID),
     ) -> dict:
@@ -310,7 +330,7 @@ def create_app(
                     }, 401)
         try:
             return jobs.submit(video, baseline_video, domain, speaker_label, notes, analysis_mode,
-                               runner_fn=runner, owner=job_owner)
+                               question_context=question_context, runner_fn=runner, owner=job_owner)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -454,7 +474,7 @@ def create_app(
         record = uploads.get(clip_id)
         if record:
             if record["prediction"]:
-                all_contender_preds[CONTENDER_ID] = record["prediction"]
+                all_contender_preds[record["prediction"]["contender_id"]] = record["prediction"]
         elif preds_dir.exists():
             for pfile in sorted(preds_dir.glob("*.json")):
                 pmap = _load_predictions(pfile.stem)
@@ -514,7 +534,7 @@ def create_app(
             "clip": clip_data,
             "prediction": selected_pred,
             "consumer_read": translate_prediction_to_consumer_read(
-                clip_data, selected_pred, telemetry, bool(ref_ids), artifacts_dir=artifacts_dir,
+                clip_data, selected_pred, telemetry, bool(ref_ids), artifacts_dir=artifacts_dir, reports_dir=reports_dir,
             ) if selected_pred else None,
             "available_predictions": [c["contender_id"] for c in contender_comparison],
             "contender_comparison": contender_comparison,

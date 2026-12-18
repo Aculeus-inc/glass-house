@@ -26,7 +26,7 @@ MANAGE_USAGE_URL = "https://chatgpt.com/settings/usage"
 PLAN_SCOPE = "chatgpt.tokens.use.direct"
 SCOPES = "openid profile email offline_access resource.invoke " + PLAN_SCOPE
 DYNAMIC = "dynamic_agent_client"
-COOKIE = "calmtell_session"
+COOKIE = "fivetell_session"
 _INSTALL_LOCK = RLock()
 
 
@@ -119,7 +119,7 @@ class Session:
 
 class OpenAIOAuth:
     def __init__(self, config_dir: Path | None = None, transport: httpx.BaseTransport | None = None):
-        self.directory = config_dir or Path(os.getenv("LOCALAPPDATA") or Path.home() / ".config") / "calmtell"
+        self.directory = config_dir or Path(os.getenv("LOCALAPPDATA") or Path.home() / ".config") / "fivetell"
         self.transport = transport
         self.client_id = os.getenv("OPENAI_OAUTH_CLIENT_ID")
         self.redirect = os.getenv("OPENAI_OAUTH_REDIRECT_URI")
@@ -190,7 +190,7 @@ class OpenAIOAuth:
                 redirect = f"http://127.0.0.1:{port}/auth/callback"
                 extra["ext_agent_host_id"] = registration["ext_agent_host_id"]
                 if client_id == DYNAMIC:
-                    extra["agent_name_hint"] = "CalmTell"
+                    extra["agent_name_hint"] = "FiveTell"
             # Do not retain ID tokens or put them in the browser's start response.
             if client_id == session.client_id and session.email:
                 extra["login_hint"] = session.email

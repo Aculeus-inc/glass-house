@@ -3,15 +3,20 @@
 from __future__ import annotations
 
 import hashlib
+import json
+import math
 import re
+from collections import deque
 from pathlib import Path
 from urllib.parse import quote
 
-from veritas.config import ARTIFACTS_DIR
+from veritas.config import ARTIFACTS_DIR, REPORTS_DIR
+from veritas.contenders.c6_veritas_v4_tba import CONTENDER_ID
 
 _INTERNAL = re.compile(
     r"auroc|ece|platt|facs|delong|tier[ _][abc]|contender|conformal|promax|telemetry|brier|oof|"
     r"au\d+|c4_veritas_v2|abstain|deceptive|truthful|[<>_]|"
+    r"\b(?:tba|veritas|stimulus|multimodal|autonomic|elicitation|verifiability|latency|grooming)\b|"
     r"\b(?:hz|rms|f0|sd|fps|ms|z-score|logit|calibrat\w*|kinematic\w*|prosod\w*|"
     r"cross.modal|within.subject|baseline|jitter|blendshape\w*|arousal|cognitive load|"
     r"duchenne|deception|veracity|signal|leakage|prosecution|adjudicat\w*|deltas?|"
@@ -20,7 +25,7 @@ _INTERNAL = re.compile(
 )
 _VERDICTS = {
     "DECEPTIVE": ("closer_look", "Worth a closer look"),
-    "TRUTHFUL": ("consistent", "Looks consistent"),
+    "TRUTHFUL": ("consistent", "Direct & consistent"),
     "ABSTAIN": ("too_close", "Too close to call"),
 }
 _CHANNELS = {"visual": "Expression", "facial": "Expression", "acoustic": "Voice",
@@ -42,6 +47,208 @@ _GUIDES = {
     "Timing": ("Follow the timing", "Notice how the words and pauses fit together.",
                "A pause can give someone time to remember a detail."),
 }
+
+
+def _question(question, why, straight, evasive):
+    return {"question": question, "why_it_works": why, "straight_answer_looks_like": straight,
+            "evasive_answer_looks_like": evasive}
+
+
+_SAMPLE_READS = {
+    "bol_ep01_s00_lie": (
+        "Mixed", "A quick answer, then a restart",
+        "She names a toaster oven, laughs and starts to describe the box again.",
+        ["She says the box holds a toaster oven."], ["Which part of the object looked like an oven."],
+        [
+            _question("What did you see first when you opened the box?", "It pins the first guess to a visible detail.",
+                      "Names a shape or color we can see.", "Repeats the name without describing the object."),
+            _question("What did you mean by ‘toaster oven’?", "It leaves room for a joke or a first impression.",
+                      "Explains the comparison or the joke.", "Changes the subject to the other player’s guess."),
+        ],
+    ),
+    "pc26_adapt_ben_q1_truth": (
+        "Conveying", "He gives a place and a price",
+        "He names Kansas and gives a rough fee before naming the race.",
+        ["He names Unbound in Kansas and puts the fee at about $400."], ["The race year and what the fee included."],
+        [
+            _question("Which year and distance did you enter?", "Entry fees can vary by year and route.",
+                      "Names a year and route, or narrows it down.", "Describes the race without saying which one."),
+            _question("What did the $400 cover?", "It separates the entry fee from the whole trip.",
+                      "Explains which costs went into the estimate.", "Repeats the total without saying what it covered."),
+        ],
+    ),
+    "pc26_adapt_wilson_s1_truth": (
+        "Conveying", "He states a preference right away",
+        "He says he loves coffee in one short phrase.",
+        ["He says he has a passion for coffee."], ["An example from his daily routine."],
+        [
+            _question("How did you have your last coffee?", "It turns a broad preference into a specific example.",
+                      "Describes a drink and where he had it.", "Repeats how much he likes coffee."),
+            _question("What would you order somewhere new?", "It gives him room to explain a choice in his own words.",
+                      "Names a drink and says why.", "Talks about coffee in general without picking a drink."),
+        ],
+    ),
+    "pc26_lion2_keira_q5_truth": (
+        "Mixed", "She revises the timing",
+        "She moves the story back to primary school and later names Charlotte.",
+        ["She places the story in primary school and names Charlotte."], ["Which school year she has in mind."],
+        [
+            _question("Which school year were you in when this started?", "It gives the revised timing a clear anchor.",
+                      "Names a year or a class she remembers.", "Says she was younger without narrowing it down."),
+            _question("What do you remember doing with Charlotte then?", "A shared event can help place the friendship.",
+                      "Recalls something they did together.", "Only repeats that the first name was wrong."),
+        ],
+    ),
+}
+
+_CHANNEL_QUESTIONS = {
+    "Voice": _question("Which part took a moment to remember?", "It gives a pause some context.",
+                       "Names the detail or explains the pause.", "Moves on without saying what was unclear."),
+    "Expression": _question("What was happening around you at that point?", "Something off camera may explain a reaction.",
+                            "Describes the setting or says nothing changed.", "Talks around what was happening."),
+    "Wording": _question("Could you put the main point in your own words?", "It makes room for a clearer answer.",
+                         "Answers the point in a sentence.", "Shifts to why someone should believe them."),
+    "Timing": _question("What happened just before that?", "It places the moment in order.",
+                        "Gives the previous step or explains a gap.", "Repeats the ending without the lead-up."),
+}
+_CHECK = _question("What could help us check that detail?", "It leaves room for a record or another person’s account.",
+                   "Suggests a way to check or explains why there isn’t one.", "Offers reassurance without an example.")
+
+
+def _questions(supplied, fallback):
+    questions = {}
+    for item in supplied or []:
+        if isinstance(item, dict):
+            cleaned = {key: _plain(item.get(key)) for key in _CHECK}
+            if all(cleaned.values()):
+                questions.setdefault(cleaned["question"], cleaned)
+        if len(questions) == 3:
+            break
+    for item in fallback:
+        if len(questions) >= 2:
+            break
+        questions.setdefault(item["question"], item.copy())
+    return list(questions.values())
+
+
+def _audits(pred, cid, moments):
+    direct = pred.get("directness_audit")
+    check = pred.get("verifiability_audit")
+    fallback = [_CHANNEL_QUESTIONS[moments[0]["channel_label"] if moments else "Timing"], _CHECK]
+    if sample := _SAMPLE_READS.get(cid):
+        style, headline, detail, committed, omitted, fallback = sample
+        direct = direct or dict(style=style, headline=headline, detail=detail)
+        check = check or dict(committed_on_record=committed, left_unsaid=omitted)
+    direct = direct or {}
+    check = check or {}
+    style = direct.get("style")
+    if style not in ("Conveying", "Convincing", "Mixed"):
+        style = "Mixed"
+    first = dict(style=style, headline=_plain(direct.get("headline")) or {
+        "Conveying": "Straight to the point", "Convincing": "Reassurance comes first",
+        "Mixed": "The opening is hard to judge",
+    }[style], detail=_plain(direct.get("detail")) or "Listen for what they say before giving the main answer.")
+    details = {key: _points(check.get(key)) for key in ("committed_on_record", "left_unsaid")}
+    return first, details, _questions(pred.get("follow_up_questions"), fallback)
+
+
+def _stamp(t):
+    return f"{int(t) // 60}:{int(t) % 60:02}"
+
+
+def _replay(cluster, index, start, details, crop, alternative, duration):
+    end = min(start + 5, duration) if duration else start + 5
+    fallback_trigger = details[0] if details else "Two cues inside five seconds."
+    if len(fallback_trigger) > 88:
+        fallback_trigger = fallback_trigger[:85].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+    return {
+        "cluster_id": _plain(cluster.get("cluster_id")) or f"replay-{index}",
+        "stimulus_t0": start, "window_end": end, "timestamp_label": _stamp(start),
+        "window_label": f"{_stamp(start)}–{_stamp(end)}",
+        "trigger_summary": _plain(cluster.get("trigger_summary")) or fallback_trigger,
+        "indicator_count": len(details), "indicators": details,
+        "summary": _plain(cluster.get("summary")) or " ".join(details[:2]),
+        "benign_alternative": _plain(cluster.get("benign_alternative")) or alternative,
+        "crop_url": crop,
+    }
+
+
+def _cluster_replays(pred, verified, duration, alternative):
+    result = []
+    for cluster in pred.get("tba_clusters") or []:
+        start = cluster.get("stimulus_t0_s", cluster.get("stimulus_t0"))
+        if not isinstance(start, (int, float)) or not math.isfinite(start) or start < 0 or (duration and start >= duration):
+            continue
+        details, seen, crop = [], set(), None
+        for item in cluster.get("indicators") or []:
+            cue = item if isinstance(item, dict) else {"description": item}
+            src = verified.get(cue.get("cue_index"))
+            if "cue_index" in cue and pred.get("cues") and not src:
+                continue
+            if src:
+                cue, moment = src
+            onset = cue.get("start_s", start)
+            if (cue.get("verified") is False or not isinstance(onset, (int, float))
+                    or not start <= onset <= start + 5 or (duration and onset >= duration)):
+                continue
+            code = cue.get("indicator_code") or cue.get("description")
+            if not isinstance(code, str) or not code or code in seen:
+                continue
+            seen.add(code)
+            channel = _CHANNELS.get(cue.get("channel"), "Timing")
+            details.append(_plain(cue) or _GUIDES[channel][1])
+            if src:
+                crop = crop or moment["crop_url"]
+        if len(details) >= 2:
+            result.append(_replay(cluster, len(result) + 1, start, details, crop, alternative, duration))
+    return result
+
+
+def _paired_expression(pred, moment, reports_dir):
+    """Look up an independently measured expression within a published answer interval."""
+    if (pred.get("clip_id") not in _FEATURED or pred.get("dataset") != "post_cutoff_2026_bluff"
+            or not pred.get("contender_id", "").startswith("c4_veritas_v2")):
+        return None
+    path = reports_dir / "predictions" / "b1_classical_post_cutoff_150.json"
+    if not path.is_file():
+        return None
+    expressions = {
+        "non_duchenne_smile": "The corners of their mouth lift briefly.",
+        "brow_inner_up_flash": "Their eyebrows lift briefly.",
+        "smile_asymmetry_spike": "One side of their smile lifts more than the other.",
+    }
+    for row in json.loads(path.read_text(encoding="utf-8")):
+        if row.get("clip_id") != pred["clip_id"] or row.get("dataset") != pred["dataset"]:
+            continue
+        for cue in row.get("cues") or []:
+            if (cue.get("verified") is True and cue.get("channel") == "visual"
+                    and cue.get("cue_type") in expressions
+                    and moment["start_sec"] <= cue["start_s"] <= min(moment["end_sec"], moment["start_sec"] + 5)):
+                return expressions[cue["cue_type"]]
+    return None
+
+
+def _legacy_replays(pred, verified, duration, alternative, reports_dir):
+    # Older reports have observations but no question clock. Anchor replays at
+    # the first verified observation, without assigning v4 codes or scores.
+    result = []
+    rows = deque(sorted(verified.values(), key=lambda row: row[1]["start_sec"]))
+    while rows:
+        first, moment = rows.popleft()
+        start = moment["start_sec"]
+        group = [(first, moment)]
+        while rows and rows[0][1]["start_sec"] <= start + 5:
+            group.append(rows.popleft())
+        unique = {(c.get("channel"), c.get("cue_type") or m["detail"]): m for c, m in group}
+        details = [m["detail"] for m in unique.values()]
+        if len(details) == 1 and first.get("channel") == "cross_modal":
+            if expression := _paired_expression(pred, moment, reports_dir):
+                details.append(expression)
+        if len(details) >= 2:
+            crop = next((m["crop_url"] for _, m in group if m["crop_url"]), None)
+            result.append(_replay({}, len(result) + 1, start, details, crop,
+                                  _plain(first.get("benign_alternative")) or alternative, duration))
+    return result
 
 
 def _plain(value) -> str:
@@ -91,6 +298,7 @@ def _crop(cue: dict, root: Path) -> str | None:
 
 def translate_prediction_to_consumer_read(
     clip_dict, prediction_dict, telemetry_dict=None, has_baseline=False, *, artifacts_dir=ARTIFACTS_DIR,
+    reports_dir=REPORTS_DIR,
 ) -> dict:
     pred = prediction_dict
     duration = float(clip_dict.get("duration_seconds") or 0)
@@ -105,12 +313,13 @@ def translate_prediction_to_consumer_read(
         "Clear lean" if prob is not None and (prob <= 0.28 or prob >= 0.72) else "Moderate lean"
     )
     moments, concerns, support, alternatives, everyday = [], [], [], [], []
-    for cue in pred.get("cues") or []:
+    verified = {}
+    for index, cue in enumerate(pred.get("cues") or []):
         if cue.get("verified") is False:
             continue
-        start = max(0.0, float(cue.get("start_s", cue.get("start_sec", 0))))
-        end = max(start, float(cue.get("end_s", cue.get("end_sec", start))))
-        if duration and start >= duration:
+        start = float(cue.get("start_s", cue.get("start_sec", 0)))
+        end = float(cue.get("end_s", cue.get("end_sec", start)))
+        if not 0 <= start <= end or not math.isfinite(end) or (duration and start >= duration):
             continue
         channel = _CHANNELS.get(str(cue.get("channel")).lower(), "Timing")
         title, fallback, explanation = _GUIDES[channel]
@@ -122,10 +331,12 @@ def translate_prediction_to_consumer_read(
                 break
         moments.append({
             "start_sec": start, "end_sec": min(end, duration) if duration else end,
-            "timestamp_label": f"{int(start) // 60}:{int(start) % 60:02}",
+            "timestamp_label": _stamp(start),
             "channel_label": channel, "title": title, "detail": detail or fallback,
             "crop_url": _crop(cue, artifacts_dir),
         })
+        if cue.get("verified") is True and ("start_s" in cue or "start_sec" in cue):
+            verified[index] = (cue, moments[-1])
         if cue.get("direction") in ("deceptive_signal", "deception", "deceptive"):
             concerns.append(detail or fallback)
         elif cue.get("direction") in ("truthful_signal", "truth", "truthful"):
@@ -144,9 +355,20 @@ def translate_prediction_to_consumer_read(
     )
     tip = ("You included another clip of the same person. It helps show which habits are usual for them."
            if has_baseline else "There was no separate clip of this person talking normally.")
+    moments.sort(key=lambda m: m["start_sec"])
+    cid = clip_dict.get("clip_id") or pred.get("clip_id")
+    direct, details, questions = _audits(pred, cid, moments)
+    if (pred.get("tba_clusters") or pred.get("stimulus_events") or pred.get("contender_id") == CONTENDER_ID
+            or any(c.get("indicator_code") for c in pred.get("cues") or [])):
+        clusters = _cluster_replays(pred, verified, duration, other_side[0])
+    else:
+        clusters = _legacy_replays(pred, verified, duration, other_side[0], reports_dir)
+    if clusters and key == "closer_look":
+        label = "5-second cluster spotted"
     return {
         "verdict_key": key, "verdict_label": label, "confidence_label": confidence,
-        "moments": sorted(moments, key=lambda m: m["start_sec"]),
+        "moments": moments, "directness_read": direct, "verifiability_read": details,
+        "five_second_clusters": clusters, "follow_up_questions": questions,
         "what_stood_out": stood_out[:3] or ["There was no clear change to single out."],
         "could_be_nerves": other_side[:3],
         "baseline_tip": tip + " Next time, try a 15-second clip of them chatting about their day "
@@ -161,7 +383,7 @@ def sample_id(clip_id: str) -> str:
     return "sample-" + str(int.from_bytes(hashlib.sha256(clip_id.encode()).digest()[:12]))
 
 
-def build_curated_samples(clips_map, predictions_map, artifacts_dir) -> list[dict]:
+def build_curated_samples(clips_map, predictions_map, artifacts_dir, *, reports_dir=REPORTS_DIR) -> list[dict]:
     pool = []
     for cid, record in clips_map.items():
         pred = predictions_map.get(cid)
@@ -170,7 +392,7 @@ def build_curated_samples(clips_map, predictions_map, artifacts_dir) -> list[dic
         clip = record.model_dump() if hasattr(record, "model_dump") else record
         if clip.get("dataset") == "user_uploads" or not Path(clip["video_path"]).is_file():
             continue
-        read = translate_prediction_to_consumer_read(clip, pred, artifacts_dir=artifacts_dir)
+        read = translate_prediction_to_consumer_read(clip, pred, artifacts_dir=artifacts_dir, reports_dir=reports_dir)
         has_crop = any(m["crop_url"] for m in read["moments"])
         paired = bool(pred.get("reference_clip_ids")) or "interview" in clip.get("domain", "")
         pool.append((cid, clip, read, has_crop, paired))
@@ -187,8 +409,8 @@ def build_curated_samples(clips_map, predictions_map, artifacts_dir) -> list[dic
 
         def rank(item):
             cid, clip, read, crop, paired = item
-            return (read["verdict_key"] == key if key else crop and paired,
-                    cid in _FEATURED, clip.get("domain") != "courtroom_testimony",
+            return (cid in _FEATURED, read["verdict_key"] == key if key else crop and paired,
+                    bool(read["five_second_clusters"]), clip.get("domain") != "courtroom_testimony",
                     clip.get("speaker_id") not in speakers, crop, clip.get("dataset") not in datasets,
                     paired, len(read["moments"]))
 

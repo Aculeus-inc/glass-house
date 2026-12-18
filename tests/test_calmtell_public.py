@@ -20,11 +20,13 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 from test_live_upload_api import JOBS, UPLOAD, _video, _wait
-from veritas.astra.blind_staging import v2_examiner_output_schema, v2_judge_output_schema
 from veritas.astra.openai_user_runner import OpenAIUsageLimitError, openai_user_runner
 from veritas.auth.openai_oauth import OpenAIOAuth, AuthError
 from veritas.config import REPORTS_DIR
-from veritas.contenders.c4_veritas_v2 import V2_BLINDED_JUDGE_PROMPT_TEMPLATE, V2_PAIRED_EXAMINER_PROMPT_TEMPLATE
+from veritas.contenders.c6_veritas_v4_tba import (
+    CONTENDER_ID, V4_ELICITATION_REVIEW_PROMPT_TEMPLATE, V4_TBA_EXAMINER_PROMPT_TEMPLATE,
+    v4_elicitation_review_schema, v4_tba_examiner_output_schema,
+)
 from veritas.workbench import app as workbench
 from veritas.workbench.consumer import translate_prediction_to_consumer_read
 
@@ -113,14 +115,30 @@ class Provider:
         prompt = payload["input"][0]["content"][0]["text"]
         bid = re.search(r'"blind_id": "(clip_\w+)"', prompt)[1]
         row = {"blind_id": bid, "deception_signal_score": 0.76, "verbal_confidence": 0.68,
-               "strongest_benign_explanation": "They may be choosing their words carefully."}
+               "strongest_benign_explanation": "They may be choosing their words carefully.",
+               "defense_brief": "They may be thinking.",
+               "follow_up_questions": [
+                   dict(question="Which day was it?", why_it_works="It narrows down the time.",
+                        straight_answer_looks_like="Names a day.", evasive_answer_looks_like="Changes the subject."),
+                   dict(question="What happened next?", why_it_works="It fills in the order.",
+                        straight_answer_looks_like="Names the next step.", evasive_answer_looks_like="Repeats the start."),
+               ]}
         if len(self.calls) == 1:
-            row.update(prosecution_brief="They pause before answering.", defense_brief="They may be thinking.",
-                       cues=[{"start_s": 0.1, "end_s": 0.6, "channel": "visual", "cue_type": "movement",
-                              "direction": "deceptive_signal", "description": "They turn to one side.",
-                              "benign_alternative": "The camera may have moved."}])
+            cue = dict(start_s=0.1, end_s=0.6, channel="visual", cue_type="movement",
+                       direction="deceptive_signal", description="They turn to one side.",
+                       benign_alternative="The camera may have moved.", strength=0.6,
+                       baseline_comparison="They moved more.", stimulus_t0_s=0.05, indicator_code="anchor_point_shift")
+            row.update(prosecution_brief="They pause before answering.", refused=False, summary="Two changes.",
+                       within_subject_baseline_summary="More movement.", direct_comparison=False,
+                       stimulus_events=[dict(stimulus_t0_s=0.05, turn_type="probe", trigger_summary="Which day?")],
+                       directness_audit=dict(style="Mixed", headline="A short pause", detail="They repeat the question."),
+                       verifiability_audit=dict(committed_on_record=["Last week"], left_unsaid=["The day"]),
+                       cues=[cue, dict(cue, start_s=0.3, channel="verbal", cue_type="repeat",
+                                       indicator_code="stalling_or_repeat", description="They repeat the question.")])
         else:
-            row.update(adjudication_summary="A short pause.")
+            row.update(adjudication_summary="A short pause.", deception_signal_score=0.19,
+                       defense_brief="They may be checking the date in their head.")
+            row["follow_up_questions"][0]["question"] = "Which day last week was it?"
         text = json.dumps({"results": [row]})
         return _sse({"type": "response.output_text.delta", "delta": text[:12]},
                     {"type": "response.output_text.delta", "delta": text[12:]},
@@ -162,7 +180,7 @@ def test_dynamic_pkce_registration_confirmation_and_return(tmp_path, provider):
     with TestClient(_app(tmp_path, provider), base_url="http://localhost:8123") as client:
         p = _start(client, provider)
         assert p["redirect_uri"] == LOCAL + CALLBACK
-        assert p["client_id"] == "dynamic_agent_client" and p["agent_name_hint"] == "CalmTell"
+        assert p["client_id"] == "dynamic_agent_client" and p["agent_name_hint"] == "FiveTell"
         assert uuid.UUID(p["ext_agent_host_id"]).urn == p["ext_agent_host_id"]
         assert p["resource"] == RESOURCE and p["scope"] == SCOPES
         assert p["code_challenge_method"] == "S256" and p["response_type"] == "code"
@@ -249,7 +267,7 @@ def test_reject_invalid_identity(tmp_path, provider, bad):
 def test_hosted_identity_only(tmp_path, provider, monkeypatch):
     provider.hosted = True
     provider.scope = "openid profile email chatgpt.tokens.use.direct.other"
-    site = "https://calmtell.example"
+    site = "https://fivetell.example"
     monkeypatch.setenv("OPENAI_OAUTH_CLIENT_ID", "issued")
     monkeypatch.setenv("OPENAI_OAUTH_REDIRECT_URI", site + CALLBACK)
     monkeypatch.setenv("OPENAI_OAUTH_CLIENT_SECRET", "confidential")
@@ -268,23 +286,23 @@ def test_hosted_identity_only(tmp_path, provider, monkeypatch):
 
 def test_session_key_isolation_logout_and_anonymous_upload(tmp_path, provider, caplog):
     app = _app(tmp_path, provider)
-    with TestClient(app, base_url="https://calmtell.example") as a:
-        b = TestClient(app, base_url="https://calmtell.example")
+    with TestClient(app, base_url="https://fivetell.example") as a:
+        b = TestClient(app, base_url="https://fivetell.example")
         response = a.post(AUTH + "api-key", json={"api_key": KEY})
         cookie = response.headers["set-cookie"].lower()
-        assert all(word in cookie for word in ("calmtell_session=", "httponly", "samesite=lax", "secure"))
-        assert len(a.cookies["calmtell_session"]) == 43
+        assert all(word in cookie for word in ("fivetell_session=", "httponly", "samesite=lax", "secure"))
+        assert len(a.cookies["fivetell_session"]) == 43
         assert KEY not in response.text and response.json()["api_key_masked"] == "...4f9a"
         assert KEY not in a.get(AUTH + "status").text
         assert a.get(AUTH + "status").json()["mode"] == "api_key"
         assert b.get(AUTH + "status").json()["mode"] == "none"
-        assert a.cookies["calmtell_session"] != b.cookies["calmtell_session"]
-        original = a.cookies["calmtell_session"]
+        assert a.cookies["fivetell_session"] != b.cookies["fivetell_session"]
+        original = a.cookies["fivetell_session"]
         assert b.post(AUTH + "api-key", headers={"Origin": "https://other.example"},
                       json={"api_key": KEY}).status_code == 403
         signed_out = a.post(AUTH + "logout").json()
-        assert a.cookies["calmtell_session"] != original
-        assert b.get(AUTH + "status", headers={"Cookie": f"calmtell_session={original}"}).json()["mode"] == "none"
+        assert a.cookies["fivetell_session"] != original
+        assert b.get(AUTH + "status", headers={"Cookie": f"fivetell_session={original}"}).json()["mode"] == "none"
         assert signed_out["mode"] == "none" and signed_out["api_key_masked"] is None
         response = a.post(UPLOAD, files={"video": ("x.mp4", b"x")})
         assert response.status_code == 401 and response.json() == {
@@ -322,7 +340,8 @@ def test_user_compute_to_private_job_and_consumer_read(tmp_path, provider, by_ke
             provider.expires = 10
             assert _callback(client, _start(client, provider)).status_code == 303
         files = {"video": ("PRIVATE.mp4", _video()), "baseline_video": ("normal.mp4", _video(220))}
-        submitted = client.post(UPLOAD, files=files)
+        context = {"question_context": "Which day?", "notes": "Last week"} if by_key else {}
+        submitted = client.post(UPLOAD, files=files, data=context)
         assert submitted.status_code == 202 and submitted.json()["error_code"] is None
         job = _wait(client, submitted.json())
         assert job["error_code"] is None and job["video_url"] == "/api/video/" + job["clip_id"]
@@ -330,6 +349,15 @@ def test_user_compute_to_private_job_and_consumer_read(tmp_path, provider, by_ke
         detail = "/api/clips/" + job["clip_id"]
         read = job["consumer_read"]
         assert read == client.get(detail).json()["consumer_read"]
+        pred = client.get(detail).json()["prediction"]
+        assert pred["contender_id"] == CONTENDER_ID and pred["raw_score"] == 0.76
+        assert pred["defense_brief"] == "They may be checking the date in their head."
+        cluster, = pred["tba_clusters"]
+        assert cluster["is_cross_channel"] and cluster["indicator_count"] == 2
+        assert {cue["cluster_id"] for cue in pred["cues"]} == {cluster["cluster_id"]}
+        assert read["verdict_label"] == "5-second cluster spotted"
+        assert read["five_second_clusters"][0]["crop_url"] == read["moments"][0]["crop_url"]
+        assert read["follow_up_questions"][0]["question"] == "Which day last week was it?"
         assert read["verdict_key"] == "closer_look" and not read["short_clip_holdback"]
         assert client.get(job["video_url"]).content == files["video"][1]
         crop = read["moments"][0]["crop_url"]
@@ -342,14 +370,20 @@ def test_user_compute_to_private_job_and_consumer_read(tmp_path, provider, by_ke
         assert other.delete(JOBS + "/" + job["job_id"]).status_code == 404
         assert len(provider.calls) == 2
         for payload, template, schema in zip(provider.calls,
-                (V2_PAIRED_EXAMINER_PROMPT_TEMPLATE, V2_BLINDED_JUDGE_PROMPT_TEMPLATE),
-                (v2_examiner_output_schema(), v2_judge_output_schema()), strict=True):
+                (V4_TBA_EXAMINER_PROMPT_TEMPLATE, V4_ELICITATION_REVIEW_PROMPT_TEMPLATE),
+                (v4_tba_examiner_output_schema(), v4_elicitation_review_schema()), strict=True):
             assert payload["store"] is False and payload["stream"] is True and payload["model"] == "gpt-6.3-astra"
             assert payload["text"]["format"]["type"] == "json_schema"
             assert payload["text"]["format"]["schema"] == schema
             prompt = payload["input"][0]["content"][0]["text"]
             assert prompt.startswith(template) and "PRIVATE" not in prompt and job["clip_id"] not in prompt
         first, second = (p["input"][0]["content"] for p in provider.calls)
+        if by_key:
+            assert '"question_context": "Which day?"' in first[0]["text"] and '"notes": "Last week"' in first[0]["text"]
+        else:
+            assert '"question_context": ""' in first[0]["text"] and '"notes": ""' in first[0]["text"]
+        assert '"stage1_score": 0.76' in second[0]["text"] and '"has_baseline": true' in second[0]["text"]
+        assert '"is_cross_channel": true' in second[0]["text"] and "frame_artifact_paths" not in second[0]["text"]
         assert len(second) == 1 and second[0]["type"] == "input_text"
         images = [item["image_url"] for item in first if item["type"] == "input_image"]
         assert len(images) == 18
@@ -467,8 +501,8 @@ def test_published_predictions_have_plain_reads():
 
 @pytest.mark.parametrize("decision,prob,key,label,confidence", [
     ("DECEPTIVE", .72, "closer_look", "Worth a closer look", "Clear lean"),
-    ("TRUTHFUL", .28, "consistent", "Looks consistent", "Clear lean"),
-    ("TRUTHFUL", .35, "consistent", "Looks consistent", "Moderate lean"),
+    ("TRUTHFUL", .28, "consistent", "Direct & consistent", "Clear lean"),
+    ("TRUTHFUL", .35, "consistent", "Direct & consistent", "Moderate lean"),
     ("ABSTAIN", .81, "too_close", "Too close to call", "Not enough to call"),
     ("AUTO_ABSTAIN_INSUFFICIENT_CONTEXT", None, "too_close", "Too close to call", "Not enough to call"),
 ])
@@ -514,8 +548,8 @@ def test_public_research_and_scored_samples(tmp_path, provider, monkeypatch):
     with TestClient(_app(tmp_path, provider)) as client:
         assert client.get("/").text == "VERITAS research"
         (static / "public").mkdir()
-        (static / "public" / "index.html").write_text("CalmTell")
-        assert client.get("/").text == "CalmTell" and client.get("/research").text == "VERITAS research"
+        (static / "public" / "index.html").write_text("FiveTell")
+        assert client.get("/").text == "FiveTell" and client.get("/research").text == "VERITAS research"
         samples = client.get("/api/samples").json()
         assert len(samples) == 4
         _plain(samples)

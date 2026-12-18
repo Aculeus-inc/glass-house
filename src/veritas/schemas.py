@@ -52,6 +52,10 @@ class GroundedCue(BaseModel):
     verified: Optional[bool] = None
     verification_note: Optional[str] = None
     frame_artifact_paths: list[str] = Field(default_factory=list)
+    stimulus_t0_s: Optional[float] = Field(default=None, ge=0.0)
+    onset_delay_s: Optional[float] = None
+    indicator_code: Optional[str] = None
+    cluster_id: Optional[str] = None
 
     @field_validator("end_s")
     @classmethod
@@ -106,6 +110,11 @@ class ContenderPrediction(BaseModel):
     intake_reason: Optional[str] = None
     reference_clip_ids: list[str] = Field(default_factory=list)
     cues: list[GroundedCue] = Field(default_factory=list)
+    stimulus_events: list[dict] = Field(default_factory=list)
+    tba_clusters: list[dict] = Field(default_factory=list)
+    directness_audit: Optional[dict] = None
+    verifiability_audit: Optional[dict] = None
+    follow_up_questions: list[dict] = Field(default_factory=list)
     video_read_trace: list[VideoReadTraceEntry] = Field(default_factory=list)
 
     # Operational telemetry & policy auditing
