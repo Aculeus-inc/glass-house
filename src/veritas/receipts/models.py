@@ -33,6 +33,7 @@ class ClaimReceiptAudit(_Record):
     video_start_s: Seconds
     video_end_s: Seconds
     receipt_id: str | None = None
+    receipt_source_type: ReceiptSourceType | None = None
     receipt_citation: str | None = None
     receipt_url: str | None = None
     verdict: ReceiptVerdict

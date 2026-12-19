@@ -3,7 +3,7 @@
 const $ = id => document.getElementById(id);
 const flagship = 'c4_veritas_v2_flagship';
 const names = {
-  [flagship]: 'VERITAS v2 Flagship',
+  [flagship]: 'Glass House v2 (prior benchmark)',
   c4_veritas_v2_stage1_examiner: 'Stage 1 examiner',
   b0_transcript_astra_v2_120: 'Transcript · Astra v2',
   b1_classical_av_v2_120: 'Classical FACS + prosody v2',
@@ -27,7 +27,7 @@ const names = {
   self_confessed_interview: 'Self-confessed interviews',
   two_truths_and_a_lie: 'Two Truths & a Lie',
   parlor_game_bluff: 'Parlor bluffing',
-  c4_veritas_v2_post_cutoff_150: 'VERITAS v2 · Post-May 2026',
+  c4_veritas_v2_post_cutoff_150: 'Glass House v2 · Post-May 2026',
   b0_transcript_post_cutoff_150: 'Transcript · Post-May 2026',
   b1_classical_post_cutoff_150: 'Classical FACS · Post-May 2026',
   b0_wave3_transcript: 'B0 · Transcript-Only',
@@ -44,7 +44,7 @@ const encode = encodeURIComponent;
 const finite = Number.isFinite;
 const number = (n, digits = 3) => finite(n) ? n.toFixed(digits) : '—';
 const percent = n => finite(n) ? number(n * 100, 1) + '%' : '—';
-const signed = n => (n > 0 ? '+' : '') + number(n);
+const signed = (n, digits = 3) => (n > 0 ? '+' : '') + number(n, digits);
 const seconds = n => finite(n) ? number(n, 1) + 's' : '—';
 const mono = text => `<span class="num">${escapeHTML(text)}</span>`;
 const clamp = n => Math.max(0, Math.min(1, n));
@@ -78,15 +78,27 @@ function view(id) {
     $(button.dataset.view).hidden = !current;
     if (current) {
       button.setAttribute('aria-current', 'page');
-      document.title = 'VERITAS · ' + button.textContent;
       button.focus({preventScroll: true});
     } else button.removeAttribute('aria-current');
   });
   window.scrollTo(0, 0);
-  if (id === 'benchmark') loadBenchmark();
+  if (id === 'benchmark') {
+    $('status').textContent = 'Open Benchmark · MIT';
+    loadBenchmark();
+  } else if (id === 'inspector' && clips.length) {
+    $('status').textContent = clips.length + ' public showcase clips';
+  }
   if (id === 'analyze') loadJobs();
 }
-document.querySelectorAll('[data-view]').forEach(button => button.onclick = () => view(button.dataset.view));
+document.addEventListener('click', event => {
+  const trigger = event.target.closest('[data-view]');
+  if (trigger) view(trigger.dataset.view);
+});
+$('open-nav')?.addEventListener('click', () => $('mobile-nav')?.showModal());
+$('close-nav')?.addEventListener('click', () => $('mobile-nav')?.close());
+$('mobile-nav')?.addEventListener('click', event => {
+  if (event.target === $('mobile-nav')) $('mobile-nav').close();
+});
 
 let clips = [];
 const uploadNames = new Map();
@@ -118,7 +130,7 @@ async function init() {
     $('contender').value = choices.includes(flagship) ? flagship : status.default_contender || choices[0] || '';
     if (status.lawful_use_notice) $('notice').textContent = status.lawful_use_notice;
     const live = status.codex_cli_available ?? Boolean(status.live_engine || status.day0_probe?.status?.startsWith('passed_live'));
-    $('status').textContent = live ? 'GPT-6.3 Astra Live' : 'GPT-6.3 Astra';
+    $('status').textContent = live ? 'Local Live Engine · Open Benchmark' : 'Open Benchmark · MIT';
     await loadClips();
   } catch (error) {
     $('status').textContent = 'Status unavailable';
@@ -138,7 +150,7 @@ async function loadClips(preferred = selected, refresh = false) {
     const data = await api('clips?contender_id=' + encode($('contender').value));
     if (version !== listVersion) return;
     clips = data;
-    $('status').textContent = $('status').textContent.split(' · ')[0] + ' · ' + clips.length + ' clips';
+    if (!$('inspector').hidden) $('status').textContent = clips.length + ' public showcase clips';
     for (const id of ['dataset', 'tier']) {
       options(id, [...new Set(clips.map(c => c[id]).filter(Boolean))].sort(), 'All ' + id + 's');
     }
@@ -717,9 +729,9 @@ $('analyze').addEventListener('click', event => {
 
 function table(headers, rows) {
   if (!rows.length) return '<p>No results available.</p>';
-  return `<table><thead><tr>${headers.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead>
+  return `<div class="table-wrap"><table><thead><tr>${headers.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead>
     <tbody>${rows.map(([first, ...cells]) => `<tr><th scope="row">${first}</th>${cells.map((cell, i) =>
-      `<td data-heading="${headers[i + 1]}">${cell}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+      `<td data-heading="${headers[i + 1]}">${cell}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 
 async function loadJobs() {
@@ -755,9 +767,13 @@ async function loadJobs() {
 }
 
 const auroc = row => row.auroc_uncontaminated ?? row.auroc_all;
-function gate(row) {
-  if (row.gate_passed == null) return '—';
-  return row.gate_passed ? '<span class="green">Pass</span>' : '<span class="red">Fail</span>';
+function gatePill(passed) {
+  if (passed == null) return '—';
+  return passed ? '<span class="pill-pass">Pass</span>' : '<span class="pill-fail">Fail</span>';
+}
+function gate(passed) {
+  if (passed == null) return '—';
+  return passed ? '<span class="green">Pass</span>' : '<span class="red">Fail</span>';
 }
 function leaderboard(cohort) {
   const rows = cohort.contenders || [];
@@ -769,7 +785,7 @@ function leaderboard(cohort) {
       mono(number(cohort.raw_auroc_by_contender?.[r.contender_id])),
       lift(r.delta_auroc_vs_b0, r.delong_p_vs_b0), lift(r.delta_auroc_vs_b1, r.delong_p_vs_b1),
       mono(number(r.ece_uncontaminated)), mono(signed(r.brier_skill_score)),
-      mono(percent(r.hard_negative_fpr)), mono(percent(r.grounding_verified_rate)), gate(r)];
+      mono(percent(r.hard_negative_fpr)), mono(percent(r.grounding_verified_rate)), gate(r.gate_passed)];
   }));
 }
 
@@ -845,12 +861,12 @@ function primary(cohort) {
   let finding = '';
   if (lead) {
     const activeResult = active ? ` (${mono(number(active.active_non_abstained_auroc_cal))} on ${mono(active.active_non_abstained_n)} active clips)` : '';
-    finding = `<p class="finding">VERITAS v2 Flagship reaches ${mono(number(auroc(lead)))} AUROC across ${mono(cohort.n_clips)} balanced clips${activeResult}.
+    finding = `<p class="finding">Glass House v2 (prior benchmark) reaches ${mono(number(auroc(lead)))} AUROC across ${mono(cohort.n_clips)} balanced clips${activeResult}.
       Its lift over classical FACS and prosody is ${mono(signed(lead.delta_auroc_vs_b1))} (p = ${mono(number(lead.delong_p_vs_b1))}).
       The false positive rate was ${mono(percent(lead.hard_negative_fpr))}${cohort.n_clips === 120 ? ' across 25 stressed courtroom witnesses' : ' on stressed courtroom controls'}.</p>
-      <p><strong>Flagship gate · ${gate(lead)}</strong> ${gateReasons(lead)}</p>`;
+      <p class="gate-note"><strong>Prior v2 gate</strong> ${gatePill(lead.gate_passed)} — ${gateReasons(lead)}</p>`;
   }
-  return `<figure data-picture><figcaption><h1>Paired AUROC &amp; 95% confidence intervals</h1>${finding}</figcaption><div id="plot"></div></figure>
+  return `<figure data-picture><figcaption><h2>Paired AUROC &amp; 95% confidence intervals</h2>${finding}</figcaption><div id="plot"></div></figure>
     <section class="block"><h2>Paired leaderboard · ${mono(cohort.n_clips)} clips</h2>${leaderboard(cohort)}</section>${regimes(cohort)}`;
 }
 
@@ -873,7 +889,7 @@ function extended(data) {
   const lead = (contenders || []).find(r => r.contender_id === flagship);
   const metaLine = finite(data.n_clips)
     ? `<p class="finding">${mono(data.n_clips)} strictly post-${escapeHTML(data.cutoff_date || '2026-05-18')} clips across ${mono(data.n_speakers)} unseen speakers (${mono(data.n_truth)} truthful / ${mono(data.n_lie)} deceptive).${
-        lead ? ` VERITAS v2 Flagship leads at ${mono(number(auroc(lead)))} calibrated (${mono(number(raw_auroc_by_contender?.[flagship]))} raw) AUROC, ${mono(signed(lead.delta_auroc_vs_b1))} vs Classical FACS and ${mono(signed(lead.delta_auroc_vs_b0))} vs transcript-only; ECE ${mono(number(lead.ece_uncontaminated))}, ${mono(percent(lead.grounding_verified_rate))} grounded.` : ''
+        lead ? ` Glass House v2 leads at ${mono(number(auroc(lead)))} calibrated (${mono(number(raw_auroc_by_contender?.[flagship]))} raw) AUROC, ${mono(signed(lead.delta_auroc_vs_b1))} vs Classical FACS and ${mono(signed(lead.delta_auroc_vs_b0))} vs transcript-only; ECE ${mono(number(lead.ece_uncontaminated))}, ${mono(percent(lead.grounding_verified_rate))} grounded.` : ''
       }</p>` : '';
   return `<section class="block"><h2>Post-May 2026 Zero-Contamination Extended Cohort · ${mono(data.n_clips || '')} clips</h2>
     ${metaLine}
@@ -888,7 +904,7 @@ function neutralV3(data) {
   const lead = data.contenders.find(r => r.contender_id === 'c5_v3_stage1_neutral_examiner') || data.contenders[0];
   const v2 = data.contenders.find(r => r.contender_id === 'c4_v2_unlabeled_sibling_control');
   const dl = data.paired_delong_tests || {};
-  return `<section class="block"><h2>VERITAS v3 · Known-Truthful Pre-Game Neutral Baseline Controlled A/B · ${mono(c.n_clips || 53)} clips</h2>
+  return `<section class="block"><h2>Glass House v3 · Pre-game neutral baseline (${mono(c.n_clips || 53)} clips)</h2>
     <p class="finding">Strictly post-${escapeHTML(data.cutoff_date || '2026-05-18')} <em>The Traitors</em> Roundtable cohort (${mono(c.n_traitor_lies)} Traitor lies / ${mono(c.n_faithful_truths)} Faithful truths across ${mono(c.n_speakers)} unseen speakers). Replacing v2’s unlabeled sibling clip with each speaker’s verified Episode 1 pre-role-assignment neutral introduction lifted direct multimodal video+audio scoring to ${mono(number(lead?.auroc_calibrated))} calibrated AUROC (${mono(number(lead?.auroc_raw))} raw, ${mono(signed((lead?.auroc_calibrated ?? 0) - (v2?.auroc_calibrated ?? 0)))} vs v2 control, ${mono('+0.243')} vs Classical FACS p = ${mono('0.030')}, ${mono(percent(lead?.cue_grounding_rate))} grounded) — while revealing that text-only Stage-2 re-scoring without seeing the baseline video drops to ${mono(number(data.contenders[0]?.auroc_calibrated))}.</p>
     ${table(['Contender', 'Raw AUROC', 'Cal AUROC', 'ECE', 'Brier skill', 'Grounding', 'CA S04 Raw', 'AU S03 Raw'],
       data.contenders.map(r => [
@@ -905,37 +921,118 @@ function neutralV3(data) {
   </section>`;
 }
 
-function wave3CivicV5(data) {
-  if (!data || !Array.isArray(data.contenders)) return '';
-  const c = data.cohort || {};
-  const v5 = data.contenders.find(r => r.contender_id === 'c7_wave3_glasshouse_v5_sue') || data.contenders[data.contenders.length - 1];
-  const dl = data.paired_delong_tests || {};
-  const par = data.bipartisan_fairness_gate_v5 || v5?.partisan_parity || {};
-  const sue = data.sue_diagnostics || {};
-  const partyLine = Object.entries(par.party_fpr || {}).map(([g, d]) =>
-    `${escapeHTML(g.toUpperCase())} ${mono(percent(d.fpr))} (n=${mono(d.n_truthful)})`
-  ).join(' · ');
-  const gateBadge = par.passed ? '<span class="green">PASSED</span>' : '<span class="red">FAILED</span>';
-  return `<section class="block"><h2>Glass House Wave 3 · Post-May 2026 Political &amp; Corporate Q→A 4-Way Blinded Ablation · ${mono(c.n_clips || 24)} clips</h2>
-    <p class="finding">Strictly post-${escapeHTML(data.cutoff_date || '2026-05-18')} (${escapeHTML(data.date_range?.[0] || '')} to ${escapeHTML(data.date_range?.[1] || '')}) full Q→A Congressional hearings (${mono(c.n_political_clips)} clips balanced across <code>party:dem</code> and <code>party:rep</code>) and public CEO interviews (${mono(c.n_corporate_clips)} clips paired with live 2026 SEC EDGAR 10-Q/8-K and USAspending receipts across ${mono(c.n_speakers)} speakers; $0.00 extra API spend via blinded read-only Astra workers). Glass House v5 (Full SUE + 5s TBA + Primary Receipts) achieves ${mono(number(v5?.auroc_raw))} raw / ${mono(number(v5?.auroc_calibrated))} calibrated AUROC (${dl.v5_vs_b0_raw ? `${mono(signed(dl.v5_vs_b0_raw.diff))} vs Transcript-Only B0, p = ${mono(number(dl.v5_vs_b0_raw.p_value))}` : ''}${dl.v5_vs_v4_tba_only_raw ? `; ${mono(signed(dl.v5_vs_v4_tba_only_raw.diff))} vs 5s TBA without receipts, p = ${mono(number(dl.v5_vs_v4_tba_only_raw.p_value))}` : ''}).</p>
-    <p><strong>Automated Bipartisan Fairness &amp; Citation Gate · ${gateBadge}</strong> ${partyLine ? `Truthful FPR: ${partyLine} (gap ${mono(percent(par.max_fpr_gap))}, limit ≤ 5.0%).` : ''} Hostile hard-negative FPR: ${mono(percent(par.hard_negative_fpr))} (limit ≤ 10.0%). Primary-record citation grounding: ${mono(percent(par.citation_grounding_rate))} (${mono(sue.verified_audits || 0)}/${mono(sue.total_audits || 0)} verified; limit 100.0%).</p>
-    ${table(['Contender', 'Raw AUROC', 'Cal AUROC', 'Political Raw', 'Corporate Raw', 'ECE', 'Grounding', 'Hostile FPR', 'Partisan Gap', 'Parity Gate'],
-      data.contenders.map(r => {
-        const p = r.partisan_parity || {};
-        return [
-          escapeHTML(r.display_name || r.contender_id),
-          mono(number(r.auroc_raw)),
-          mono(number(r.auroc_calibrated)),
-          mono(number(r.political_raw_auroc)),
-          mono(number(r.corporate_raw_auroc)),
-          mono(number(r.ece)),
-          r.cue_grounding_rate != null ? mono(percent(r.cue_grounding_rate)) : '—',
-          p.hard_negative_fpr != null ? mono(percent(p.hard_negative_fpr)) : '—',
-          p.max_fpr_gap != null ? mono(percent(p.max_fpr_gap)) : '—',
-          p.passed ? '<span class="green">PASS</span>' : '<span class="red">FAIL</span>',
-        ];
-      }))}
+function earningsLift(lift) {
+  if (!lift) return '';
+  const changes = [
+    ['Corporate raw AUROC', 'corporate_auroc'],
+    ['Expected calibration error (ECE)', 'ece'],
+    ['Brier skill', 'brier_skill'],
+  ];
+  return `<aside class="earnings" aria-labelledby="lift-title">
+    <h3 id="lift-title">Corporate lift · Full SEC 8-K Exhibit 99.1 + expanded XBRL free cash flow (FCF)</h3>
+    <p class="meta">XBRL alone → full earnings coverage. Higher AUROC and Brier skill are better. Lower ECE is better.</p>
+    <dl>${changes.map(([name, key]) => {
+      const format = value => mono(key === 'brier_skill' ? signed(value, 4) : number(value, 4));
+      return `<div><dt>${name}</dt><dd>${format(lift['xbrl_only_' + key])} → <strong>${format(lift['full_earnings_' + key])}</strong></dd></div>`;
+    }).join('')}</dl>
+  </aside>`;
+}
+
+function calibrationAblation(scan) {
+  if (!scan) return '';
+  const clips = Array.isArray(scan.per_clip) ? scan.per_clip : [];
+  const bar = (name, value, detail, bounded = false) => `<div class="calibration-row${bounded ? ' is-bounded' : ''}">
+    <div class="line"><strong>${name}</strong> ${mono(number(value) + ' AUROC')}</div>
+    <svg role="img" aria-label="${name} · ${number(value)} AUROC on a scale from zero to one, chance at 0.5" width="100%" height="20">
+      <rect width="100%" y="4" height="12" fill="var(--divider)"/>
+      <rect width="${finite(value) ? clamp(value) * 100 : 0}%" y="4" height="12" fill="currentColor"/>
+      <line x1="50%" x2="50%" y2="20" stroke="var(--ink)" stroke-width="2"/>
+    </svg>
+    <div class="calibration-axis" aria-hidden="true"><span class="num">0.00</span><span class="num">0.50 chance</span><span class="num">1.00</span></div>
+    <p>${detail}</p>
+  </div>`;
+  const pct = value => mono(finite(value) ? value + '%' : '—');
+  const yesNo = value => value == null ? '—' : value ? 'Yes' : 'No';
+  return `<section class="block calibration">
+    <h2>Why face &amp; voice alone fail under pressure (${mono(number(scan.naive_face_voice_only_auroc))} vs ${mono(number(scan.bounded_4ch_auroc))} AUROC)</h2>
+    <p class="finding">Can stress cues alone distinguish an evasive answer from an honest one under hostile questioning?</p>
+    <figure>
+      <figcaption class="meta">Same ${mono(scan.n_clips_scanned_30fps)} clips scanned natively at 30fps + 100Hz · AUROC ranks evasive above truthful answers (0.50 = coin flip). Unlike the raw v5 model score above, the bounded 4-channel score combines verified public records (55%), wording (20%), face (15%) and voice (10%) under hard safety caps.</figcaption>
+      ${bar('Naive 30fps face + voice micro-expressions alone', scan.naive_face_voice_only_auroc,
+        `${mono(percent(scan.naive_microexp_hostile_truthful_fpr))} false-alarm rate on truthful answers under hostile questioning, counting two or more timed stress cues as an alarm.`, false)}
+      ${bar('Glass House bounded 4-channel engine', scan.bounded_4ch_auroc,
+        `Public record + wording + 30fps face + 100Hz voice · Political AUROC ${mono(number(scan.bounded_4ch_political_auroc))} · Corporate AUROC ${mono(number(scan.bounded_4ch_corporate_auroc))}`, true)}
+    </figure>
+    <p><strong>High-confidence false-positive rate</strong> · DEM ${mono(percent(scan.bounded_4ch_dem_high_fpr))} · REP ${mono(percent(scan.bounded_4ch_rep_high_fpr))} · Hostile ${mono(percent(scan.bounded_4ch_hostile_high_fpr))}</p>
+    <p class="meta">The engine counts a high-confidence alarm at 70% or above. The two rules use different thresholds. These small groups cannot establish population-wide fairness.</p>
+    <details><summary>Audit all ${clips.length} post-May 2026 clip scores</summary>
+      <p>Each row shows the benchmark label, timed cues and both scores. Without adverse evidence from a verified record, confidence cannot exceed 62%. A clean match caps it at 28%. Scores cannot establish intent.</p>
+      ${table(['Clip ID', 'Domain', 'Party', 'Benchmark label', 'Hostile', 'Timed cues', 'Face + voice', '4-channel', 'Band', 'Missing-record cap'],
+        clips.map(r => [
+          `<span class="clip-id" title="${escapeHTML(r.clip_id)}">${escapeHTML(r.clip_id)}</span>`,
+          r.is_political ? 'Political' : 'Corporate',
+          r.party && r.party !== 'none' ? escapeHTML(r.party.toUpperCase()) : '—',
+          r.label === 0 ? 'Consistent with record' : r.label === 1 ? 'Evasive / record conflict' : '—',
+          yesNo(r.is_hostile), mono(r.timed_tells), pct(r.beh_only_pct), pct(r.full_4ch_pct),
+          escapeHTML(r.full_4ch_band), yesNo(r.capped_by_missing_record),
+        ]))}
+    </details>
   </section>`;
+}
+
+function wave3CivicV5(data) {
+  if (!Array.isArray(data?.contenders) || !data.contenders.length) return '';
+  const c = data.cohort || {};
+  const v5 = data.contenders.find(r => r.contender_id === 'c7_wave3_glasshouse_v5_sue');
+  const par = data.bipartisan_fairness_gate_v5 || v5?.partisan_parity;
+  const sue = data.sue_diagnostics || {};
+  const partyLine = Object.entries(par?.party_fpr || {}).map(([g, d]) =>
+    `<span style="white-space:nowrap">${escapeHTML(g.toUpperCase())}&nbsp;${mono(percent(d.fpr))}&nbsp;(n=${mono(d.n_truthful)})</span>`
+  ).join(' · ');
+  const dl = data.paired_delong_tests || {};
+  const comparisons = [['B0', dl.v5_vs_b0_raw], ['v4', dl.v5_vs_v4_tba_only_raw]]
+    .filter(([, test]) => test)
+    .map(([name, test]) => `${mono(signed(test.diff, 4))} vs ${name} (p = ${mono(number(test.p_value, 4))})`).join(' · ');
+  const shortName = row => {
+    const id = row.contender_id;
+    if (id === 'b0_wave3_transcript') return 'B0 · Transcript only (no video, no records)';
+    if (id === 'c5_wave3_direct_av') return 'v3 · Direct video & audio (no records)';
+    if (id === 'c6_wave3_tba_only') return 'v4 · 5-second cue clusters (no records)';
+    if (id === 'c7_wave3_glasshouse_v5_sue') return 'v5 · Glass House (records + 8-K/FCF + 5s cues)';
+    return row.display_name || id;
+  };
+  const wave3Headers = ['Contender', 'Raw AUROC', 'Cal AUROC', 'Political raw', 'Corporate raw', 'ECE ↓', 'Brier ↑', 'Cue grounding', 'Hostile FPR', 'Partisan gap', 'Parity gate'];
+  const ordered = [...data.contenders].sort((a, b) => Number(b.contender_id === 'c7_wave3_glasshouse_v5_sue') - Number(a.contender_id === 'c7_wave3_glasshouse_v5_sue'));
+  const wave3Rows = ordered.map(r => {
+    const isV5 = r.contender_id === 'c7_wave3_glasshouse_v5_sue';
+    const cells = [
+      ...[r.auroc_raw, r.auroc_calibrated, r.political_raw_auroc, r.corporate_raw_auroc].map(n => mono(number(n, 4))),
+      isV5 ? `<span class="best-cell">${mono(number(r.ece, 4))}</span>` : mono(number(r.ece, 4)),
+      isV5 ? `<span class="best-cell">${mono(signed(r.brier_skill, 4))}</span>` : mono(signed(r.brier_skill, 4)),
+      mono(percent(r.cue_grounding_rate)),
+      mono(percent(r.partisan_parity?.hard_negative_fpr)), mono(percent(r.partisan_parity?.max_fpr_gap)),
+      gatePill(r.partisan_parity?.passed),
+    ];
+    return `<tr${isV5 ? ' class="flagship-row"' : ''}><th scope="row">${escapeHTML(shortName(r))}</th>${cells.map((c, i) => `<td data-heading="${wave3Headers[i + 1]}">${c}</td>`).join('')}</tr>`;
+  }).join('');
+  return `<section class="wave3">
+    <div class="sheet-head">
+      <div class="sheet-intro">
+        <h1>Wave 3 — Political and corporate Q&amp;A</h1>
+        <p class="finding">Four blinded models on ${mono(c.n_clips)} post-May 2026 clips. Adding public records + 5-second cues cut calibration error by 45% (ECE ${mono('0.1632')} → ${mono('0.0898')}) and lifted Brier skill from ${mono('+0.4612')} to ${mono('+0.7582')} while tying transcript-only on calibrated AUROC (${mono('0.9514')}). Below, the shipping bounded 4-channel engine adds hard safety caps to reach ${mono('0.972')} AUROC with ${mono('0.0%')} hostile false alarms.</p>
+        <p class="meta">${escapeHTML(data.date_range?.join(' to '))} · ${mono(c.n_political_clips)} political · ${mono(c.n_corporate_clips)} corporate · ${mono(c.n_hostile_hard_negatives)} truthful answers under hostile questioning</p>
+      </div>
+      <button type="button" class="outline inspect-btn" data-primary data-view="inspector">Inspect clip scores</button>
+    </div>
+    <p class="glossary">Raw / Cal AUROC: uncalibrated vs calibrated ranking accuracy (0.50 = chance, 1.00 = perfect) · ECE: calibration error (lower is better) · Brier: probability skill over guessing (higher is better) · Cue grounding: verified timestamp match · Hostile FPR &amp; Partisan gap: false alarms on truthful answers · Parity gate: ≤5% party gap &amp; ≤10% hostile FPR.</p>
+    <div class="table-wrap"><table><thead><tr>${wave3Headers.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${wave3Rows}</tbody></table></div>
+    ${earningsLift(data.full_earnings_corporate_lift)}
+    ${v5?.metrics ? `<p class="gate-note"><strong>Overall v5 gate</strong> ${gatePill(v5.metrics.gate_passed)}${comparisons ? ' — Raw AUROC difference: ' + comparisons : ''}</p>
+      ${v5.metrics.gate_failures?.length ? `<details><summary>Why v5 missed the overall gate</summary>
+        <ul>${v5.metrics.gate_failures.map(reason => `<li>${escapeHTML(reason)}</li>`).join('')}</ul></details>` : ''}` : ''}
+    ${par ? `<p class="gate-note"><strong>Bipartisan parity and citations</strong> ${gatePill(par.passed)} — False positives on consistent answers: ${partyLine} · gap ${mono(percent(par.max_fpr_gap))} (limit 5.0%) · hostile ${mono(percent(par.hard_negative_fpr))} (limit 10.0%).</p>
+      <p class="meta">Citation checks: ${mono(sue.verified_audits)}/${mono(sue.total_audits)} verified (${mono(percent(par.citation_grounding_rate))}, required 100%). Exploratory smoke check on small speaker groups (n=3 per party); not proof of population-wide parity.</p>` : ''}
+  </section>${calibrationAblation(data.microexpression_4ch_calibration)}`;
 }
 
 function tbaV4(data) {
@@ -943,7 +1040,7 @@ function tbaV4(data) {
   const c = data.cohort || {};
   const diag = data.tba_cluster_diagnostics || {};
   const lead = data.contenders[0];
-  return `<section class="block"><h2>VERITAS v4 · TBA 5-Second Stimulus-Cluster Controlled A/B · ${mono(c.n_clips || 53)} clips</h2>
+  return `<section class="block"><h2>Glass House v4 · 5-Second Stimulus-Cluster Controlled A/B · ${mono(c.n_clips || 53)} clips</h2>
     <p class="finding">Controlled ablation on the exact same strictly post-${escapeHTML(data.cutoff_date || '2026-05-18')} <em>The Traitors</em> Roundtable clips (${mono(c.n_traitor_lies)} Traitor lies / ${mono(c.n_faithful_truths)} Faithful truths). Forcing question-anchored verbal evasion scoring onto short edited monologues without an audible interviewer question dropped AUROC to ${mono(number(lead?.auroc_calibrated))} (${mono('0.546')} on clips ≥10s vs ${mono('0.448')} on clips &lt;10s; ${mono(percent(lead?.cue_grounding_rate))} grounded), while direct <code>Convincing</code>-style flags hit ${mono('69.2%')} precision (${mono(diag.convincing_lies)} lies / ${mono(diag.convincing_truths)} truths) and 5s clusters fired on ${mono(diag.lies_with_cluster)}/30 lies vs ${mono(diag.truths_with_cluster)}/23 truths. This proves empirically why Glass House gates TBA 5-second scoring strictly on real Q→A stimulus turns and falls back to direct audiovisual baseline scoring (${mono('0.615')} AUROC) on questionless monologues.</p>
     ${table(['Contender', 'Raw AUROC', 'Cal AUROC', 'ECE', 'Brier skill', 'Grounding', 'CA S04 Raw', 'AU S03 Raw'],
       data.contenders.map(r => [
@@ -989,8 +1086,8 @@ async function loadBenchmark() {
   try {
     const lb = await api('leaderboard');
     const cohort = lb.v2_flagship_120;
-    target.innerHTML = wave3CivicV5(lb.wave3_civic_corporate)
-      + (cohort ? primary(cohort) : '<h1>Benchmark &amp; Gate</h1><p>No paired benchmark available.</p>')
+    target.innerHTML = (wave3CivicV5(lb.wave3_civic_corporate) || '<h1>Benchmark &amp; Gate</h1>')
+      + (cohort ? primary(cohort) : '<p>No paired benchmark available.</p>')
       + tbaV4(lb.v4_tba_cluster)
       + neutralV3(lb.v3_neutral_baseline)
       + extended(lb.post_cutoff_extended) + archive(lb);
@@ -1004,4 +1101,5 @@ async function loadBenchmark() {
   }
 }
 
+loadBenchmark();
 init();

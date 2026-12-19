@@ -7,8 +7,11 @@ import json
 import os
 import re
 import sys
+import time
+from collections import deque
 from functools import cache
 from pathlib import Path
+from unicodedata import category
 from uuid import uuid4
 
 import httpx
@@ -38,8 +41,50 @@ MAX_VIDEO = 4 * 1024 * 1024
 TRIM = "Trim your clip to 4 MB or less, or run the free local version of Glass House on your computer."
 CONNECT = "Connect your own OpenAI API key in Account before uploading a video."
 COOKIE = "__Secure-glass-house-key"
-KEY = re.compile(r"\bsk-[A-Za-z0-9_-]{12,512}")
-COOKIE_SETTINGS = dict(path="/api", secure=True, httponly=True, samesite="lax")
+KEY = re.compile(r"sk-[A-Za-z0-9_-]{12,512}")
+COOKIE_SETTINGS = dict(path="/api", secure=True, httponly=True, samesite="strict")
+_REVIEW_MODEL = "gpt-5.4-mini-2026-03-17"
+_MAX_EVIDENCE_CHARS = 48_000
+_LOOKUP_WINDOW_S = 60.0
+_LOOKUP_MAX_PER_IP = 30
+_LOOKUP_HITS: dict[str, deque[float]] = {}
+_SEC_TICKER_TTL_S = 3600.0
+_SEC_TICKER_CACHE: dict[str, object] = {"ts": 0.0, "rows": {}}
+
+
+def _strip_controls(text: str) -> str:
+    return "".join(c for c in text if c in "\n\t " or category(c) not in {"Cc", "Cf", "Cs"})
+
+
+def _valid_media_magic(video: UploadFile, extension: str) -> bool:
+    pos = video.file.tell()
+    try:
+        header = video.file.read(16)
+    finally:
+        video.file.seek(pos)
+    if extension == ".mp4":
+        return len(header) >= 8 and header[4:8] == b"ftyp"
+    if extension == ".webm":
+        return header.startswith(b"\x1a\x45\xdf\xa3")
+    return False
+
+
+def _enforce_lookup_rate_limit(request: Request) -> None:
+    forwarded = request.headers.get("x-vercel-forwarded-for") or request.headers.get("x-forwarded-for", "")
+    client_ip = (forwarded.split(",")[0].strip() if forwarded else None) or (
+        request.client.host if request.client else "unknown"
+    )
+    now = time.monotonic()
+    bucket = _LOOKUP_HITS.setdefault(client_ip, deque())
+    while bucket and now - bucket[0] > _LOOKUP_WINDOW_S:
+        bucket.popleft()
+    if len(bucket) >= _LOOKUP_MAX_PER_IP:
+        raise HTTPException(429, "Too many public record searches. Wait a minute and try again.")
+    bucket.append(now)
+    if len(_LOOKUP_HITS) > 512:
+        stale = [k for k, v in _LOOKUP_HITS.items() if not v or now - v[-1] > _LOOKUP_WINDOW_S]
+        for k in stale:
+            _LOOKUP_HITS.pop(k, None)
 
 
 @app.middleware("http")
@@ -186,11 +231,18 @@ def records(source: str, query: str, limit: int) -> list[ReceiptItem]:
     options = {}
     if source == "sec_edgar":
         options["user_agent"] = os.getenv("SEC_USER_AGENT", "Glass House (postmaster@glass-house.app)")
+        if os.getenv("VERCEL"):
+            now = time.monotonic()
+            if now - _SEC_TICKER_CACHE["ts"] > _SEC_TICKER_TTL_S:
+                _SEC_TICKER_CACHE["rows"] = {}
+                _SEC_TICKER_CACHE["ts"] = now
+            options["ticker_cache"] = _SEC_TICKER_CACHE["rows"]
     return SOURCES[source](query, limit=limit, **options)
 
 
 @app.post("/api/receipts/lookup")
-def lookup(body: dict):
+def lookup(request: Request, body: dict):
+    _enforce_lookup_rate_limit(request)
     source, query, limit = body.get("source"), body.get("query"), body.get("limit", 6)
     if not isinstance(source, str) or source not in SOURCES:
         raise HTTPException(400, "Choose a supported public record source.")
@@ -198,8 +250,8 @@ def lookup(body: dict):
         raise HTTPException(400, "Enter a search term of up to 200 characters.")
     if KEY.search(query):
         raise HTTPException(400, "Only enter your OpenAI key in Account.")
-    if type(limit) is not int or not 1 <= limit <= 100:
-        raise HTTPException(400, "Choose between 1 and 100 records.")
+    if type(limit) is not int or not 1 <= limit <= 20:
+        raise HTTPException(400, "Choose between 1 and 20 records.")
     if source == "usaspending_agency" and not re.fullmatch(r"[0-9]{3,4}", query.strip()):
         raise HTTPException(400, "Enter a three- or four-digit agency code.")
     try:
@@ -248,31 +300,53 @@ def review_clip(key: str, video: UploadFile, frames: list[str], evidence: dict) 
                 files={"file": ("clip" + extension, video.file, "video/" + extension[1:])},
             )
             speech.raise_for_status()
-            transcript = " ".join(speech.json()["text"].split())
+            transcript = " ".join(_strip_controls(speech.json()["text"]).split())
             if not transcript:
                 raise HTTPException(422, "Choose a clip with clear speech.")
-            content = [{"type": "input_text", "text": json.dumps(
-                {"transcript": transcript, **evidence}, ensure_ascii=False,
-            )}]
+            # Trim whole records cleanly instead of slicing serialized JSON mid-string.
+            rec_list = list(evidence.get("records") or [])
+            payload_obj = {"transcript": transcript, **evidence, "records": rec_list}
+            payload_json = json.dumps(payload_obj, ensure_ascii=False)
+            while len(payload_json) > _MAX_EVIDENCE_CHARS and rec_list:
+                rec_list.pop()
+                payload_obj["records"] = rec_list
+                payload_json = json.dumps(payload_obj, ensure_ascii=False)
+            if len(payload_json) > _MAX_EVIDENCE_CHARS:
+                payload_obj["transcript"] = transcript[:max(1000, _MAX_EVIDENCE_CHARS - 4000)]
+                payload_json = json.dumps(payload_obj, ensure_ascii=False)
+            content = [{"type": "input_text", "text": payload_json}]
             content.extend({"type": "input_image", "image_url": frame, "detail": "low"} for frame in frames)
-            result = client.post("responses", json={
-                "model": "gpt-5.4-mini", "store": False, "max_output_tokens": 4000,
+            req_body = {
+                "model": _REVIEW_MODEL, "store": False, "max_output_tokens": 4000,
+                "reasoning": {"effort": "low"},
                 "instructions": INSTRUCTIONS, "input": [{"role": "user", "content": content}],
                 "text": {"format": {"type": "json_schema", "name": "glass_house_review",
                                     "strict": True, "schema": Review.model_json_schema()}},
-            })
+            }
+            for attempt in range(2):
+                result = client.post("responses", json=req_body)
+                if result.status_code < 500 or attempt == 1:
+                    break
+                time.sleep(0.75)
             result.raise_for_status()
             data = result.json()
         if data["status"] != "completed" or data.get("error"):
             raise ValueError("Incomplete review")
-        text, = [part["text"] for item in data["output"] if item["type"] == "message"
-                 for part in item["content"] if part["type"] == "output_text"]
+        output_parts = [part for item in data["output"] if item.get("type") == "message"
+                        for part in item.get("content", [])]
+        if any(part.get("type") == "refusal" for part in output_parts):
+            raise HTTPException(422, "The reviewer declined to analyze this clip.")
+        text, = [part["text"] for part in output_parts if part.get("type") == "output_text"]
         review = Review.model_validate_json(text)
         if key in review.model_dump_json() or not review.follow_up_question:
             raise ValueError("Invalid review")
+        min_claim_len = min(6, len(transcript))
         for audit in review.audits:
-            audit.claim_text = " ".join(audit.claim_text.split())
-            if not audit.claim_text or audit.claim_text not in transcript:
+            audit.claim_text = " ".join(_strip_controls(audit.claim_text).split())
+            if len(audit.claim_text) < min_claim_len:
+                raise ValueError("Unverified quotation")
+            pattern = r"(?<!\w)" + re.escape(audit.claim_text) + r"(?!\w)"
+            if not re.search(pattern, transcript):
                 raise ValueError("Unverified quotation")
         return review
     except httpx.HTTPStatusError as exc:
@@ -345,11 +419,12 @@ def analyze(form: FormData, key: str) -> dict:
         raise HTTPException(400, "Choose a video to review.")
     if video.size > MAX_VIDEO:
         raise HTTPException(413, TRIM)
-    if Path(video.filename).suffix.lower() not in {".mp4", ".webm"}:
+    extension = Path(video.filename).suffix.lower()
+    if extension not in {".mp4", ".webm"} or not _valid_media_magic(video, extension):
         raise HTTPException(400, "Choose an MP4 or WebM video with clear speech.")
     if "prior_video" in form or "baseline_video" in form:
         raise HTTPException(400, "Use the free local app to compare two videos.")
-    if KEY.search(video.filename) or any(KEY.search(value) for value in form.values() if isinstance(value, str)):
+    if KEY.search(video.filename) or any(KEY.search(value) for _, value in form.multi_items() if isinstance(value, str)):
         raise HTTPException(400, "Only enter your OpenAI key in Account.")
     frames = form.getlist("frame")
     if len(frames) > 3 or not all(map(valid_frame, frames)):
@@ -358,18 +433,50 @@ def analyze(form: FormData, key: str) -> dict:
     lines = [line.strip() for line in text.splitlines() if line.strip()]
     if len(lines) > 25 or any(len(line) > 1200 for line in lines):
         raise HTTPException(400, "Use up to 25 records of 1,200 characters each.")
-    context = {name: form.get(name, "").strip() for name in ("speaker_label", "domain", "question_context", "notes")}
+    context = {name: _strip_controls(form.get(name, "")).strip()
+               for name in ("speaker_label", "domain", "question_context", "notes")}
     if any(len(value) > 4000 for value in context.values()) or len(context["speaker_label"]) > 160:
         raise HTTPException(400, "Shorten your speaker name or notes and try again.")
     known = parse_user_receipts(text)
     notices = []
+    seen_ids = {r.receipt_id for r in known}
+    raw_verified = form.get("verified_lookups", "").strip()
+    if raw_verified:
+        try:
+            selected_lookups = json.loads(raw_verified)
+        except ValueError:
+            selected_lookups = []
+        if isinstance(selected_lookups, list):
+            for entry in selected_lookups[:6]:
+                if not isinstance(entry, dict):
+                    continue
+                src, q, rid = entry.get("source"), entry.get("query"), entry.get("receipt_id")
+                if (not isinstance(src, str) or src not in SOURCES
+                        or not isinstance(q, str) or not 1 <= len(q.strip()) <= 200
+                        or not isinstance(rid, str) or not rid.strip()):
+                    continue
+                if src == "usaspending_agency" and not re.fullmatch(r"[0-9]{3,4}", q.strip()):
+                    continue
+                try:
+                    fetched = records(src, q.strip(), 6)
+                except RECORD_ERRORS:
+                    notices.append("One attached public record could not be re-verified.")
+                    continue
+                for item in fetched:
+                    if item.receipt_id == rid and item.receipt_id not in seen_ids:
+                        known.append(item)
+                        seen_ids.add(item.receipt_id)
+                        break
     if form.get("enable_public_records", "").lower() in {"on", "true", "1"}:
         query = form.get("public_record_query", "").strip()
         if not 1 <= len(query) <= 200:
             raise HTTPException(400, "Enter a company or keyword of up to 200 characters.")
         for source, name in (("sec_edgar", "SEC EDGAR"), ("usaspending_awards", "USAspending")):
             try:
-                known.extend(records(source, query, 6))
+                for item in records(source, query, 6):
+                    if item.receipt_id not in seen_ids:
+                        known.append(item)
+                        seen_ids.add(item.receipt_id)
             except RECORD_ERRORS:
                 notices.append(f"{name} was unavailable. This review excludes those records.")
     evidence = {"context": context, "records": [
@@ -391,8 +498,16 @@ def analyze(form: FormData, key: str) -> dict:
 @app.post("/api/analyze/upload")
 async def upload(request: Request):
     key = require_key(request)
-    if int(request.headers.get("content-length", 0)) > 4_500_000:
-        raise HTTPException(413, TRIM)
+    raw_len = request.headers.get("content-length")
+    if raw_len is not None:
+        try:
+            content_len = int(raw_len)
+        except ValueError:
+            raise HTTPException(400, "Invalid upload size header.") from None
+        if content_len < 0:
+            raise HTTPException(400, "Invalid upload size header.")
+        if content_len > 4_500_000:
+            raise HTTPException(413, TRIM)
     async with request.form(max_files=1, max_fields=20, max_part_size=128 * 1024) as form:
         return await run_in_threadpool(analyze, form, key)
 

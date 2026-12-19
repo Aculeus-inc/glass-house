@@ -190,7 +190,7 @@ class OpenAIOAuth:
                 redirect = f"http://127.0.0.1:{port}/auth/callback"
                 extra["ext_agent_host_id"] = registration["ext_agent_host_id"]
                 if client_id == DYNAMIC:
-                    extra["agent_name_hint"] = "FiveTell"
+                    extra["agent_name_hint"] = "Glass House"
             # Do not retain ID tokens or put them in the browser's start response.
             if client_id == session.client_id and session.email:
                 extra["login_hint"] = session.email

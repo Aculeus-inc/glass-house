@@ -45,10 +45,12 @@ _CODES.update(dict.fromkeys((
     "nonanswer", "nonanswer_pivot", "repeated_nonanswer", "question_substitution", "explicit_refusal",
     "repeated_deflection", "authority_redirection", "process_substitution", "repeated_pivot", "pivot",
     "metric_substitution", "moral_deflection", "process_deflection", "redirection", "refusal",
+    "stalling_or_repeat",
 ), "non_answer_dodge"))
 _CODES.update({
     "scope_narrowing": "exclusion_qualifier", "scope_restriction": "exclusion_qualifier",
     "pronoun_tense_distancing": "pronoun_distancing", "verifiable_detail_collapse": "detail_collapse",
+    "missing_or_weak_denial": "detail_collapse",
     "direct_reversal": "self_contradiction",
 })
 
@@ -78,7 +80,7 @@ def _event_anchors(prediction):
     for key in ("stimulus_events", "qa_turns"):
         for row in _rows(prediction.get(key)):
             anchor = _anchor(row)
-            if anchor is None and row.get("speaker_role") == "questioner" and row.get("turn_type") == "probe":
+            if anchor is None and row.get("speaker_role") == "questioner" and row.get("turn_type") in ("probe", "control", "routine"):
                 anchor = row.get("end_s")
             if not _nonnegative(anchor):
                 continue
@@ -161,7 +163,7 @@ def scan_wording_tells(
             record(key, cue, cue.get("start_s", cue.get("start_sec")), cue.get("end_s", cue.get("end_sec")))
 
     direct = _row(prediction.get("directness_audit"))
-    style = str(direct.get("style")).casefold()
+    style = str(direct.get("style") or "").strip().casefold()
     if style in ("conveying", "mixed", "convincing"):
         reviewed.add("convincing_pledge")
         if style == "convincing":

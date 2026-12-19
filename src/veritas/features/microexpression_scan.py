@@ -44,6 +44,7 @@ _TELLS = {
 BEHAVIORAL_TELL_IDS = tuple(_TELLS)
 
 _Windows = list[tuple[float, float]]
+_MAX_SCAN_SECONDS = 120.0
 
 
 @dataclass
@@ -93,21 +94,25 @@ def _respondent_groups(rows: list[_Sample], turns: list[dict] | None, windows: _
     groups = [[] for _ in answers] or [[]]
     gaps = {}
     for t, _ in windows:
-        next_turn = next((i for i, (a, _) in enumerate(answers) if a >= t), None)
+        next_turn = next((i for i, (a, _) in enumerate(answers) if t <= a <= t + 15.0), None)
         if next_turn is not None:
-            gaps[next_turn] = max(t, gaps.get(next_turn, 0))
+            # Do not bridge across an intervening questioner or third-party turn.
+            ans_start = answers[next_turn][0]
+            if not any(t < oa < ans_start for oa, _ in others):
+                gaps[next_turn] = max(t, gaps.get(next_turn, 0))
     for sample in rows:
         t = sample.time
         if any(a <= t < b for a, b in others):
             continue
         index = next((i for i, (a, b) in enumerate(answers) if a <= t < b), None)
         if answers and index is None:
-            # Background voices in the gap must not supply the respondent's
-            # pitch. Preserve measured loudness for the silence check only.
+            # Preserve pre-answer facial reaction frames in the silence gap, and
+            # preserve measured loudness (not pitch) for the silence check.
             index = next((i for i, start in gaps.items() if start <= t < answers[i][0]), None)
-            if "volume" not in sample.values or index is None:
+            if index is None:
                 continue
-            sample = _Sample(t, {"volume": sample.values["volume"]})
+            if "volume" in sample.values:
+                sample = _Sample(t, {"volume": sample.values["volume"]})
         selected = groups[index or 0]
         if not selected or "pitch" not in selected[-1].values or t - selected[-1].time > 0.011:
             sample.values.pop("jitter", None)
@@ -208,20 +213,30 @@ def _face_samples(path: Path, target_fps: float) -> tuple[list[_Sample], float]:
         next_time = 0.0
         for index, frame in enumerate(media.decode(video=0)):
             t = frame.time - origin if frame.pts is not None else index / rate
+            if t > _MAX_SCAN_SECONDS:
+                break
             if t + 0.001 < next_time:  # Allow for millisecond timestamp rounding.
                 continue
             next_time = max(next_time + step, t + step / 2)
-            image = mp.Image(image_format=mp.ImageFormat.SRGB, data=frame.to_ndarray(format="rgb24"))
+            if frame.rotation:
+                import numpy as np
+                pil_img = frame.to_image().rotate(frame.rotation, expand=True)
+                rgb = np.asarray(pil_img.convert("RGB"))
+                width, height = pil_img.width, pil_img.height
+            else:
+                rgb = frame.to_ndarray(format="rgb24")
+                width, height = frame.width, frame.height
+            image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
             result = model.detect(image)
             if not result.face_blendshapes or not result.face_landmarks:
                 continue
             blends = {b.category_name: float(b.score) for b in result.face_blendshapes[0]}
             matrices = result.facial_transformation_matrixes
             pose = _rotation_matrix_to_euler(matrices[0]) if matrices else None
-            xs, ys = zip(*((p.x * frame.width, p.y * frame.height) for p in result.face_landmarks[0]))
+            xs, ys = zip(*((p.x * width, p.y * height) for p in result.face_landmarks[0]))
             pad = 0.18 * max(max(xs) - min(xs), max(ys) - min(ys))
             box = (max(0, int(min(xs) - pad)), max(0, int(min(ys) - pad)),
-                   min(frame.width, int(max(xs) + pad)), min(frame.height, int(max(ys) + pad)))
+                   min(width, int(max(xs) + pad)), min(height, int(max(ys) + pad)))
             rows.append(_Sample(t, _face_values(blends, pose), index, box))
     return rows, step
 
@@ -320,8 +335,12 @@ def _audio_samples(path: Path) -> list[_Sample]:
         samples = np.empty(0, dtype=np.float32)
         clock = 0.0
         for frame in media.decode(audio=0):
+            if clock > _MAX_SCAN_SECONDS:
+                break
             for block in resample.resample(frame):
                 t = block.time - origin if block.pts is not None else clock + len(samples) / 16000
+                if t > _MAX_SCAN_SECONDS:
+                    return rows
                 if abs(t - clock - len(samples) / 16000) > 0.002:
                     clock, samples = t, samples[:0]
                 samples = np.concatenate((samples, block.to_ndarray()[0]))
@@ -353,16 +372,17 @@ def _pauses(rows: list[_Sample], windows: _Windows) -> list[_Event] | None:
                 breaks.append((quiet[0], s.time))
             quiet.clear()
     baseline = [end - s.time for s, end in breaks if not _inside(s.time, windows)]
-    center, scale = _scale(baseline if len(baseline) >= 3 else [0], 0.15)
+    has_baseline = len(baseline) >= 3
+    center, scale = _scale(baseline if has_baseline else [0], 0.15)
     events = []
     for first, end in breaks:
-        anchors = [t for t, _ in windows if first.time - 0.02 <= t < end]
+        anchors = [t for t, _ in windows if first.time - 0.15 <= t < end]
         start = max(anchors) if anchors else first.time
         duration = round(end - start, 6)
         z = (duration - center) / scale
-        if anchors and duration >= 0.7:
+        if anchors and duration >= 0.7 and (not has_baseline or z >= 2.0):
             detail = f"There was a {duration:.1f}-second pause before speech began."
-        elif not anchors and first != rows[0] and duration >= 0.45 and z >= 3:
+        elif not anchors and first != rows[0] and duration >= (0.45 if has_baseline else 0.55) and z >= 3:
             detail = f"Speech stopped for {duration:.1f} seconds and then resumed."
         else:
             continue
@@ -393,7 +413,10 @@ def _save_crops(path: Path, directory: Path, peaks: dict[str, _Sample]) -> dict[
             for key, sample in peaks.items():
                 if index != sample.frame or not sample.box:
                     continue
-                face = frame.to_image().crop(sample.box)
+                img = frame.to_image()
+                if frame.rotation:
+                    img = img.rotate(frame.rotation, expand=True)
+                face = img.crop(sample.box)
                 if min(face.size) < 4:
                     continue
                 target = directory / f"{key}-{index}.jpg"

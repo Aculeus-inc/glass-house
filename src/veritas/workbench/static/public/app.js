@@ -13,7 +13,7 @@
   const jobsPath = "/api/analyze/jobs";
   const authPath = "/api/auth/";
   const tabVideos = new WeakMap();
-  // Opening questions and caption changes timed to the four archive recordings.
+  // Opening questions and caption changes timed to the archive recordings.
   const editorial = new Map([
     ["James Clapper", {
       headline: "Does the NSA collect our data?",
@@ -85,14 +85,87 @@
         [32.89, "Bankman-Fried: I did not know that there is any improper, uh, use of customer funds."],
         [38.44, "Stephanopoulos: You also took out a one billion…"]
       ]
+    }],
+    ["Dennis Muilenburg", {
+      headline: "Did Boeing’s CEO read the warning?",
+      question: "How did you just read this a couple of weeks ago?",
+      venue: "Senate Commerce Committee", format: "Senate hearing", still: 28,
+      captions: [
+        [0, "Sen. Cruz: …a senior leader, after these crashes occurred,"],
+        [3.8, "Sen. Cruz: saying they lied to the regulators."],
+        [6.12, "Sen. Cruz: Mr. Muilenburg, how in the hell"],
+        [10.04, "Sen. Cruz: did nobody bring this to your attention"],
+        [12.71, "Sen. Cruz: in February when you produced this to the Department of Justice?"],
+        [15.39, "Sen. Cruz: How did you just read this a couple of weeks ago?"],
+        [19.6, "Muilenburg: Senator, uh, again, to clarify my earlier comments,"],
+        [23.48, "Muilenburg: um, I was made aware of the existence of"],
+        [26.145, "Muilenburg: this kind of document, this issue,"],
+        [28.12, "Muilenburg: as part of that discovery process"],
+        [30.3, "Muilenburg: in the, uh, investigation early in the year,"],
+        [32.52, "Muilenburg: as you pointed out."],
+        [33.92, "Muilenburg: Uh, at that point, I counted on my counsel"],
+        [36.09, "Muilenburg: to handle that appropriately,"],
+        [38.7, "Muilenburg: and, uh—"],
+        [39.79, "Sen. Cruz: Did you read this exchange?"],
+        [41.11, "Sen. Cruz: Look, I was made aware documents were being produced."],
+        [44.46, "Sen. Cruz: That, that, that is passive voice"],
+        [46.61, "Sen. Cruz: and, and disclaiming responsibility."],
+        [49.49, "Sen. Cruz: You're the CEO. The buck stops with you."],
+        [52.04, "Sen. Cruz: Did you read this document?"],
+        [54.4, "Sen. Cruz: And how—"]
+      ]
+    }],
+    ["Warren Buffett", {
+      headline: "Did Buffett hedge Berkshire’s swaps?",
+      question: "You do not hedge that?",
+      venue: "Financial Crisis Inquiry Commission", format: "Commission hearing", still: 16,
+      captions: [
+        [0, "Buffett: …wide problems, and, and I've said—"],
+        [0.945, "Commissioner Wallison: What do you—"],
+        [1.805, "Commissioner Wallison: What do you use them for?"],
+        [3.29, "Buffett: Uh, I use them to make money."],
+        [4.655, "Buffett: Uh, if, if I think they're mispriced, I buy them."],
+        [8.205, "Commissioner Wallison: Uh, but you are—"],
+        [9.63, "Commissioner Wallison: These are credit default swaps or other kinds of—"],
+        [11.44, "Buffett: No, we've, we've never bought a credit default swap."],
+        [13.265, "Buffett: We've sold credit default swaps."],
+        [14.535, "Commissioner Wallison: Yes."],
+        [14.685, "Buffett: We sell—"],
+        [15.665, "Commissioner Wallison: You sell protection."],
+        [15.855, "Buffett: We sell insurance."],
+        [16.845, "Commissioner Wallison: You sell protection."],
+        [17.435, "Buffett: We sell insurance."],
+        [18.18, "Commissioner Wallison: The protection side."],
+        [19.04, "Buffett: Yeah, we sell it on municipal bonds."],
+        [20.47, "Buffett: We sell it, yeah, on corporate—"],
+        [21.37, "Commissioner Wallison: And then do you, do you lay that off?"],
+        [23.595, "Buffett: No."],
+        [23.81, "Commissioner Wallison: You, you do not hedge that?"],
+        [24.755, "Buffett: No."],
+        [25.33, "Buffett: No, I never lay it off."],
+        [26.385, "Commissioner Wallison: So you do, uh—"],
+        [27.82, "Buffett: We sell insurance."],
+        [29.68, "Commissioner Wallison: This is much like what AIG did, right?"],
+        [31.87, "Commissioner Wallison: They didn't lay off—"],
+        [32.005, "Buffett: Well, I don't think it's much like it, but—"],
+        [35.01, "Buffett: But, but we sell, you know, we sell credit insurance."],
+        [37.24, "Buffett: Now we sell, we sell auto insurance,"],
+        [39, "Buffett: and AIG sold auto insurance too. I mean—"],
+        [42.035, "Commissioner Wallison: Okay."],
+        [44.575, "Commissioner Wallison: All right, I have no further questions."],
+        [45.49, "Buffett: I, I—"]
+      ]
     }]
   ]);
 
   let samples = [];
   let selected, featured, read, card, auth;
   let replayEnd = null;
+  let pendingSeek = null;
+  let tabJsonUrl = null;
   let clipRequest, authBusy = false;
   let markers = [];
+  const verifiedLookups = new Map();
 
   function el(tag, text, className) {
     const node = document.createElement(tag);
@@ -175,6 +248,15 @@
     return precise ? label + "." + String(n % 100).padStart(2, "0") : label;
   }
 
+  const SEP = " \u00b7 ";
+  function formatDate(value) {
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return value || "";
+    const [y, m, d] = value.split("-").map(Number);
+    return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US", {
+      month: "long", day: "numeric", year: "numeric", timeZone: "UTC"
+    }).replace(/ /g, "\u00a0");
+  }
+
   function show(id, visible) {
     $(id).hidden = !visible;
   }
@@ -193,7 +275,7 @@
       delete document.documentElement.dataset.swap;
       change();
       if (!reduced.matches) $(region).animate?.([{ opacity: .4 }, { opacity: 1 }],
-        { duration: 240, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+        { duration: 120, easing: "ease-out" });
       return;
     }
     document.documentElement.dataset.swap = region;
@@ -264,7 +346,7 @@
     const visible = preview.classList.contains("live");
     preview.classList.remove("live");
     if (immediate || reduced.matches || !visible) releasePreview();
-    else releaseTimer = setTimeout(releasePreview, 260);
+    else releaseTimer = setTimeout(releasePreview, 120);
   }
 
   function previewOn(target, sample, large = false) {
@@ -372,15 +454,45 @@
       const meta = editorial.get(name);
       const pick = button(null, () => switchCase(item, true), "case");
       pick.dataset.id = item.clip_id;
-      if (index < 4) pick.setAttribute("aria-keyshortcuts", String(index + 1));
+      if (index < 6) pick.setAttribute("aria-keyshortcuts", String(index + 1));
       const label = el("span");
-      label.append(el("strong", name), el("span", [meta?.format, item.event_date?.slice(0, 4)].filter(Boolean).join(" · ")));
+      const metaLine = el("span", null, "case-meta");
+      if (meta?.format) metaLine.append(meta.format);
+      if (item.event_date?.slice(0, 4)) {
+        const yr = el("span", (meta?.format ? " \u00b7 " : "") + item.event_date.slice(0, 4), "nowrap");
+        metaLine.append(yr);
+      }
+      label.append(el("strong", name), metaLine);
+      const { stamp, score, matches, dodged } = assessment(item.consumer_read);
+      const status = stamp === "CONFLICTS WITH RECORD" ? "Conflicts"
+        : stamp === "DODGED QUESTION" ? "Dodged"
+        : stamp === "MATCHES RECORD" ? "Matches" : findings.get(stamp);
+      pick.classList.toggle("is-match", matches);
+      pick.classList.toggle("is-dodged", dodged);
+      const badgeText = [status, score && score + " risk"].filter(Boolean).join(SEP);
+      label.append(el("span", badgeText, "case-status"));
       pick.append(artwork(item), label);
       previewOn(pick, item);
       $("cases").append(pick);
     }
-    if (!selected?.job_id) select(samples[0]);
+    if (!openLinkedCase() && !selected?.job_id) select(samples[0]);
   }
+
+  function openLinkedCase() {
+    const params = new URLSearchParams(location.hash.slice(1));
+    const item = samples.find(sample => sample.clip_id === params.get("case"));
+    if (!item) return false;
+    transition?.skipTransition();
+    transition = null;
+    delete document.documentElement.dataset.swap;
+    select(item);
+    const seconds = Number(params.get("t"));
+    if (Number.isFinite(seconds) && seconds > 0) seek(seconds);
+    $("work").scrollIntoView({ behavior: reduced.matches ? "instant" : "smooth", block: "start" });
+    $("case-title").focus({ preventScroll: true });
+    return true;
+  }
+  window.addEventListener("hashchange", openLinkedCase);
 
   function unavailable(message) {
     show("archive", false);
@@ -410,9 +522,11 @@
     return item.is_historical_showcase && editorial.get(item.speaker || item.consumer_read.speaker);
   }
 
-  function verifiedCount() {
-    const verified = (read.receipt_audits || []).filter(a => a.citation_verified && a.citation);
-    return new Set(verified.map(a => a.url || a.citation)).size;
+  function verifiedRecords() {
+    const pasted = new Set((read.known_receipts || []).filter(r => r.source_type === "user_text").map(r => r.citation));
+    const verified = (read.receipt_audits || []).filter(a => a.citation_verified && a.citation && !pasted.has(a.citation));
+    const count = new Set(verified.map(a => a.url || a.citation)).size;
+    return count + " verified record" + (count === 1 ? "" : "s");
   }
 
   const findings = new Map([
@@ -422,19 +536,88 @@
     ["NEEDS RECEIPT", "Needs receipt"]
   ]);
 
-  let copyTimer;
+  function assessment(story) {
+    const confidence = story.deception_confidence;
+    const stamp = story.receipt_card?.verdict_stamp;
+    const score = Number.isFinite(confidence?.score_pct) ? confidence.score_pct + "%" : "";
+    return { confidence, stamp, score, matches: stamp === "MATCHES RECORD", dodged: stamp === "DODGED QUESTION" };
+  }
+
+  function meter(label, value, summary) {
+    const row = el("span", null, "meter");
+    const track = el("span", null, "track");
+    track.setAttribute("aria-hidden", "true");
+    const fill = el("span");
+    fill.style.width = Math.max(0, Math.min(100, value)) + "%";
+    track.append(fill);
+    row.append(el("span", label), track, el("strong", value + "%"));
+    if (summary) row.title = summary;
+    return row;
+  }
+
+  let copyTimer, linkTimer;
   function ledger() {
-    const count = verifiedCount();
-    $("verdict").textContent = card?.verdict_stamp || "NEEDS RECEIPT";
-    $("record-count").textContent = count + " verified record" + (count === 1 ? "" : "s");
+    const { confidence, stamp, score, matches, dodged } = assessment(read);
+    $("score").textContent = score;
+    $("band").textContent = confidence?.band || "";
+    show("confidence", score);
+    $("verdict").textContent = stamp || "NEEDS RECEIPT";
+    $("verdict").classList.toggle("is-match", matches);
+    $("verdict").classList.toggle("is-dodged", dodged);
+    $("work").classList.toggle("is-match-case", matches);
+    $("work").classList.toggle("is-dodged-case", dodged);
+    $("record-count").textContent = verifiedRecords();
+    $("why").textContent = confidence?.plain_why || "";
+    show("why", $("why").textContent);
+    const channels = $("channels");
+    const notes = $("channel-notes");
+    $("breakdown").open = false;
+    channels.replaceChildren();
+    notes.replaceChildren();
+    for (const channel of confidence?.channels || []) {
+      const isMatchedRecord = channel.id === "record" && channel.status === "matches";
+      const displayPct = isMatchedRecord ? 0 : channel.score_pct;
+      const row = meter(channel.label, displayPct, channel.summary);
+      if (isMatchedRecord) {
+        row.querySelector("strong").textContent = "✓ Matched";
+        row.querySelector("strong").className = "match-badge";
+      }
+      row.classList.toggle("is-match", channel.status === "matches");
+      row.classList.toggle("is-dodged", channel.status === "dodged");
+      row.classList.toggle("unavailable", channel.status === "unavailable");
+      channels.append(row);
+      const note = el("p");
+      let summaryText = channel.summary;
+      if (channel.id === "voice" && channel.score_pct === 0 && channel.status === "detected") {
+        summaryText += " (Vocal cues outside the first 5s carry 0% weight.)";
+      } else if (channel.id === "wording" && channel.score_pct > 0 && /without a five-second link/i.test(summaryText)) {
+        summaryText += " (Unlinked wording retains reduced weight.)";
+      }
+      note.append(el("strong", channel.label + ": "), summaryText);
+      notes.append(note);
+    }
+    show("breakdown", channels.childElementCount);
+    // An editable attachment can match the words without qualifying as a primary source.
+    const publicMatch = matches && !confidence?.channels?.some(c => c.id === "record" && c.status === "unavailable");
+    const weights = [0.55, 0.20, 0.15, 0.10];
+    const weightedRaw = Math.round((confidence?.channels || []).reduce((acc, c, i) => acc + (c.score_pct || 0) * (weights[i] || 0), 0));
+    $("cap").textContent = publicMatch
+      ? `Verified record matches — behavioral blend (${weightedRaw}%) is proportionally scaled inside the 28% match ceiling → ${score} final risk.`
+      : confidence?.capped_by_missing_record
+        ? "No cited public record — rescaled behavioral signals alone cannot exceed the 62% safety cap." : "";
+    $("cap").classList.toggle("is-match", publicMatch);
+    show("cap", $("cap").textContent);
+    $("guardrail").textContent = publicMatch
+      ? "Rule-based evidence score — cannot establish intent. Matched records cap stress signals at 28%."
+      : "Rule-based evidence score — cannot establish intent. Behavioral signals alone cap at 62%; matched records cap at 28%.";
     $("asked").textContent = storyFor(selected)?.question || selected.question_context || "";
     show("asked", $("asked").textContent);
     const hash = card?.repro_hash;
     clearTimeout(copyTimer);
     $("copy-state").textContent = "";
-    $("digest").textContent = hash ? "Receipt SHA-256 " + hash.slice(0, 8) + "…" + hash.slice(-4) : "";
+    $("digest").textContent = hash ? "Verified receipt hash " + hash.slice(0, 8) + "…" + hash.slice(-4) : "";
     show("fingerprint", /^[a-f0-9]{64}$/i.test(hash));
-    $("fingerprint").title = "Copy receipt SHA-256 · " + (hash || "");
+    $("fingerprint").title = "Copy full SHA-256 verification hash · " + (hash || "");
   }
 
   $("fingerprint").onclick = async () => {
@@ -467,9 +650,18 @@
     $("speaker").textContent = name || item.filename;
     $("where").textContent = [meta?.venue || item.event_title, item.event_date?.slice(0, 4)].filter(Boolean).join(", ");
     $("length").textContent = time(item.duration_seconds);
-    const result = findings.get(card?.verdict_stamp);
-    const count = verifiedCount();
-    $("cover-verdict").textContent = result ? result + " · " + count + " verified record" + (count === 1 ? "" : "s") : "";
+    const { score, stamp, matches, dodged } = assessment(read);
+    const result = findings.get(stamp);
+    const verdictEl = $("cover-verdict");
+    verdictEl.replaceChildren();
+    if (result) {
+      verdictEl.append(el("span", result, "verdict-label"));
+      const rest = [score && score + " risk score", verifiedRecords()].filter(Boolean).join(" \u00b7 ");
+      if (rest) verdictEl.append(el("span", rest, "verdict-meta"));
+    }
+    verdictEl.classList.toggle("is-match", matches);
+    verdictEl.classList.toggle("is-dodged", dodged);
+    $("cover").dataset.tone = matches ? "match" : dodged ? "dodged" : "conflict";
     show("cover-verdict", result);
     $("portrait").replaceChildren(artwork(item, true));
     $("portrait").dataset.subject = name;
@@ -482,8 +674,30 @@
     return "/api/clips/" + encodeURIComponent(selected.clip_id);
   }
 
+  $("copy-link").onclick = async () => {
+    if (!samples.includes(selected)) return;
+    const link = location.origin + "/#case=" + encodeURIComponent(selected.clip_id) + "&t=" + tape.currentTime.toFixed(2);
+    const { signal } = clipRequest;
+    const status = $("link-state");
+    clearTimeout(linkTimer);
+    try {
+      await navigator.clipboard.writeText(link);
+      if (signal.aborted) return;
+      status.textContent = "Link copied";
+      linkTimer = setTimeout(() => { status.textContent = ""; }, 2000);
+    } catch {
+      if (!signal.aborted) status.replaceChildren("Select and copy this link ", el("span", link));
+    }
+  };
+
   function select(item) {
     stopPreview(true);
+    $("crop-viewer").close();
+    const linked = new URLSearchParams(location.hash.slice(1)).get("case");
+    if (linked && linked === selected?.clip_id && linked !== item.clip_id) {
+      const next = samples.includes(item) ? "#case=" + encodeURIComponent(item.clip_id) + "&t=0.00" : "";
+      history.replaceState(null, "", location.pathname + location.search + next);
+    }
     clipRequest?.abort();
     clipRequest = new AbortController();
     const { signal } = clipRequest;
@@ -496,7 +710,7 @@
     tape.removeAttribute("poster");
     const poster = mediaUrl(read.moments?.find(m => m.crop_url)?.crop_url, "image");
     if (poster) tape.poster = poster;
-    tape.preload = tabVideos.has(item) ? "metadata" : "none";
+    tape.preload = tabVideos.has(item) || !poster ? "metadata" : "none";
     tape.src = videoPath(item);
     tape.playbackRate = 1;
     setTransport();
@@ -515,7 +729,7 @@
     $("case-title").textContent = item.speaker || item.filename || item.title;
     $("context").textContent = item.job_id
       ? read.speaker || ""
-      : [read.event_title, read.event_date].filter(Boolean).join(" · ");
+      : [read.event_title, formatDate(read.event_date)].filter(Boolean).join(SEP);
     $("caution").textContent = [read.holdback_reason, item.diagnostic].filter(Boolean).join(" ");
     show("caution", $("caution").textContent);
     $("source-status").textContent = "";
@@ -526,6 +740,35 @@
     for (const id of ["save", "save-preview"]) {
       $(id).href = png;
       $(id).download = "glass-house-" + item.clip_id + ".png";
+    }
+    clearTimeout(linkTimer);
+    $("link-state").textContent = "";
+    show("copy-link", samples.includes(item));
+    if (tabJsonUrl) {
+      URL.revokeObjectURL(tabJsonUrl);
+      tabJsonUrl = null;
+    }
+    show("save-json", true);
+    if (tabVideos.has(item)) {
+      const bundle = {
+        schema_version: "glass-house-evidence-v1",
+        license: "MIT",
+        clip_id: item.clip_id,
+        speaker: read.speaker,
+        event_title: "Uploaded video",
+        is_historical_showcase: false,
+        receipt_audits: read.receipt_audits,
+        known_receipts: read.known_receipts,
+        receipt_card: read.receipt_card,
+        deception_confidence: read.deception_confidence,
+        tells_scan: read.tells_scan,
+      };
+      tabJsonUrl = URL.createObjectURL(new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" }));
+      $("save-json").href = tabJsonUrl;
+      $("save-json").download = "glass-house-" + item.clip_id + "-evidence.json";
+    } else {
+      $("save-json").href = clipPath() + "/evidence.json";
+      $("save-json").download = "glass-house-" + item.clip_id + ".json";
     }
     $("preview").replaceChildren();
     show("work", true);
@@ -602,14 +845,31 @@
     });
     link.setAttribute("aria-label", "Play " + text);
     link.onpointerenter = link.onfocus = () => {
-      const mid = end != null ? (start + Math.min(end, duration)) / 2 : start;
-      tip.style.left = Math.min(78, Math.max(22, 100 * mid / duration)) + "%";
       tip.textContent = text;
       tip.hidden = false;
     };
     link.onpointerleave = link.onblur = () => { tip.hidden = true; };
     mark.append(link);
     $(lane).append(mark);
+  }
+
+  function answerWindows(story) {
+    if (story.five_second_clusters?.length) return story.five_second_clusters;
+    const inWin = (story.tells_scan || []).filter(t => t.status === "detected" && t.in_five_sec_window && Number.isFinite(t.start_s));
+    if (!inWin.length || !story.qa_turns?.length) return [];
+    const derived = [];
+    for (const q of story.qa_turns) {
+      if (q.speaker_role !== "questioner" || !Number.isFinite(q.end_s)) continue;
+      const start = q.end_s;
+      const end = start + 5;
+      if (inWin.some(t => t.start_s >= start - 0.5 && t.start_s <= end + 0.5)) {
+        derived.push({
+          stimulus_t0: start, window_end: end,
+          trigger_summary: (q.text_summary || "First five seconds after the follow-up question.") + " (Follow-up exchange window scanned for stress cues.)"
+        });
+      }
+    }
+    return derived;
   }
 
   function setDuration(seconds) {
@@ -620,24 +880,48 @@
     $("windows").replaceChildren();
     $("claims").replaceChildren();
     show("marker-tip", false);
+    show("window-key", false);
+    show("claim-key", false);
     if (!duration) return;
-    for (const window of read.five_second_clusters || []) {
+    for (const window of answerWindows(read)) {
       annotate("windows", window.stimulus_t0, window.window_end, "First 5 seconds · " + window.trigger_summary, "bracket");
     }
     for (const audit of read.receipt_audits || []) {
       const label = audit.verdict_label + " · “" + audit.claim_text + "”";
-      annotate("claims", audit.video_start_s, null, label, audit.verdict === "contradicts" ? "conflict" : "claim");
+      const kind = audit.verdict === "matches" ? "is-match" : audit.verdict === "contradicts" ? "conflict" : "claim";
+      annotate("claims", audit.video_start_s, null, label, kind);
     }
+    show("window-key", $("windows").childElementCount);
+    show("claim-key", $("claims").childElementCount);
+    const matches = Boolean($("claims").querySelector(".is-match"));
+    const conflict = Boolean($("claims").querySelector(".conflict"));
+    $("claim-key").textContent = conflict ? "Record conflict" : matches ? "Matches record" : "Statement";
+    $("claim-key").classList.toggle("is-match", matches && !conflict);
+    $("claim-key").classList.toggle("key-conflict", conflict);
     positionTargets($("windows"));
     positionTargets($("claims"));
   }
 
   function seek(seconds) {
     replayEnd = null;
-    if (!tape.readyState) tape.preload = "metadata";
-    tape.currentTime = Math.min(duration || Infinity, Math.max(0, seconds));
+    const target = Math.min(duration || Infinity, Math.max(0, seconds));
+    if (!tape.readyState) {
+      pendingSeek = target;
+      tape.preload = "metadata";
+      return;
+    }
+    pendingSeek = null;
+    tape.currentTime = target;
     sync();
   }
+  tape.addEventListener("loadedmetadata", () => {
+    if (pendingSeek != null) {
+      const target = Math.min(tape.duration || Infinity, Math.max(0, pendingSeek));
+      pendingSeek = null;
+      tape.currentTime = target;
+      sync();
+    }
+  });
 
   function play(player) {
     const { signal } = clipRequest;
@@ -699,7 +983,11 @@
       $("sync").textContent = caption;
       $("sync").scrollTop = 0;
     }
-    if ($("window-range")) $("window-range").value = t;
+    const range = $("window-range");
+    if (range) {
+      range.value = t;
+      range.setAttribute("aria-valuetext", time(range.valueAsNumber, true));
+    }
   }
   // Native timeupdate can skip an entire brief expression between ticks.
   let animation;
@@ -788,7 +1076,7 @@
     const key = event.key.toLowerCase();
     if (key === "escape") show("marker-tip", false);
     if (key === " " && event.target.closest?.("button, summary, a[href]")) return;
-    if (/^[1-4]$/.test(key)) {
+    if (/^[1-6]$/.test(key)) {
       const item = samples[Number(key) - 1];
       if (item && !event.repeat) switchCase(item, $("work").getBoundingClientRect().top > innerHeight / 2);
       return;
@@ -831,7 +1119,8 @@
       const section = el("article");
       const quote = "“" + a.claim_text + "”";
       section.append(Number.isFinite(a.video_start_s) ? timed(quote, a.video_start_s, a.video_end_s) : el("p", quote),
-        el("h4", a.verdict_label, a.verdict === "contradicts" ? "finding conflict-label" : ""), el("p", a.explanation));
+        el("h4", a.verdict_label, a.verdict === "matches" ? "finding is-match"
+          : a.verdict === "contradicts" ? "finding conflict-label" : ""), el("p", a.explanation));
       if (a.citation_verified && a.citation) {
         const source = el("div", null, "source");
         source.append(citation(a.citation, a.url));
@@ -859,66 +1148,170 @@
     }
   }
 
-  function moments(panel, index = 0) {
-    const windows = read.five_second_clusters || [];
-    const window = windows[index];
-    const cues = read.moments || [];
+  let cropList = [];
+  let cropIndex = 0;
+  function showCrop(index) {
+    const entry = cropList[index];
+    if (!entry) return;
+    cropIndex = index;
+    const { tell, crop } = entry;
+    const stamp = tell.start_s != null ? time(tell.start_s, true) : "";
+    $("crop-title").textContent = tell.plain_label;
+    $("crop-time").textContent = stamp ? stamp + " \u00b7 30fps face frame" : "30fps face frame";
+    $("crop-photo").src = crop;
+    $("crop-photo").alt = "Close-up of " + (read.speaker || "the speaker");
+    $("crop-detail").textContent = tell.plain_detail;
+    $("crop-alternative").textContent = tell.benign_alternative ? "Another reading: " + tell.benign_alternative : "";
+    const hasStart = Number.isFinite(tell.start_s);
+    show("crop-play", hasStart);
+    if (hasStart) $("crop-play-label").textContent = "Play at " + stamp;
+    show("crop-nav", cropList.length > 1);
+    if (cropList.length > 1) {
+      $("crop-pos").textContent = (index + 1) + " of " + cropList.length;
+      $("crop-prev").disabled = index === 0;
+      $("crop-next").disabled = index === cropList.length - 1;
+    }
+  }
+  $("crop-play").onclick = () => {
+    const entry = cropList[cropIndex];
+    $("crop-viewer").close();
+    if (entry && Number.isFinite(entry.tell.start_s)) jump(entry.tell.start_s);
+  };
+  $("crop-prev").onclick = () => { if (cropIndex > 0) showCrop(cropIndex - 1); };
+  $("crop-next").onclick = () => { if (cropIndex < cropList.length - 1) showCrop(cropIndex + 1); };
+
+  function cropButton(tell, crop) {
+    const idx = cropList.push({ tell, crop }) - 1;
+    const title = [tell.plain_label, tell.start_s != null && time(tell.start_s, true)].filter(Boolean).join(SEP);
+    const zoom = button(null, () => {
+      showCrop(idx);
+      dialogOpen("crop-viewer");
+    }, "crop");
+    zoom.setAttribute("aria-label", "Enlarge frame · " + title);
+    zoom.setAttribute("aria-haspopup", "dialog");
+    const image = el("img");
+    image.loading = "lazy";
+    image.alt = "";
+    image.onerror = () => zoom.remove();
+    image.src = crop;
+    zoom.append(image);
+    return zoom;
+  }
+  $("crop-viewer").addEventListener("close", () => {
+    if ($("crop-viewer").open) return;
+    $("crop-photo").removeAttribute("src");
+    $("crop-photo").alt = "";
+    for (const id of ["crop-title", "crop-time", "crop-detail", "crop-alternative"]) $(id).textContent = "";
+  });
+
+  function observation(tell) {
+    const row = el("article", null, "observation");
+    const body = el("div");
+    const head = el("div", null, "observation-head");
+    if (Number.isFinite(tell.start_s)) {
+      const link = button(time(tell.start_s, true), () => jump(tell.start_s), "stamp");
+      link.setAttribute("aria-label", "Play " + tell.plain_label + " at " + link.textContent);
+      markers.push({ link, start: tell.start_s, end: tell.end_s, player: tape });
+      head.append(link);
+    }
+    head.append(el("strong", tell.plain_label));
+    if (tell.in_five_sec_window) head.append(el("span", "First 5s", "badge"));
+    const tier = tell.intensity >= 0.75 ? "Strong baseline shift" : tell.intensity >= 0.4 ? "Moderate baseline shift" : "Mild baseline shift";
+    body.append(head, el("p", tier, "shift-tier"), el("p", tell.plain_detail));
+    if (tell.benign_alternative) body.append(el("p", "Another reading: " + tell.benign_alternative, "hint"));
+    const crop = mediaUrl(tell.crop_path, "image");
+    if (crop) row.append(cropButton(tell, crop));
+    row.append(body);
+    return row;
+  }
+
+  function scorecard(panel) {
+    const { confidence } = assessment(read);
+    const summary = confidence?.tells_summary;
+    const items = read.tells_scan || summary?.items || [];
+    const detected = items.filter(t => t.status === "detected");
+    const normal = items.filter(t => t.status === "normal");
+    const unavailable = items.filter(t => t.status === "unavailable");
+    const inWindow = summary?.in_window_count ?? detected.filter(t => t.in_five_sec_window).length;
+    if (!items.length) {
+      panel.append(el("p", "No checks are available for this recording."));
+      return;
+    }
+    const totalDetected = summary?.detected_count ?? detected.length;
+    const counts = el("div", null, "scan-counts");
+    const untimed = tabVideos.has(selected) || (detected.length && detected.every(t => t.start_s == null));
+    if (untimed) counts.append(el("strong", totalDetected + " observed"), el("span", "Timing unavailable"));
+    else {
+      counts.append(el("strong", inWindow + " observed in first 5s"));
+      const other = totalDetected - inWindow;
+      if (other > 0) counts.append(el("span", other + (other === 1 ? " other change" : " other changes")));
+    }
+    counts.append(el("span", (summary?.normal_count ?? normal.length) + " checked normal"),
+      el("span", (summary?.unavailable_count ?? unavailable.length) + " unavailable"));
+    const weightNote = "Safety caps: Without a cited record, behavioral tells rescale and cap at 62%. When a verified record matches, stress signals cap at 28%.";
+    panel.append(counts, el("p", weightNote, "hint"));
+    if (detected.length) {
+      cropList = [];
+      panel.append(el("h3", "Observed changes (" + totalDetected + ")"));
+      for (const family of ["Face", "Voice", "Wording"]) {
+        const group = detected
+          .filter(t => t.family === family.toLowerCase())
+          .sort((a, b) => Number(b.in_five_sec_window) - Number(a.in_five_sec_window)
+            || (a.start_s ?? Infinity) - (b.start_s ?? Infinity));
+        if (!group.length) continue;
+        panel.append(el("h4", family, "family"), ...group.map(observation));
+      }
+    } else panel.append(el("h3", "No changes observed"));
+    if (normal.length || unavailable.length) {
+      const checks = disclosure("Checked normal & unavailable (" + (normal.length + unavailable.length) + ")");
+      for (const tell of [...normal, ...unavailable]) {
+        const row = el("div", null, "check-row");
+        row.append(el("strong", tell.plain_label),
+          el("span", tell.status === "normal" ? "✓ Checked normal" : "Unavailable", "hint"));
+        if (tell.plain_detail) row.append(el("p", tell.plain_detail));
+        checks.append(row);
+      }
+      panel.append(checks);
+    }
+  }
+
+  function defaultWindowIndex(windows) {
+    if (windows.length <= 1) return 0;
+    const timedTells = (read.tells_scan || []).filter(t => t.status === "detected" && t.in_five_sec_window && Number.isFinite(t.start_s));
+    let bestIdx = 0, bestHits = -1;
+    windows.forEach((w, i) => {
+      const hits = timedTells.filter(t => t.start_s >= w.stimulus_t0 - 0.5 && t.start_s <= w.window_end + 0.5).length;
+      if (hits > bestHits) { bestHits = hits; bestIdx = i; }
+    });
+    return bestIdx;
+  }
+
+  function moments(panel, index = null) {
+    const windows = answerWindows(read);
+    const activeIdx = index == null ? defaultWindowIndex(windows) : index;
+    const window = windows[activeIdx];
     if (windows.length > 1) {
       const picker = el("div", null, "row");
       windows.forEach((w, i) => {
-        const pick = button(time(w.stimulus_t0, true) + " – " + time(w.window_end, true), () => {
+        const auditHit = (read.receipt_audits || []).find(a => Number.isFinite(a.video_start_s) && a.video_start_s >= w.stimulus_t0 - 0.5 && a.video_start_s <= w.window_end + 0.5);
+        const snippet = auditHit?.claim_text ? " · “" + auditHit.claim_text.slice(0, 22) + (auditHit.claim_text.length > 22 ? "…" : "") + "”" : "";
+        const pick = button(time(w.stimulus_t0, true) + " – " + time(w.window_end, true) + snippet, () => {
           display("moments", i);
           $("findings").querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
           jump(w.stimulus_t0, w.window_end);
         }, "pick");
-        pick.setAttribute("aria-pressed", String(i === index));
+        pick.setAttribute("aria-pressed", String(i === activeIdx));
         picker.append(pick);
       });
       panel.append(picker);
     }
     if (window) {
       panel.append(el("h3", window.trigger_summary));
-      const slider = el("input");
-      slider.type = "range";
-      slider.id = "window-range";
-      slider.min = window.stimulus_t0;
-      slider.max = window.window_end;
-      slider.step = "0.01";
-      slider.setAttribute("aria-label", "Scrub the response in seconds");
-      slider.oninput = () => {
-        tape.pause();
-        seek(slider.valueAsNumber);
-      };
-      const play = button("Play " + time(window.stimulus_t0, true) + " – " + time(window.window_end, true),
+      const play = button(windows.length > 1 ? "Play selected 5s window" : "Play " + time(window.stimulus_t0, true) + " – " + time(window.window_end, true),
         () => jump(window.stimulus_t0, window.window_end), "outline");
-      panel.append(slider, play);
-      another(panel, window.benign_alternative || "");
-    } else {
-      panel.append(el("h3", "No five-second sequence was marked."));
-      another(panel);
+      panel.append(play);
     }
-    panel.append(el("p", "Timing and expression alone can’t tell you what someone intended.", "hint"));
-    const extras = disclosure("Other moments");
-    let inside = 0;
-    for (const cue of cues) {
-      const row = timed("", cue.start_sec, cue.end_sec);
-      row.lastChild.append(el("strong", cue.channel_label), el("span", cue.detail));
-      const crop = mediaUrl(cue.crop_url, "image");
-      if (crop) {
-        const photo = el("img");
-        photo.loading = "lazy";
-        photo.alt = "";
-        photo.onerror = () => photo.remove();
-        photo.src = crop;
-        row.append(photo);
-      }
-      if (!window || (cue.start_sec >= window.stimulus_t0 && cue.start_sec < window.window_end)) {
-        panel.append(row);
-        inside++;
-      } else extras.append(row);
-    }
-    if (window && !inside) panel.append(el("p", window.summary));
-    if (extras.childElementCount > 1) panel.append(extras);
+    scorecard(panel);
     if (read.qa_turns?.length) {
       const turns = disclosure("Full exchange by timestamp");
       for (const turn of read.qa_turns) turns.append(timed(turn.text_summary, turn.start_s, turn.end_s));
@@ -949,7 +1342,7 @@
     another(panel, read.receipt_audits?.[0]?.benign_reading);
   }
 
-  function display(next, index = 0) {
+  function display(next, index = null) {
     markers = [];
     replayEnd = null;
     if (next !== "compare") prior.pause();
@@ -1141,28 +1534,10 @@
     if (event.persisted) refreshAuth();
   });
 
-  let lookupRequest;
   const queryLabels = {
     sec_edgar: "Company, ticker or CIK", usaspending_awards: "Award keyword",
+    federal_register: "Agency, rule or topic",
     usaspending_agency: "Agency code (3 or 4 digits)", congress: "Bill title or number", fec: "Committee name"
-  };
-  function clearSearch() {
-    lookupRequest?.abort();
-    $("results").replaceChildren();
-    $("lookup-state").textContent = "";
-    $("lookup").disabled = false;
-    $("query-label").textContent = queryLabels[$("source").value];
-  }
-  $("source").onchange = () => {
-    $("query").value = "";
-    clearSearch();
-  };
-  $("query").oninput = clearSearch;
-  $("query").onkeydown = event => {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      $("lookup").click();
-    }
   };
   const receipts = fields.receipts_text;
   function receiptError(value) {
@@ -1172,7 +1547,7 @@
     return "";
   }
 
-  function lookupResult(record) {
+  function lookupResult(record, status, explore, sourceKey, queryText) {
     const result = el("article");
     const source = url(record.url);
     const reference = [record.citation, source?.href].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
@@ -1181,27 +1556,50 @@
     const shortened = [...excerpt].length > space;
     const included = shortened ? [...excerpt].slice(0, Math.max(0, space - 1)).join("").replace(/\s+\S*$/, "") + "…" : excerpt;
     const entry = [reference, included].join(" ").trim();
-    const attach = button("Attach record", () => {
-      const text = receipts.value.trim();
-      if (text.split("\n").some(line => line.trim() === entry)) {
-        $("lookup-state").textContent = "That record is already attached.";
+    const attach = button(explore ? "Check a video with this record →" : "Attach record", () => {
+      if ($("inputs").disabled) {
+        status.textContent = "Wait for the current video review to finish before attaching another record.";
         return;
       }
-      const joined = [text, entry].filter(Boolean).join("\n\n");
+      const text = receipts.value.trim();
+      const duplicate = text.split("\n").some(line => line.trim() === entry);
+      const joined = duplicate ? text : [text, entry].filter(Boolean).join("\n\n");
       const error = receiptError(joined);
       if (error) {
-        $("lookup-state").textContent = error + " You can paste a shorter excerpt below.";
+        status.textContent = error + (explore ? " Edit your records in Upload video." : " You can edit your records below.");
+        status.scrollIntoView({ block: "nearest" });
         return;
       }
-      receipts.value = joined;
-      $("lookup-state").textContent = shortened ? "Record attached with a shortened excerpt. Review it below." : "Record attached. You can edit it below.";
-      receipts.dispatchEvent(new Event("input"));
+      if (!duplicate) {
+        receipts.value = joined;
+        receipts.dispatchEvent(new Event("input"));
+      }
+      if (sourceKey && queryText && record.receipt_id) {
+        verifiedLookups.set(entry, { source: sourceKey, query: queryText, receipt_id: record.receipt_id });
+      }
+      if (explore) {
+        clearSearch();
+        $("explorer").close();
+        receipts.closest("details").open = true;
+        dialogOpen("studio");
+        receipts.focus();
+        receipts.scrollIntoView({ block: "center" });
+      }
+      $("lookup-state").textContent = duplicate ? "That record is already attached."
+        : shortened ? "Official public record attached (shortened preview). Verified server-side during review."
+        : "Official public record attached and verified for review.";
     }, "text-link");
     attach.dataset.entry = entry;
-    result.append(citation(record.title || record.citation, record.url), el("p", excerpt));
-    if (shortened) result.append(el("p", "The attached excerpt will be shortened to fit the record limit.", "hint"));
-    result.append(attach);
-    $("results").append(result);
+    result.append(citation(record.title || record.citation, record.url));
+    if (record.title && record.citation !== record.title) result.append(el("p", String(record.citation).replace(/\s*·\s*/g, " \u00b7 "), "hint"));
+    result.append(el("p", excerpt, "excerpt"));
+    const actionRow = el("div", null, "result-actions");
+    if (record.metadata?.exhibit_url) actionRow.append(citation("Open Exhibit 99.1", record.metadata.exhibit_url));
+    if (record.metadata?.pdf_url) actionRow.append(citation("Official PDF", record.metadata.pdf_url));
+    attach.className = explore ? "outline result-cta" : "text-link";
+    actionRow.append(attach);
+    result.append(actionRow);
+    return result;
   }
   function attached() {
     const lines = new Set(receipts.value.split("\n").map(s => s.trim()));
@@ -1212,39 +1610,101 @@
   }
   receipts.oninput = attached;
 
-  $("lookup").onclick = async () => {
-    clearSearch();
-    const source = $("source").value;
-    const query = $("query").value.trim();
-    const status = $("lookup-state");
-    if (!query || (source === "usaspending_agency" && !/^\d{3,4}$/.test(query))) {
-      status.textContent = query ? "Enter a three- or four-digit agency code." : "Enter a search term.";
-      $("query").focus();
-      return;
+  function recordSearch(prefix) {
+    const explore = prefix === "explorer-";
+    const sourceField = $(prefix + "source");
+    const input = $(prefix + "query");
+    const submit = $(prefix + "lookup");
+    const status = $(prefix + "lookup-state");
+    const results = $(prefix + "results");
+    let request;
+    function clear() {
+      request?.abort();
+      results.replaceChildren();
+      if (explore) {
+        $("explorer").classList.remove("has-results");
+        show("explorer-scroll-hint", false);
+        for (const btn of all("#explorer [data-query]")) btn.removeAttribute("aria-pressed");
+      }
+      status.textContent = "";
+      submit.disabled = false;
+      $(prefix + "query-label").textContent = queryLabels[sourceField.value];
     }
-    lookupRequest = new AbortController();
-    const { signal } = lookupRequest;
-    status.textContent = "Searching public records…";
-    $("lookup").disabled = true;
-    try {
-      const result = await api("/api/receipts/lookup", {
-        method: "POST", signal, headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ source, query, limit: 6 })
+    async function search() {
+      clear();
+      const source = sourceField.value;
+      const query = input.value.trim();
+      if (!query || (source === "usaspending_agency" && !/^\d{3,4}$/.test(query))) {
+        status.textContent = query ? "Enter a three- or four-digit agency code." : "Enter a search term.";
+        input.focus();
+        return;
+      }
+      request = new AbortController();
+      const { signal } = request;
+      status.textContent = "Searching public records…";
+      submit.disabled = true;
+      try {
+        const result = await api("/api/receipts/lookup", {
+          method: "POST", signal, headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ source, query, limit: 6 })
+        });
+        if (signal.aborted) return;
+        for (const record of result.receipts) results.append(lookupResult(record, status, explore, source, query));
+        if (!explore) attached();
+        if (explore) {
+          $("explorer").classList.toggle("has-results", result.receipts.length > 0);
+          show("explorer-scroll-hint", result.receipts.length > 2);
+          for (const btn of all("#explorer [data-query]")) {
+            btn.setAttribute("aria-pressed", String(
+              btn.dataset.source === source && btn.dataset.query.toLowerCase() === query.toLowerCase()
+            ));
+          }
+        }
+        const foundCount = result.receipts.length + " record" + (result.receipts.length === 1 ? "" : "s") + " found";
+        status.textContent = result.diagnostic ? "This source is unavailable. Try another source."
+          : !result.receipts.length ? "No records found. Try a different search."
+          : !explore ? foundCount + " — choose a record to attach."
+          : source === "sec_edgar" ? foundCount + " — EDGAR searches by company. Open a filing to check a specific topic."
+          : foundCount + " — open a source to read the original.";
+      } catch {
+        if (!signal.aborted) status.textContent = "Search failed. Please try again.";
+      } finally {
+        if (!signal.aborted) submit.disabled = false;
+      }
+    }
+    sourceField.onchange = () => {
+      input.value = "";
+      clear();
+    };
+    input.oninput = clear;
+    input.onkeydown = event => {
+      if (event.key === "Enter" && !event.isComposing) {
+        event.preventDefault();
+        submit.click();
+      }
+    };
+    submit.onclick = search;
+    if (explore) {
+      for (const example of all("#explorer [data-query]")) {
+        example.onclick = () => {
+          for (const btn of all("#explorer [data-query]")) btn.setAttribute("aria-pressed", String(btn === example));
+          sourceField.value = example.dataset.source;
+          input.value = example.dataset.query;
+          search();
+        };
+      }
+      $("explorer").addEventListener("close", () => {
+        if (submit.disabled) clear();
       });
-      if (signal.aborted) return;
-      for (const record of result.receipts) lookupResult(record);
-      attached();
-      status.textContent = result.diagnostic ? "This source is unavailable on this server. Try another source or paste the record below."
-        : result.receipts.length ? "Choose a record to attach." : "No records found. Try a different search.";
-    } catch {
-      if (!signal.aborted) status.textContent = "Search failed. Try again or paste the record below.";
-    } finally {
-      if (!signal.aborted) $("lookup").disabled = false;
     }
-  };
+    return clear;
+  }
+  const clearSearch = recordSearch("");
+  recordSearch("explorer-");
   fields.enable_public_records.onchange = () => show("automatic", fields.enable_public_records.checked);
   function resetForm() {
     form.reset();
+    verifiedLookups.clear();
     clearSearch();
     fields.enable_public_records.onchange();
     $("file-name").textContent = "Choose a video or drop it here";
@@ -1329,6 +1789,12 @@
     if (!fields.speaker_label.value.trim()) data.delete("speaker_label");
     data.set("enable_public_records", String(automatic));
     if (!automatic) data.delete("public_record_query");
+    const activeLines = new Set(receipts.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean));
+    const chosenVerified = [...verifiedLookups.entries()]
+      .filter(([entry]) => activeLines.has(entry))
+      .map(([, meta]) => meta)
+      .slice(0, 6);
+    if (chosenVerified.length) data.set("verified_lookups", JSON.stringify(chosenVerified));
     $("inputs").disabled = true;
     const generation = owner;
     try {
@@ -1405,6 +1871,7 @@
   function clearResult() {
     if (samples.length) select(samples[0]);
     else {
+      $("crop-viewer").close();
       clipRequest?.abort();
       selected = read = card = null;
       markers = [];
@@ -1418,8 +1885,9 @@
         media.load();
       }
       for (const id of ["case-title", "context", "caution", "sync", "findings", "preview",
-        "verdict", "record-count", "asked", "digest", "copy-state"]) $(id).replaceChildren();
-      for (const id of ["save", "save-preview"]) $(id).removeAttribute("href");
+        "verdict", "record-count", "asked", "digest", "copy-state", "score", "band", "why", "channels", "cap",
+        "channel-notes", "link-state"]) $(id).replaceChildren();
+      for (const id of ["save", "save-preview", "save-json"]) $(id).removeAttribute("href");
       show("work", false);
     }
   }
@@ -1592,6 +2060,10 @@
     }
     if (returned || auth?.first_sign_in_confirmation_needed) dialogOpen("account");
     else if (location.hash === "#upload") dialogOpen("studio");
+    else if (location.hash === "#explorer") dialogOpen("explorer");
+    else if (location.hash === "#about") dialogOpen("about");
+    else if (location.hash === "#library") dialogOpen("library");
+    else if (location.hash === "#account") dialogOpen("account");
   }
 
   const data = initial("samples");

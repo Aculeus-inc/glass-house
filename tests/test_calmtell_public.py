@@ -183,7 +183,7 @@ def test_dynamic_pkce_registration_confirmation_and_return(tmp_path, provider):
     with TestClient(_app(tmp_path, provider), base_url="http://localhost:8123") as client:
         p = _start(client, provider)
         assert p["redirect_uri"] == LOCAL + CALLBACK
-        assert p["client_id"] == "dynamic_agent_client" and p["agent_name_hint"] == "FiveTell"
+        assert p["client_id"] == "dynamic_agent_client" and p["agent_name_hint"] == "Glass House"
         assert uuid.UUID(p["ext_agent_host_id"]).urn == p["ext_agent_host_id"]
         assert p["resource"] == RESOURCE and p["scope"] == SCOPES
         assert p["code_challenge_method"] == "S256" and p["response_type"] == "code"
@@ -378,8 +378,9 @@ def test_user_compute_to_private_job_and_consumer_read(tmp_path, provider, by_ke
             assert payload["store"] is False and payload["stream"] is True and payload["model"] == "gpt-6.3-astra"
             assert payload["text"]["format"]["type"] == "json_schema"
             assert payload["text"]["format"]["schema"] == schema
+            assert payload["instructions"].startswith(template.strip())
             prompt = payload["input"][0]["content"][0]["text"]
-            assert prompt.startswith(template) and "PRIVATE" not in prompt and job["clip_id"] not in prompt
+            assert "PRIVATE" not in prompt and job["clip_id"] not in prompt
         first, second = (p["input"][0]["content"] for p in provider.calls)
         if by_key:
             assert '"question_context": "Which day?"' in first[0]["text"] and '"notes": "Last week"' in first[0]["text"]

@@ -163,9 +163,6 @@ def _build_predictions(
                 if verdict not in {"matches", "contradicts", "qualified_or_omitted", "dodged", "unverifiable"}:
                     verdict = "unverifiable"
                 rid = ra.get("receipt_id")
-                # If a dodged claim omitted receipt_id, attach the first supplied primary record context if any
-                if verdict == "dodged" and not rid and known_items:
-                    rid = known_items[0].receipt_id
                 parsed.append(
                     ClaimReceiptAudit(
                         claim_text=str(ra.get("claim_text") or "On-camera statement")[:280],
@@ -295,7 +292,7 @@ def main() -> None:
             predictions=preds,
             clips_by_id=clips_by_id,
             b0_predictions=b0_preds,
-            b1_predictions=b0_preds,
+            b1_predictions=None,
         )
         parity = evaluate_partisan_parity(preds, clips_by_id)
         parity_by_contender[cid] = parity

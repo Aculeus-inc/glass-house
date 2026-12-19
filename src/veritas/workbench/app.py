@@ -137,6 +137,9 @@ def create_app(
                     or request.headers.get("sec-fetch-site") == "cross-site"):
                 return JSONResponse({"detail": "Open Glass House to continue."}, 403)
         response = await call_next(request)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
         if hasattr(request.state, "session_id"):
             sid = request.state.session_id
             if response.status_code < 400 and sid != request.cookies.get(COOKIE):

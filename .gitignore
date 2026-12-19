@@ -15,6 +15,7 @@ __pycache__/
 /deploy/vercel/api/_data/
 /deploy/vercel/api/veritas_receipts/
 /deploy/vercel/.vercel/
+/deploy/vercel/.build-*/
 
 # Heavy binary media, raw datasets, and model weights (tracked via manifests/hashes only)
 artifacts/

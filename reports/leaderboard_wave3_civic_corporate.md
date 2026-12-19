@@ -1,13 +1,13 @@
 # Glass House Wave 3 — Political & Corporate Q→A 4-Way Blinded Ablation & 30fps 4-Channel Proof (Strictly Post-May 2026)
 
-**Cohort:** `n = 24` strictly post-`2026-05-18` (`2026-07-28` to `2026-12-17`) full `Q → A` Congressional hearings (`12` clips: balanced `party:dem` & `party:rep`) and CEO earnings/oversight interviews (`12` clips paired with live 2026 SEC EDGAR `10-Q`/`10-K` expanded XBRL + Free Cash Flow + `8-K` Exhibit `99.1` earnings releases & `USAspending` v2 awards) across `11` real speakers. `$0.00` extra API spend via strictly blinded read-only Astra workers + native local 30fps MediaPipe & 100Hz acoustic scanning.
+**Cohort:** `n = 24` strictly post-`2026-05-18` (`2026-07-28` to `2026-12-17`) full `Q → A` Congressional hearings (`12` clips: balanced `party:dem` & `party:rep`) and CEO earnings/oversight interviews (`12` clips paired with live 2026 SEC EDGAR `10-Q`/`10-K` expanded XBRL + Free Cash Flow + `8-K` Exhibit `99.1` earnings releases & `USAspending` v2 awards) across `12` real speakers. `$0.00` extra API spend via strictly blinded read-only Astra workers + native local 30fps MediaPipe & 100Hz acoustic scanning.
 
 | Contender | Raw AUROC | Cal AUROC | Political Raw | Corporate Raw | ECE | Brier Skill | Cue Grounding | Hostile FPR | Partisan Gap | Parity Gate |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | B0 · Transcript-Only (No Video, No Receipts) | 0.9479 | 0.9514 | 0.9444 | 0.9444 | 0.1632 | +0.4612 | — | 0.0% | 0.0% | **PASS** |
 | v3 · Direct Multimodal AV (No TBA, No Receipts) | 0.9132 | 0.9167 | 0.9861 | 0.8333 | 0.1598 | +0.5138 | 100.0% | 0.0% | 0.0% | **PASS** |
 | v4 · 5-Second TBA Cluster Only (No Receipts) | 0.8785 | 0.8681 | 0.9444 | 0.8333 | 0.1281 | +0.3735 | 100.0% | 0.0% | 0.0% | **PASS** |
-| **v5 · Glass House Full SUE + 5s TBA + Full SEC 8-K/FCF Receipts** | **0.9444** | **0.9514** | **1.0000** | **0.8750** | **0.0898** | **+0.7582** | **98.6%** | **0.0%** | **0.0%** | **PASS** |
+| **v5 · Glass House Full SUE + 5s TBA + Full SEC 8-K/FCF Receipts** | **0.9444** | **0.9514** | **1.0000** | **0.8750** | **0.0898** | **+0.7582** | **95.3%** | **0.0%** | **0.0%** | **PASS** |
 
 ## Full SEC `8-K` Exhibit `99.1` + Expanded XBRL Free Cash Flow Lift
 - **Corporate Raw AUROC:** `0.8611 -> 0.8750` (`+0.0139`; all 6 truthful corporate clips scored `<= 0.16`, 5/6 evasive corporate clips cleanly separated at `0.42–0.88`)

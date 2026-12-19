@@ -280,11 +280,29 @@ def _plain(value) -> str:
         value = value.get("description") or value.get("observation") or value.get("text")
     if not isinstance(value, str):
         return ""
-    for sentence in re.split(r"(?<!\bSen)(?<!\bRep)(?<!\bDr)(?<!\bMr)(?<!\bMrs)(?<!\bMs)(?<!\bSt)(?<!\bNo)(?<!\bU\.S)(?<=[.!?])\s+", " ".join(value.split())):
-        if sentence and len(sentence) <= 180 and "_" not in sentence and not _INTERNAL.search(sentence):
-            return (sentence.replace("The speaker", "They") if sentence.startswith("The speaker may ")
-                    else sentence).replace("subsequently", "then").replace("redirects his gaze", "looks back")
-    return ""
+    parts = re.split(
+        r"(?<!\bSen)(?<!\bRep)(?<!\bDr)(?<!\bMr)(?<!\bMrs)(?<!\bMs)(?<!\bSt)(?<!\bNo)(?<!\bU\.S)(?<=[.!?])\s+",
+        " ".join(value.split()),
+    )
+    kept: list[str] = []
+    total = 0
+    for sentence in parts:
+        if not sentence or "_" in sentence or _INTERNAL.search(sentence):
+            continue
+        cleaned = (
+            sentence.replace("The speaker", "They") if sentence.startswith("The speaker may ") else sentence
+        ).replace("subsequently", "then").replace("redirects his gaze", "looks back")
+        if len(cleaned) > 340:
+            if kept:
+                break
+            continue
+        if kept and total + 1 + len(cleaned) > 340:
+            break
+        kept.append(cleaned)
+        total += len(cleaned) + (1 if len(kept) > 1 else 0)
+        if len(kept) >= 2:
+            break
+    return " ".join(kept)
 
 
 def _points(*sources) -> list[str]:
@@ -411,8 +429,12 @@ def _record_read(clip, pred, read, behavior):
             local_crops[row["tell_id"]] = crop
         measurements.append(portable_evidence(row))
     read["tells_scan"] = measurements + [t.to_dict() for t in scan_wording_tells(card_pred)]
+    card_read = dict(read)
+    primary_exp = next((a.explanation for a in checked if a.citation_verified and a.explanation), "")
+    if primary_exp:
+        card_read["cluster_summary"] = primary_exp
     read["receipt_card"] = build_receipt_card(
-        card_clip, card_pred, read, is_historical_showcase=historical,
+        card_clip, card_pred, card_read, is_historical_showcase=historical,
     ).model_dump()
     read["deception_confidence"] = read["receipt_card"]["deception_confidence"]
     read["tells_scan"] = read["deception_confidence"]["tells_summary"]["items"]

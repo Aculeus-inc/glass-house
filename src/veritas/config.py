@@ -56,11 +56,9 @@ LONG_CONTEXT_PRICING = PricingTier(
 AUDIO_BILLABLE_TOKENS_PER_SEC = 20.0
 
 LAWFUL_USE_NOTICE = (
-    "VERITAS is strictly for research benchmarking, forensic behavioral-signal auditing, "
-    "consented training/entertainment analysis, and calibration evaluation. Outputs represent "
-    "calibrated statistical deception-signal estimates with explicit uncertainty/abstention, "
-    "NOT proof of lying. Prohibited for autonomous legal, hiring, workplace, education, or "
-    "unconsented biometric surveillance decisions."
+    "Glass House is strictly for public accountability, journalism, consented research, and training. "
+    "Automated comparisons cannot establish intent, are NOT proof of lying, and are prohibited for "
+    "autonomous legal, hiring, workplace, education, or unconsented biometric surveillance decisions."
 )
 
 

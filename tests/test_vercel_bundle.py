@@ -239,7 +239,7 @@ def test_hydration_and_static_media(bundle, video):
         assert details[cid]["receipt_card"] == read["receipt_card"]
         assert details[cid]["clip"]["video_path"] == sample["video_url"]
         crops = [m["crop_url"] for m in read["moments"] if m["crop_url"]]
-        assert bool(crops) == (name not in {"hist_holmes_2015_theranos", "hist_buffett_2010_fcic"})
+        assert bool(crops) == (name != "hist_holmes_2015_theranos")
         for url in crops:
             assert url.startswith(f"/media/artifacts/historical_showcase/{name}/")
             assert (public / url[1:]).is_file()
@@ -318,7 +318,7 @@ def test_private_session(client, caplog):
         assert bad.status_code in (400, 422) and KEY not in bad.text
     response = _connect(client)
     cookie, = SimpleCookie(response.headers["set-cookie"]).values()
-    assert cookie["secure"] and cookie["httponly"] and cookie["samesite"].lower() == "lax"
+    assert cookie["secure"] and cookie["httponly"] and cookie["samesite"].lower() == "strict"
     assert cookie["path"] == "/api" and not cookie["domain"]
     assert "cookie" not in client.build_request("GET", "/media/sample.mp4").headers
     assert not cookie["max-age"] and not cookie["expires"]

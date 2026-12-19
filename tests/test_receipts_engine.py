@@ -370,7 +370,8 @@ def test_reproduction_hash_canonical_and_brand_independent():
     assert card.cluster_summary == "A pause before the answer." and card.sharpest_follow_up == "Which year?"
     assert card.speaker == "Pat" and card.event_title == "Budget hearing" and card.event_date == "2026-02-01"
     assert card.primary_url == receipt().url and card.primary_citation == receipt().citation
-    verified = dict(row, citation_verified=True, receipt_citation=receipt().citation, receipt_url=receipt().url)
+    verified = dict(row, citation_verified=True, receipt_source_type=receipt().source_type,
+                    receipt_citation=receipt().citation, receipt_url=receipt().url)
     fields = card.model_dump(exclude={"card_version", "brand_name", "is_historical_showcase", "repro_hash"})
     data = json.dumps(dict(fields, audit=verified), sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     assert card.repro_hash == hashlib.sha256(data.encode()).hexdigest()
@@ -413,7 +414,7 @@ def test_card_only_pairs_the_claim_with_a_replay_from_its_interval():
     ("matches", "MATCHES RECORD", (16, 185, 129)),
     ("dodged", "DODGED QUESTION", (217, 119, 6)),
     ("unverifiable", "NEEDS RECEIPT", (100, 116, 139)),
-    ("qualified_or_omitted", "NEEDS RECEIPT", (100, 116, 139)),
+    ("qualified_or_omitted", "CONFLICTS WITH RECORD", (220, 38, 38)),
 ])
 def test_png_dimensions_stamp_background_and_historical_pill(verdict, stamp, color):
     card = build_receipt_card(CLIP, {"receipt_audits": [audit(verdict=verdict)], "receipts": [receipt()]}, READ)

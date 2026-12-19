@@ -24,7 +24,12 @@ _ALTERNATIVES = {
     "qualified_or_omitted": "The speaker may have assumed the audience already knew the qualification.",
     "dodged": "The speaker may have understood the question differently or needed more time to check.",
 }
-_ACCUSATION = re.compile(r"\b(?:liars?|lying|lies?|lied|dishonest(?:y)?|deceitful|fraudster)\b", re.I)
+_ACCUSATION = re.compile(
+    r"\b(?:liars?|lying|lies?|lied|dishonest(?:y)?|deceitful|fraud(?:ster|ulent)?|"
+    r"perjur(?:y|ed|ing)?|scam(?:mer)?|grifter|con\s+artist|"
+    r"(?:intentionally|deliberately|knowingly)\s+(?:misled|deceived|lied|falsified))\b",
+    re.I,
+)
 
 
 def verify_receipt_citations(
@@ -49,6 +54,7 @@ def verify_receipt_citations(
         receipt = sources.get(audit.receipt_id or "")
         changes = {
             "receipt_id": receipt.receipt_id if receipt else None,
+            "receipt_source_type": receipt.source_type if receipt else None,
             "receipt_citation": receipt.citation if receipt else None,
             "receipt_url": receipt.url if receipt else None,
             "citation_verified": receipt is not None,
@@ -69,8 +75,12 @@ def verify_receipt_citations(
     return result, verified / required if required else 0.0
 
 
+def _strip_controls(text: str) -> str:
+    return "".join(c for c in " ".join(text.split()) if category(c) not in {"Cc", "Cf", "Cs"}).strip()
+
+
 def _neutral(text: str, fallback: str) -> str:
-    clean = "".join(c for c in " ".join(text.split()) if category(c) not in {"Cc", "Cf", "Cs"}).strip()
+    clean = _strip_controls(text)
     return fallback if not clean or _ACCUSATION.search(clean) else clean
 
 
@@ -79,7 +89,7 @@ def enforce_steel_man_invariant(audits: list[ClaimReceiptAudit]) -> list[ClaimRe
     result = []
     for audit in audits:
         benign = _neutral(audit.benign_reading, "")
-        if audit.verdict in _ALTERNATIVES and len(benign) < 12:
+        if audit.verdict in _ALTERNATIVES and (len(benign) < 12 or len(re.findall(r"[A-Za-z]{2,}", benign)) < 3):
             benign = _ALTERNATIVES[audit.verdict]
         explanation = _neutral(audit.explanation, "The available evidence cannot establish intent.")
         result.append(audit.model_copy(update={"explanation": explanation, "benign_reading": benign}))
@@ -177,7 +187,7 @@ def compute_deception_confidence(
     by_verdict = {}
     for a in audits:
         if (a.citation_verified and _first_text(a.receipt_id) and _first_text(a.receipt_citation)
-                and a.receipt_id not in pasted):
+                and a.receipt_id not in pasted and a.receipt_source_type != "user_text"):
             by_verdict.setdefault(a.verdict, set()).add(a.receipt_id)
     conflicts = by_verdict.get("contradicts", set())
     qualified = by_verdict.get("qualified_or_omitted", set())
@@ -239,7 +249,7 @@ def compute_deception_confidence(
     ) if score >= floor)
     return {
         "score_pct": score, "band": band, "plain_headline": f"{score}% confidence · {title}",
-        "plain_why": why, "capped_by_missing_record": bool(detected or style == "Convincing") and not adverse,
+        "plain_why": why, "capped_by_missing_record": bool(detected or style == "Convincing") and not adverse and not matched,
         "score_note": "This rule-based score weighs evidence of a misleading answer. It cannot establish intent.",
         "channels": channels, "tells_summary": {
             "total_scanned": len(items), "detected_count": detected, "in_window_count": timed,
@@ -292,7 +302,7 @@ def build_receipt_card(
         stamp = "DODGED QUESTION"
     elif cited and audit.verdict == "matches":
         stamp = "MATCHES RECORD"
-    elif cited and audit.verdict == "contradicts":
+    elif cited and audit.verdict in ("contradicts", "qualified_or_omitted"):
         stamp = "CONFLICTS WITH RECORD"
 
     clusters = read.get("five_second_clusters") or pred.get("tba_clusters") or []
@@ -323,16 +333,22 @@ def build_receipt_card(
         label = _first_text(read.get("quote_timestamp_label"), cluster.get("timestamp_label"), "Time unavailable")
     fields = dict(
         clip_id=_first_text(clip.get("clip_id"), pred.get("clip_id"), "unknown"),
-        speaker=_first_text(clip.get("speaker"), clip.get("speaker_name"), clip.get("speaker_id"),
-                            pred.get("speaker_id"), "Unidentified speaker"),
-        event_title=_first_text(clip.get("event_title"), clip.get("title"), "Recorded statement"),
-        event_date=_first_text(clip.get("event_date"), clip.get("source_date")) or None,
+        speaker=_strip_controls(_first_text(
+            clip.get("speaker"), clip.get("speaker_name"), clip.get("speaker_id"),
+            pred.get("speaker_id"), "Unidentified speaker",
+        )) or "Unidentified speaker",
+        event_title=_strip_controls(_first_text(
+            clip.get("event_title"), clip.get("title"), "Recorded statement",
+        )) or "Recorded statement",
+        event_date=_strip_controls(_first_text(clip.get("event_date"), clip.get("source_date"))) or None,
         verdict_stamp=stamp,
         deception_confidence=confidence,
-        quote_on_tape=_first_text(audit and audit.claim_text, read.get("quote_on_tape"),
-                                  clip.get("transcript"), "No quotation available."),
+        quote_on_tape=_strip_controls(_first_text(
+            audit and audit.claim_text, read.get("quote_on_tape"),
+            clip.get("transcript"), "No quotation available.",
+        )) or "No quotation available.",
         quote_timestamp_label=label,
-        primary_citation=audit.receipt_citation if cited else "No verified citation available.",
+        primary_citation=_strip_controls(audit.receipt_citation) if cited else "No verified citation available.",
         primary_url=audit.receipt_url if cited else None,
         cluster_summary=_neutral(_first_text(
             read.get("cluster_summary"), cluster.get("summary"), audit and audit.explanation,
@@ -386,7 +402,7 @@ def render_receipt_card_png(card: ReceiptCard) -> bytes:
         if (size, bold) not in fonts:
             fonts[size, bold] = _font(size, bold)
         face = fonts[size, bold]
-        text = " ".join(value.split())
+        text = _strip_controls(value)
         if not isinstance(face, ImageFont.FreeTypeFont):
             text = text.encode("latin-1", "replace").decode("latin-1")
         for row in range(lines):
@@ -418,7 +434,7 @@ def render_receipt_card_png(card: ReceiptCard) -> bytes:
 
     accent = _COLORS[card.verdict_stamp]
     write(48, 29, card.brand_name, 216 if card.is_historical_showcase else 450, 24, bold=True)
-    if card.deception_confidence is not None:
+    if isinstance(card.deception_confidence, dict) and "score_pct" in card.deception_confidence:
         score = card.deception_confidence["score_pct"]
         draw.rounded_rectangle((550, 21, 770, 74), radius=8, fill="#161E29", outline=accent, width=2)
         write(566, 28, f"{score}% CONFIDENCE", 188, 17, bold=True)
@@ -437,7 +453,14 @@ def render_receipt_card_png(card: ReceiptCard) -> bytes:
     draw.line((49, 211, 49, 399), fill=accent, width=4)
     write(74, 206, f"ON TAPE    /    {card.quote_timestamp_label}", 604, 15, bold=True, color=_SILVER)
     write(74, 242, card.quote_on_tape, 604, 29, 4, bold=True)
-    write(748, 206, "PRIMARY RECORD", 380, 15, bold=True, color=_SILVER)
+    record_channels = (card.deception_confidence or {}).get("channels") or []
+    record_label = (
+        "ATTACHED EXCERPT"
+        if record_channels and record_channels[0].get("status") == "unavailable"
+        and card.primary_citation != "No verified citation available."
+        else "PRIMARY RECORD"
+    )
+    write(748, 206, record_label, 380, 15, bold=True, color=_SILVER)
     write(748, 240, card.primary_citation, 380, 20, 3, bold=True)
     write(748, 331, card.cluster_summary, 380, 16, 3, color=_SILVER)
 
@@ -447,8 +470,8 @@ def render_receipt_card_png(card: ReceiptCard) -> bytes:
     write(74, 496, card.benign_counter_read, 494, 19, 3)
     write(622, 464, "FOLLOW-UP QUESTION", 502, 15, bold=True, color=_SILVER)
     write(622, 496, card.sharpest_follow_up, 502, 20, 3, bold=True)
-    write(48, 629, f"SHA-256    /    {card.repro_hash}", 966, 15, color=_SILVER)
-    write(1030, 629, f"CARD   {card.card_version}", 122, 15, bold=True, color=_SILVER)
+    write(48, 620, f"SHA-256  /  {card.repro_hash[:24]}…{card.repro_hash[-8:]}   ·   VERIFY PRIMARY SOURCE — CANNOT ESTABLISH INTENT", 974, 14, color=_SILVER)
+    write(1030, 620, f"CARD   {card.card_version}", 122, 14, bold=True, color=_SILVER)
     output = BytesIO()
     image.save(output, format="PNG")
     return output.getvalue()

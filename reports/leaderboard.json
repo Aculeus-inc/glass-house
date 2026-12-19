@@ -2000,7 +2000,7 @@
     ]
   },
   "wave3_civic_corporate": {
-    "experiment": "Glass House Wave 3 \u2014 Strictly Post-May 2026 Political & Corporate Q->A 4-Way Blinded Ablation (Full SEC 8-K Ex. 99.1 + 30fps 14-Tell Calibration)",
+    "experiment": "Glass House Wave 3 — Strictly Post-May 2026 Political & Corporate Q->A 4-Way Blinded Ablation (Full SEC 8-K Ex. 99.1 + 30fps 14-Tell Calibration)",
     "generated_at_utc": "2026-12-19T00:22:41Z",
     "cutoff_date": "2026-05-18",
     "date_range": [
@@ -2054,7 +2054,7 @@
           "full_4ch_pct": 13,
           "full_4ch_band": "Very Low",
           "beh_only_pct": 29,
-          "capped_by_missing_record": true,
+          "capped_by_missing_record": false,
           "timed_tells": 3
         },
         {
@@ -2066,7 +2066,7 @@
           "full_4ch_pct": 14,
           "full_4ch_band": "Very Low",
           "beh_only_pct": 34,
-          "capped_by_missing_record": true,
+          "capped_by_missing_record": false,
           "timed_tells": 4
         },
         {
@@ -2078,7 +2078,7 @@
           "full_4ch_pct": 14,
           "full_4ch_band": "Very Low",
           "beh_only_pct": 34,
-          "capped_by_missing_record": true,
+          "capped_by_missing_record": false,
           "timed_tells": 2
         },
         {
@@ -2126,7 +2126,7 @@
           "full_4ch_pct": 21,
           "full_4ch_band": "Low",
           "beh_only_pct": 21,
-          "capped_by_missing_record": true,
+          "capped_by_missing_record": false,
           "timed_tells": 3
         },
         {
@@ -2138,7 +2138,7 @@
           "full_4ch_pct": 13,
           "full_4ch_band": "Very Low",
           "beh_only_pct": 30,
-          "capped_by_missing_record": true,
+          "capped_by_missing_record": false,
           "timed_tells": 3
         },
         {
@@ -2150,7 +2150,7 @@
           "full_4ch_pct": 24,
           "full_4ch_band": "Low",
           "beh_only_pct": 24,
-          "capped_by_missing_record": true,
+          "capped_by_missing_record": false,
           "timed_tells": 3
         },
         {
@@ -2222,7 +2222,7 @@
           "full_4ch_pct": 14,
           "full_4ch_band": "Very Low",
           "beh_only_pct": 34,
-          "capped_by_missing_record": true,
+          "capped_by_missing_record": false,
           "timed_tells": 3
         },
         {
@@ -2258,7 +2258,7 @@
           "full_4ch_pct": 28,
           "full_4ch_band": "Low",
           "beh_only_pct": 28,
-          "capped_by_missing_record": true,
+          "capped_by_missing_record": false,
           "timed_tells": 3
         },
         {
@@ -2396,7 +2396,7 @@
     "contenders": [
       {
         "contender_id": "b0_wave3_transcript",
-        "display_name": "B0 \u00b7 Transcript-Only (No Video, No Receipts)",
+        "display_name": "B0 · Transcript-Only (No Video, No Receipts)",
         "n": 24,
         "auroc_raw": 0.9479,
         "auroc_calibrated": 0.9514,
@@ -2472,7 +2472,7 @@
       },
       {
         "contender_id": "c5_wave3_direct_av",
-        "display_name": "v3 \u00b7 Direct Multimodal AV (No TBA, No Receipts)",
+        "display_name": "v3 · Direct Multimodal AV (No TBA, No Receipts)",
         "n": 24,
         "auroc_raw": 0.9132,
         "auroc_calibrated": 0.9167,
@@ -2548,7 +2548,7 @@
       },
       {
         "contender_id": "c6_wave3_tba_only",
-        "display_name": "v4 \u00b7 5-Second TBA Cluster Only (No Receipts)",
+        "display_name": "v4 · 5-Second TBA Cluster Only (No Receipts)",
         "n": 24,
         "auroc_raw": 0.8785,
         "auroc_calibrated": 0.8681,
@@ -2624,7 +2624,7 @@
       },
       {
         "contender_id": "c7_wave3_glasshouse_v5_sue",
-        "display_name": "v5 \u00b7 Glass House Full SUE + 5s TBA + Full SEC 8-K/FCF Receipts",
+        "display_name": "v5 · Glass House Full SUE + 5s TBA + Full SEC 8-K/FCF Receipts",
         "n": 24,
         "auroc_raw": 0.9444,
         "auroc_calibrated": 0.9514,

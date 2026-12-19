@@ -1,60 +1,127 @@
-# GLASS HOUSE
+# Glass House
 
-**Live App:** https://glass-house.app · **Research Benchmark:** https://glass-house.app/research · **Open-Source Repo:** https://github.com/Aculeus-inc/glass-house  
-**Open-source public-record & video accountability — MIT Licensed.**
+Glass House helps you check what someone said on video against public records, see the strongest innocent explanation and ask a better follow-up question.
 
-Glass House hands ordinary citizens the exact behavioral and primary-record examination tools that hedge funds and investigative teams keep behind closed doors. Upload any hearing, CEO Q&A, press briefing, or interview—using **your own ChatGPT or OpenAI API account** with zero paywall—and inspect what shifts in the first five seconds alongside immutable public records.
+[Open the app](https://glass-house.app) · [Explore the benchmark](https://glass-house.app/research) · [MIT License](LICENSE) · [Contribute](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-> **Fairness & Lawful Scope:** Glass House never calls anyone a "liar." Every flagged conflict, dodge, or 5-second cluster is presented alongside the **strongest honest innocent reading** and an immutable primary citation. Designed for civic oversight, financial due diligence, journalism, and research—never for autonomous hiring, workplace screening, or legal verdicts.
+![Glass House — Video and public records](docs/glass-house-preview.jpg)
 
----
+## Why Pure AI Lie Detectors Fail — And What Works Instead
 
-## What Makes It Different (The 4-Layer Architecture)
+**All eight truthful answers under hostile questioning triggered a stress alarm.** So what happens when you check the answer against the record?
 
-Passive behavioral scoring alone hits an empirical ~60–70% ceiling because nerves and deception share physiology. Glass House fuses four verifiable layers:
+In Wave 3, we compared two scoring rules on the same 24 post-May 2026 question-and-answer clips. Twelve were political and twelve corporate. Half were labeled truthful or consistent, half deceptive or evasive.
 
-1. **Full-Turn `Q → A` Mapping & In-Room Baselining:** Maps routine vs. sensitive questions on the same speaker in the same room so every answer is judged against that person's own cadence—with an automatic monologue guard when no question is audible.
-2. **The Receipts Engine (Strategic Use of Evidence):** Confronts spoken claims on tape against immutable primary records—never partisan commentary:
-   - **Pasted Receipts:** Paste audit findings, transcripts, contract lines, or filing excerpts directly.
-   - **Then vs. Now (Dual-Video):** Upload an earlier video of the same speaker to surface direct reversals, quiet walk-backs, and shifting definitions side by side.
-   - **Keyless Primary Public-Record Connectors (`src/veritas/receipts/`):**
-     - **SEC EDGAR** (`data.sec.gov`) — keyless 10-K, 10-Q, 8-K, Form 4, and XBRL financial facts.
-     - **USAspending** (`api.usaspending.gov`) — keyless federal contracts, awards, and agency budgetary resources.
-     - **Congress.gov & OpenFEC** — optional free `api.data.gov` key for bills, roll-call records, and committee filings.
-3. **5-Second Stimulus-Locked Clusters & Anti-Weaponization Guardrails:** Deterministic exact-decimal `[t₀, t₀ + 5.0s]` onset window requiring `>= 2` independent indicators across wording, voice, and expression; zero hallucinated citations (`verify_receipt_citations`); mandatory honest benign counter-readings (`enforce_steel_man_invariant`); and an automated bipartisan parity gate (`src/veritas/eval/partisan_parity.py`, enforcing `|FPR_PartyA - FPR_PartyB| <= 0.05`).
-4. **Citizen Follow-Up Playbook & Shareable Receipt Cards:** Generates polite, surgical follow-up questions tailored to pin down unresolved facts, plus deterministic JSON and 1200×675 PNG **Receipt Cards** stamped with a reproducible SHA-256 verification hash.
+| Scoring rule | AUROC | Hostile truthful false alarms |
+| --- | ---: | ---: |
+| Naive 30fps face + voice alone | 0.5069 | 100.0% (8/8) |
+| Glass House bounded 4-channel engine | **0.9722** | **0.0% (0/8)** |
 
----
+The first rule flags two or more timed stress cues. The second combines public records, wording, face and voice and counts **high-confidence** alarms (≥70%). Those thresholds differ. The bounded engine ranked political clips at **1.0000 AUROC** and corporate clips at **0.8889**. High-confidence false-positive rates were **0.0% DEM (0/3), 0.0% REP (0/3) and 0.0% hostile (0/8)**. These groups overlap.
 
-## Historical Public-Record Showcase (Quarantined From Live Benchmarks)
+AUROC asks how often an evasive example outranks a consistent one, giving half credit for ties. Chance is 0.5. A score cannot tell you what a speaker intended, and zero errors in three examples leaves substantial uncertainty.
 
-The homepage opens with four iconic historical `Q → A` cases verified against court judgments, SEC complaints, and declassified records (strictly marked `memorization_quarantined: true` and excluded from all post-May 2026 benchmark metrics):
+[Audit all 24 scores](reports/leaderboard_wave3_civic_corporate.json) under `microexpression_4ch_calibration.per_clip`. Join on `clip_id` with the [dated questions, answers and sources](data/manifests/wave3_civic_corporate_2026.json).
 
-- **Congressional Hearings:** James Clapper (U.S. Senate Intelligence Committee, 2013) · Seven Tobacco CEOs (U.S. House Subcommittee, 1994)
-- **Executive Q&As:** Elizabeth Holmes / Theranos (CNBC *Mad Money*, 2015) · Sam Bankman-Fried / FTX (ABC *Good Morning America*, 2022)
+### Did video and records improve on the transcript?
 
----
+A separate blinded comparison scored four approaches on those same clips. **The transcript alone tied v5 on calibrated AUROC.** The advantage of v5 was in the quality of its probability estimates.
+
+| Wave 3 contender | Raw AUROC | Cal AUROC | Political raw | Corporate raw | ECE ↓ | Brier skill ↑ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| B0 · Transcript only | 0.9479 | 0.9514 | 0.9444 | 0.9444 | 0.1632 | +0.4612 |
+| v3 · Direct video and audio | 0.9132 | 0.9167 | 0.9861 | 0.8333 | 0.1598 | +0.5138 |
+| v4 · Five-second cue clusters | 0.8785 | 0.8681 | 0.9444 | 0.8333 | 0.1281 | +0.3735 |
+| v5 · Full SEC 8-K/FCF and cue clusters | 0.9444 | 0.9514 | 1.0000 | 0.8750 | **0.0898** | **+0.7582** |
+
+Adding full SEC 8-K Exhibit 99.1 earnings releases and expanded XBRL free cash flow to the earlier XBRL comparison moved corporate raw AUROC from 0.8611 to 0.8750. Expected calibration error (ECE) fell from 0.1262 to 0.0898. Brier skill, which measures improvement in squared probability error over a baseline, rose from +0.6717 to +0.7582.
+
+**v5 passed the bipartisan parity and citation checks but failed the overall benchmark gate.** Calibration error exceeded 0.05, abstaining more often did not consistently improve accuracy, and the required gains over the baselines were absent. Read the [gate implementation](src/veritas/eval/gate.py) and [machine-readable results](reports/leaderboard.json) before generalizing from this cohort.
+
+## From a question to a receipt
+
+1. **Locate the answer.** Compare the speaker with their own baseline. Look for clusters of at least two independent cues in the first five seconds after the question. Keep missing observations marked unavailable.
+2. **Run the 30fps 14-tell scanner.** [Five face and two voice checks](src/veritas/features/microexpression_scan.py) cover changes such as lip pressure, pitch and response latency. [Seven wording checks](src/veritas/features/wording_scan.py) cover indirect answers, exclusions, reassurance, uneven recall, pronoun shifts, contradictions and missing detail. Each cue has a possible benign explanation.
+3. **Test the claim.** Compare it with a dated filing, pasted excerpt or earlier statement. The [bounded 4-channel confidence engine](src/veritas/receipts/sue_engine.py) weights public record (55%), wording (20%), 30fps face (15%) and 100Hz voice (10%) before applying its scoring rules. Behavioral evidence alone is capped at **≤62%**. A verified match without adverse evidence caps the score at **≤28%**. Pasted text alone cannot lift the behavioral ceiling.
+4. **Share the evidence.** [Open JSON evidence export](src/veritas/receipts/evidence.py) includes the claim audits, records, confidence breakdown and tell checklist. A PNG receipt card pairs the quote with its citation, counter-reading, follow-up and SHA-256 digest. The digest identifies the card evidence. Verify the source separately.
+
+### Three keyless official .gov connectors
+
+| Source | Lookup name | What to check |
+| --- | --- | --- |
+| [SEC EDGAR](src/veritas/receipts/edgar.py) | `sec_edgar` | Full 8-K Ex. 99.1 earnings releases and expanded XBRL facts. Free cash flow (FCF) subtracts capital spending from operating cash flow for the same period. |
+| [USAspending v2](src/veritas/receipts/usaspending.py) | `usaspending_awards`, `usaspending_agency` | Awards by keyword or budgetary resources by agency code |
+| [Federal Register API](src/veritas/receipts/federal_register.py) | `federal_register` | Rules, notices and other published documents by search term |
+
+The local workbench also supports [Congress.gov and OpenFEC](src/veritas/receipts/congress.py) with optional keys. Lookups send your search terms to the selected service.
+
+## Six historical public-record cases
+
+Try the control first. A pointed question can produce visible tension even when the filing supports the answer. These [curated examples](data/manifests/historical_showcase.json) are quarantined from Wave 3 because a model may already know their outcomes.
+
+| Speaker and event | Question to check | Primary record |
+| --- | --- | --- |
+| James Clapper · 2013 Senate hearing | What data did the NSA collect? | [Declassified FISC order](https://www.fisc.uscourts.gov/sites/default/files/BR%2013-109%20Order-1.pdf) |
+| Seven tobacco CEOs · 1994 House hearing | How did the executives describe nicotine addiction? | [Federal court case](https://www.justice.gov/civil/case-4) |
+| Elizabeth Holmes · 2015 Theranos interview | How many tests could Edison perform? | [SEC charges](https://www.sec.gov/news/press-release/2018-41) |
+| Sam Bankman-Fried · 2022 FTX interview | What happened to customer funds? | [Justice Department sentencing release](https://www.justice.gov/archives/opa/pr/samuel-bankman-fried-sentenced-25-years-his-orchestration-multiple-fraudulent-schemes) |
+| Dennis Muilenburg · 2019 Boeing hearing | When did leadership learn about the 737 MAX messages? | [House committee report](https://democrats-transportation.house.gov/imo/media/doc/2020.09.15%20FINAL%20737%20MAX%20Report%20for%20Public%20Release.pdf) |
+| Warren Buffett · 2010 FCIC **control** | How did Berkshire describe its credit default swaps? **Matches record · 12% misleading score** | [Berkshire Hathaway 10-K](https://www.sec.gov/Archives/edgar/data/1067983/000119312510043450/d10k.htm) |
+
+The control score uses the full media and face model. Rebuilds with missing channels can yield different percentages.
 
 ## Quickstart
 
-```bash
-# 1. Install dependencies (Python 3.12 via uv)
+Use Python 3.12 and [uv](https://docs.astral.sh/uv/). Browsing the benchmark requires no account.
+
+```sh
+git clone https://github.com/Aculeus-inc/glass-house.git
+cd glass-house
 uv sync
-
-# 2. Run the full verification suite (233+ unit, API, citation-grounding & parity tests)
-uv run pytest -v
-
-# 3. Launch Glass House locally (Public site at / · Research benchmark at /research)
+uv run pytest
 uv run uvicorn veritas.workbench.app:app --host 127.0.0.1 --port 8765
 ```
 
-### Optional Environment Variables
+Open the [local app](http://127.0.0.1:8765/) or [research benchmark](http://127.0.0.1:8765/research). The repository includes manifests, predictions and reports. Source videos, frame artifacts and model weights are separate. For native face checks, place the [MediaPipe face landmarker](https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task) at `models/face_landmarker.task`. Only supply media you have permission to use.
 
-- `CONGRESS_API_KEY` / `OPENFEC_API_KEY` / `DATA_GOV_API_KEY`: Optional free key from `api.data.gov` to enable Congress.gov and OpenFEC lookups (`SEC EDGAR` and `USAspending` require zero keys).
-- `OPENAI_OAUTH_CLIENT_ID` / `OPENAI_OAUTH_REDIRECT_URI`: Optional hosted OAuth settings (local loopback uses dynamic public-client registration or session-only API keys).
+### Build the Vercel bundle
 
----
+```sh
+uv run python scripts/build_vercel_bundle.py
+```
 
-## License
+This assembles the public site, research assets and API under `deploy/vercel/`. A code-only build can warn about missing media. For release verification, restore the showcase videos and referenced frames and run `uv run python scripts/build_vercel_bundle.py --require-media`. Use `--source-root` to read those assets from another checkout. Building does not deploy.
 
-Released under the [MIT License](LICENSE).
+### API reference
+
+Try a read-only request, then use a returned sample's `clip_id` to fetch its evidence.
+
+```sh
+curl http://127.0.0.1:8765/api/samples
+curl http://127.0.0.1:8765/api/leaderboard
+curl -H "Content-Type: application/json" -d '{"source":"federal_register","query":"aviation","limit":2}' http://127.0.0.1:8765/api/receipts/lookup
+```
+
+| Method and path | Result |
+| --- | --- |
+| `GET /api/status`, `GET /api/leaderboard` | Available datasets and contenders, or benchmark results including `wave3_civic_corporate` |
+| `GET /api/samples`, `GET /api/clips`, `GET /api/clips/{clip_id}` | Curated samples, searchable catalogue or individual analysis |
+| `GET /api/clips/{clip_id}/evidence.json` | Downloadable `glass-house-evidence-v1` for a clip with a public reading |
+| `GET /api/clips/{clip_id}/receipt-card` or `…/receipt-card.png` | Card data or rendered image |
+| `POST /api/receipts/lookup` | Send `source`, `query` and optional `limit` (1–20 on hosted Vercel, 1–100 local, default 6). Returns `receipts` and `diagnostic`. |
+| `GET /api/auth/status`, `POST /api/auth/api-key`, `POST /api/auth/logout` | Inspect, connect or clear the session. Use Account for credentials. |
+| `POST /api/analyze/upload` | Multipart `video` with optional `question_context` and `receipts_text`. Requires a connected account. |
+
+**Local** runs background jobs, accepts up to 150 MiB per file and supports `baseline_video` and `prior_video`. Poll `GET /api/analyze/jobs/{job_id}` for progress. **Vercel** accepts a single MP4 or WebM up to 4 MiB within the request limit, transcribes it and reviews text with up to three stills. It returns the result directly. The hosted upload path does not run the native 30fps benchmark scan. Provider usage may incur charges.
+
+### Optional environment variables
+
+| Variable | Purpose |
+| --- | --- |
+| `SEC_USER_AGENT` | Descriptive service name and contact for record requests |
+| `CONGRESS_API_KEY`, `OPENFEC_API_KEY` | Local `congress` and `fec` lookups. Both can fall back to `DATA_GOV_API_KEY`. |
+| `OPENAI_OAUTH_CLIENT_ID`, `OPENAI_OAUTH_REDIRECT_URI`, `OPENAI_OAUTH_CLIENT_SECRET` | OAuth configuration for the full workbench when using a registered client. Keep any secret server-side. |
+
+## Responsible use
+
+Use authorized footage for research, journalism, public accountability or consented training. Keep the full question, uncertainty and benign explanation with any excerpt. Do not use scores for hiring, workplace or education decisions, legal verdicts or unconsented biometric surveillance. Review [data handling and disclosure](SECURITY.md) before uploading or sharing material. The [MIT License](LICENSE) covers the software. Third-party media and records retain their own terms.

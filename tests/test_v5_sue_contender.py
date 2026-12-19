@@ -73,12 +73,13 @@ def test_strict_single_result(model, schema, review):
     assert contract == model.model_json_schema()
     for definition in [contract, *contract["$defs"].values()]:
         assert definition["additionalProperties"] is False
+        assert set(definition.get("required") or []) == set((definition.get("properties") or {}).keys())
     for invalid in ([], [row, row], [dict(row, extra=True)], [dict(row, deception_signal_score=nan)],
                     [dict(row, regime_mode="guess")], [dict(row, follow_up_questions=[])]):
         with pytest.raises(ValidationError):
             model.model_validate({"results": invalid})
-    del row["qa_turns"][0]["stimulus_t0_s"]
-    del row["receipt_audits"][0]["receipt_id"]
+    row["qa_turns"][0]["stimulus_t0_s"] = None
+    row["receipt_audits"][0]["receipt_id"] = None
     result, = model.model_validate(payload).results
     assert result.qa_turns[0].stimulus_t0_s is None
     assert result.receipt_audits[0].receipt_id is None

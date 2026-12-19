@@ -26,7 +26,7 @@ class _QaTurnStrict(_Strict):
     speaker_role: Literal["questioner", "respondent", "other"]
     turn_type: Literal["control", "probe", "opening", "other"]
     text_summary: str
-    stimulus_t0_s: float | None = Field(default=None, ge=0)
+    stimulus_t0_s: float | None = Field(ge=0)
 
     @model_validator(mode="after")
     def ordered_times(self) -> Self:
@@ -39,7 +39,7 @@ class _ReceiptAuditStrict(_Strict):
     claim_text: str
     video_start_s: float = Field(ge=0)
     video_end_s: float = Field(ge=0)
-    receipt_id: str | None = None
+    receipt_id: str | None
     verdict: Literal["matches", "contradicts", "qualified_or_omitted", "dodged", "unverifiable"]
     explanation: str
     benign_reading: str
@@ -89,12 +89,27 @@ class V5ReviewOutput(_Strict):
     results: list[_V5Review] = Field(min_length=1, max_length=1)
 
 
+def _strict_openai_schema(node: object) -> object:
+    """Enforce OpenAI Structured Outputs strict rules recursively (all properties required, no defaults)."""
+    if isinstance(node, list):
+        return [_strict_openai_schema(item) for item in node]
+    if not isinstance(node, dict):
+        return node
+    cleaned = {k: _strict_openai_schema(v) for k, v in node.items() if k != "default"}
+    if cleaned.get("type") == "object" or "properties" in cleaned:
+        props = cleaned.get("properties")
+        if isinstance(props, dict):
+            cleaned["required"] = list(props.keys())
+        cleaned["additionalProperties"] = False
+    return cleaned
+
+
 def v5_sue_examiner_output_schema() -> dict:
-    return V5ExaminerOutput.model_json_schema()
+    return _strict_openai_schema(V5ExaminerOutput.model_json_schema())
 
 
 def v5_sue_review_output_schema() -> dict:
-    return V5ReviewOutput.model_json_schema()
+    return _strict_openai_schema(V5ReviewOutput.model_json_schema())
 
 
 V5_SUE_EXAMINER_PROMPT_TEMPLATE = f"""Glass House v5 | Strategic Use of Evidence (SUE)
@@ -186,6 +201,7 @@ def enforce_v5_receipt_grounding(
     for audit in receipt_audits:
         # Validate the claim span even when called directly on untrusted dictionaries.
         fields = {name: audit[name] for name in _ReceiptAuditStrict.model_fields if name in audit}
+        fields.setdefault("receipt_id", None)
         if fields.get("benign_reading") is None:
             fields["benign_reading"] = ""
         row = _ReceiptAuditStrict.model_validate(fields).model_dump()

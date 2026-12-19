@@ -3,26 +3,58 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>VERITAS · Forensic Inspector</title>
+  <meta name="theme-color" content="#f6f5f0">
+  <title>Glass House · Open Research Benchmark</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/styles.css">
   <script src="/static/app.js" defer></script>
 </head>
 <body>
-  <header>
-    <div class="brand"><strong>VERITAS</strong><span>Audiovisual Deception-Signal Calibration · <a href="/" style="color:var(--accent);text-decoration:underline">FiveTell App</a></span></div>
-    <nav aria-label="Workspace">
-      <button data-view="inspector" aria-current="page">Forensic Inspector</button>
-      <button data-view="analyze">Analyze Video</button>
-      <button data-view="benchmark">Benchmark &amp; Gate</button>
-    </nav>
-    <span id="status" role="status">Loading clips…</span>
+  <header class="mast">
+    <div class="header-inner">
+      <a class="brand" href="/">
+        <svg aria-hidden="true" width="38" height="38" viewBox="0 0 32 32" fill="currentColor"><path d="M1 7 9 3v23l-8 4zm11-5 8 4v24l-8-4zm11 4 8-4v23l-8 4z"/></svg>
+        <strong>GLASS HOUSE</strong>
+      </a>
+      <div class="site-links" aria-label="Main">
+        <a href="/#archive">Cases</a>
+        <a href="/#explorer"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg>Search records</a>
+        <a href="/#about">How it works</a>
+        <a href="/research" aria-current="page">Research</a>
+      </div>
+      <div class="research-links">
+        <a class="mobile-search-link" href="/#explorer" aria-label="Search records"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg><span class="search-label">Search</span></a>
+        <a class="desk-action" href="/#library">My videos</a>
+        <a class="desk-action" href="/#account"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg>Sign in</a>
+        <a class="solid" href="/#upload"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V3m-6 6 6-6 6 6M3 15v6h18v-6"/></svg><span class="upload-full">Upload video</span><span class="upload-short" aria-hidden="true">Upload</span></a>
+        <button type="button" class="compact-menu" id="open-nav" aria-label="Open menu"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M1 8h22M1 16h22"/></svg></button>
+      </div>
+      <span id="status" class="sr" role="status">Open Benchmark · MIT</span>
+    </div>
   </header>
+  <dialog id="mobile-nav" aria-label="Navigation">
+    <button type="button" class="nav-close" id="close-nav" aria-label="Close">×</button>
+    <a href="/#archive">Cases</a>
+    <a href="/#explorer">Search records</a>
+    <a href="/#about">How it works</a>
+    <a href="/research" aria-current="page">Research</a>
+    <a href="/#library">My videos</a>
+    <a href="/#account">Sign in</a>
+    <a href="https://github.com/Aculeus-inc/glass-house" target="_blank" rel="noopener noreferrer">GitHub (MIT)</a>
+  </dialog>
+  <div class="subtabs-wrap">
+    <nav class="subtabs" aria-label="Workspace">
+      <button data-view="benchmark" aria-current="page">Benchmark</button>
+      <button data-view="inspector">Inspector</button>
+      <button data-view="analyze">Analyze</button>
+    </nav>
+  </div>
   <noscript>Enable JavaScript to view clips and run analyses.</noscript>
   <main>
-    <section id="inspector" aria-label="Forensic Inspector">
+    <section id="inspector" aria-label="Forensic Inspector" hidden>
       <button id="browse" aria-controls="rail" aria-expanded="false">Browse clips</button>
       <aside id="rail" aria-label="Clip selection">
         <div class="filters">
@@ -112,7 +144,7 @@
         <div id="jobs"></div>
       </section>
     </section>
-    <section id="benchmark" class="sheet" aria-label="Benchmark and gate" hidden></section>
+    <section id="benchmark" class="sheet" aria-label="Benchmark and gate"></section>
   </main>
   <footer id="notice">For consented research and training. A signal estimate cannot prove that someone lied.</footer>
 </body>

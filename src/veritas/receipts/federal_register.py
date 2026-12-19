@@ -11,6 +11,8 @@ from .edgar import DEFAULT_USER_AGENT, _FilingText
 from .models import ReceiptItem
 
 _DOCUMENTS = "https://www.federalregister.gov/api/v1/documents.json"
+_ALLOWED_HOSTS = {"www.federalregister.gov", "federalregister.gov", "www.govinfo.gov", "govinfo.gov"}
+_MAX_EXCERPT_CHARS = 2_400
 _URL = TypeAdapter(HttpUrl)
 
 
@@ -23,7 +25,9 @@ def _https(value: object) -> str | None:
         url = _URL.validate_python(value, strict=True)
     except ValidationError:
         return None
-    if url.scheme == "https" and url.username is None and url.password is None and url.port != 0:
+    host = (url.host or "").lower()
+    if (url.scheme == "https" and host in _ALLOWED_HOSTS
+            and url.username is None and url.password is None and url.port != 0):
         return value
     return None
 
@@ -104,11 +108,14 @@ def fetch_federal_register_receipts(
         if dockets:
             excerpt.append(f"Docket IDs: {', '.join(dockets)}.")
 
+        joined_excerpt = " ".join(part for part in excerpt if part)
+        if len(joined_excerpt) > _MAX_EXCERPT_CHARS:
+            joined_excerpt = joined_excerpt[:_MAX_EXCERPT_CHARS - 1].rsplit(" ", 1)[0].rstrip() + "…"
         receipts.append(ReceiptItem(
             receipt_id=receipt_id, source_type="public_record",
             title=title[:240].rstrip(),
             citation=" · ".join(part for part in citation if part),
-            url=_https(row.get("html_url")), excerpt=" ".join(part for part in excerpt if part),
+            url=_https(row.get("html_url")), excerpt=joined_excerpt,
             period_or_date=published,
             metadata={"document_number": number, "document_type": kind, "agencies": agencies,
                       "pdf_url": _https(row.get("pdf_url")), "effective_on": effective},
