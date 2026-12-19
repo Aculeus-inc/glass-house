@@ -123,7 +123,7 @@ header.mast {
 .site-links a:hover, .desk-action:hover { color: var(--accent); text-decoration: none; }
 .site-links a[aria-current="page"] { border-bottom: 2px solid var(--ink); padding-block: 6px; }
 .ico { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; flex: none; }
-.research-links { display: flex; justify-content: end; align-items: center; gap: 28px; flex: none; }
+.research-links { display: flex; justify-content: end; align-items: center; gap: 24px; flex: none; }
 .research-links .solid { gap: 8px; }
 .mobile-search-link, .upload-short, .compact-menu { display: none; }
 .compact-menu { width: 44px; min-height: 44px; align-items: center; justify-content: center; }

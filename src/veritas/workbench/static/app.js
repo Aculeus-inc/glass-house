@@ -1024,8 +1024,10 @@ function wave3CivicV5(data) {
       </div>
       <button type="button" class="outline inspect-btn" data-primary data-view="inspector">Inspect clip scores</button>
     </div>
-    <p class="glossary">Raw / Cal AUROC: uncalibrated vs calibrated ranking accuracy (0.50 = chance, 1.00 = perfect) · ECE: calibration error (lower is better) · Brier: probability skill over guessing (higher is better) · Cue grounding: verified timestamp match · Hostile FPR &amp; Partisan gap: false alarms on truthful answers · Parity gate: ≤5% party gap &amp; ≤10% hostile FPR.</p>
     <div class="table-wrap"><table><thead><tr>${wave3Headers.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${wave3Rows}</tbody></table></div>
+    <details class="glossary-box"><summary>Metric glossary (AUROC, ECE, Brier, FPR &amp; parity gate)</summary>
+      <p class="glossary">Raw / Cal AUROC: uncalibrated vs calibrated ranking accuracy (0.50 = chance, 1.00 = perfect) · ECE: calibration error (lower is better) · Brier: probability skill over guessing (higher is better) · Cue grounding: verified timestamp match · Hostile FPR &amp; Partisan gap: false alarms on truthful answers · Parity gate: ≤5% party gap &amp; ≤10% hostile FPR.</p>
+    </details>
     ${earningsLift(data.full_earnings_corporate_lift)}
     ${v5?.metrics ? `<p class="gate-note"><strong>Overall v5 gate</strong> ${gatePill(v5.metrics.gate_passed)}${comparisons ? ' — Raw AUROC difference: ' + comparisons : ''}</p>
       ${v5.metrics.gate_failures?.length ? `<details><summary>Why v5 missed the overall gate</summary>

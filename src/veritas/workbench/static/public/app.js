@@ -601,8 +601,9 @@
     const publicMatch = matches && !confidence?.channels?.some(c => c.id === "record" && c.status === "unavailable");
     const weights = [0.55, 0.20, 0.15, 0.10];
     const weightedRaw = Math.round((confidence?.channels || []).reduce((acc, c, i) => acc + (c.score_pct || 0) * (weights[i] || 0), 0));
+    const behPct = Math.round((weightedRaw / 45) * 100);
     $("cap").textContent = publicMatch
-      ? `Verified record matches — behavioral blend (${weightedRaw}%) is proportionally scaled inside the 28% match ceiling → ${score} final risk.`
+      ? `Verified record matches — ${weightedRaw} of 45 behavioral points (${behPct}%) scaled inside the 28% match ceiling → ${score} final risk.`
       : confidence?.capped_by_missing_record
         ? "No cited public record — rescaled behavioral signals alone cannot exceed the 62% safety cap." : "";
     $("cap").classList.toggle("is-match", publicMatch);
@@ -656,7 +657,7 @@
     verdictEl.replaceChildren();
     if (result) {
       verdictEl.append(el("span", result, "verdict-label"));
-      const rest = [score && score + " risk score", verifiedRecords()].filter(Boolean).join(" \u00b7 ");
+      const rest = [score && score + " misleading risk", verifiedRecords()].filter(Boolean).join(" \u00b7 ");
       if (rest) verdictEl.append(el("span", rest, "verdict-meta"));
     }
     verdictEl.classList.toggle("is-match", matches);
