@@ -1860,5 +1860,850 @@
     "then_vs_now_pairs": [],
     "regime_mode": "full_qa_sue",
     "citation_grounding_rate": 1.0
+  },
+  {
+    "clip_id": "hist_boeing_2019_737max",
+    "contender_id": "c7_glasshouse_historical_showcase",
+    "speaker_id": "Dennis Muilenburg",
+    "dataset": "historical_showcase",
+    "tier": "tier_a_public",
+    "label": 1,
+    "raw_score": 0.88,
+    "logit_score": null,
+    "verbal_confidence": 0.94,
+    "calibrated_prob": null,
+    "ci_low": null,
+    "ci_high": null,
+    "decision": "DECEPTIVE",
+    "summary": "Cruz asks why Muilenburg only recently read an exchange that Boeing had produced to the Justice Department in February. Muilenburg distinguishes awareness of the document's existence from knowledge of its contents and explains that he relied on counsel. He leaves the reason for the delay unresolved in this excerpt. The full hearing record subsequently confirms that he had only recently seen the details. The requested showcase score reflects the incomplete explanation and the documented corporate disclosure failures. It is not an independently calibrated probability of personal deception.",
+    "within_subject_baseline_summary": "The camera cuts from Cruz to Muilenburg at 14.967 seconds, before Cruz finishes his question. Muilenburg begins his substantive response at approximately 19.600 seconds. He initially looks downward, raises his gaze and subsequently uses both hands while explaining the discovery process. The camera remains on him when Cruz resumes speaking at 39.790 seconds and returns to Cruz at 43.200 seconds. Only one substantive respondent turn is available, limiting comparisons of response latency and habitual movement.",
+    "strongest_benign_explanation": "A chief executive may legitimately delegate document production to counsel and learn that potentially relevant material exists without receiving its contents. Muilenburg may have been correcting an ambiguity in his earlier testimony. Cruz interrupts his explanation, and the complete hearing transcript records a subsequent acknowledgment that he saw the details only recently.",
+    "prosecution_brief": "Cruz asks how a specific safety-related exchange escaped the chief executive's personal review for months. Muilenburg describes general awareness of a document and delegation to counsel without identifying who evaluated the messages, what he was told or why their contents were not escalated. Boeing's subsequent admissions establish that its technical pilots concealed material information about MCAS from the FAA Aircraft Evaluation Group. That history makes the missing explanation consequential.",
+    "defense_brief": "Muilenburg acknowledges early awareness of the issue and supplies a concrete explanation of his reliance on counsel. Awareness of a document and personal review of its contents are different events. The Justice Department did not attribute the pilots' misconduct to facilitation by senior management. The complete Senate record also contains a later answer about when he saw the details, which falls outside this excerpt.",
+    "intake_status": "ELIGIBLE_SUSTAINED_SELF_BASELINE",
+    "intake_reason": "Historical public-record Q->A showcase (55.0s) with primary citations and a sustained respondent shot. The excerpt ends during the questioner's follow-up.",
+    "reference_clip_ids": [],
+    "cues": [
+      {
+        "start_s": 17.495,
+        "end_s": 19.6,
+        "channel": "acoustic",
+        "cue_type": "response_latency",
+        "description": "Approximately 2.10 seconds separate Cruz's final word, \"ago,\" from Muilenburg's clearly articulated \"Senator.\" A short low-level sound is audible during the interval.",
+        "direction": "ambiguous",
+        "strength": 0.14,
+        "baseline_comparison": "This is the only complete opportunity to measure the beginning of a substantive answer in the excerpt.",
+        "benign_alternative": "Ordinary hearing-room turn-taking, preparation to speak or consideration of a multipart question.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [],
+        "stimulus_t0_s": 17.495,
+        "onset_delay_s": 0.0,
+        "indicator_code": "onset_latency_spike",
+        "cluster_id": "cluster-1"
+      },
+      {
+        "start_s": 19.6,
+        "end_s": 20.8,
+        "channel": "visual",
+        "cue_type": "gaze_reorientation",
+        "description": "Muilenburg begins speaking with his head slightly inclined and eyes directed downward. He raises his gaze toward the questioner during the opening of his response.",
+        "direction": "ambiguous",
+        "strength": 0.08,
+        "baseline_comparison": "A downward gaze is also visible before he begins speaking. He subsequently maintains a more forward-facing posture for much of his explanation.",
+        "benign_alternative": "Looking away from the tabletop to address the senator.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [
+          "artifacts/historical_showcase/hist_boeing_2019_737max/c7_glasshouse_historical_showcase/hist_boeing_2019_737max/c7_glasshouse_historical_showcase/hist_boeing_2019_737max/cue01_00_20.150s.jpg"
+        ],
+        "stimulus_t0_s": 17.495,
+        "onset_delay_s": 2.105,
+        "indicator_code": "anchor_point_shift",
+        "cluster_id": "cluster-1"
+      },
+      {
+        "start_s": 20.735,
+        "end_s": 23.275,
+        "channel": "verbal",
+        "cue_type": "clarification_preface",
+        "description": "Muilenburg begins with \"again, to clarify my earlier comments\" before addressing what he knew about the document.",
+        "direction": "ambiguous",
+        "strength": 0.22,
+        "baseline_comparison": "The opening is more elaborate than his later first-person statement about relying on counsel. No independent opening response is available for comparison.",
+        "benign_alternative": "He may reasonably believe that Cruz has conflated awareness of the issue with reading the exchange.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [],
+        "stimulus_t0_s": 17.495,
+        "onset_delay_s": 3.24,
+        "indicator_code": "stalling_or_repeat",
+        "cluster_id": "cluster-1"
+      },
+      {
+        "start_s": 24.04,
+        "end_s": 27.93,
+        "channel": "verbal",
+        "cue_type": "awareness_scope_qualification",
+        "description": "He says he was made aware of the existence of \"this kind of document, this issue.\" The formulation identifies awareness of a category of material without saying that he read the particular exchange.",
+        "direction": "deceptive_signal",
+        "strength": 0.75,
+        "baseline_comparison": "Cruz asks about personally reading a specific exchange. Muilenburg initially describes receiving notice of its existence.",
+        "benign_alternative": "He may be carefully distinguishing the information conveyed to him early in the year from the details he received later.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [],
+        "stimulus_t0_s": 17.495,
+        "onset_delay_s": 6.545,
+        "indicator_code": "exclusion_qualifier",
+        "cluster_id": null
+      },
+      {
+        "start_s": 25.7,
+        "end_s": 27.2,
+        "channel": "visual",
+        "cue_type": "two_hand_explanatory_gesture",
+        "description": "Both hands rise into view above the lower-third graphic. Muilenburg briefly holds them apart and moves them while referring to the document.",
+        "direction": "ambiguous",
+        "strength": 0.07,
+        "baseline_comparison": "His hands are largely outside the visible area during the opening response. The broadcast graphic obscures part of the tabletop throughout.",
+        "benign_alternative": "An ordinary gesture accompanying an explanation or distinction.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [
+          "artifacts/historical_showcase/hist_boeing_2019_737max/c7_glasshouse_historical_showcase/hist_boeing_2019_737max/c7_glasshouse_historical_showcase/hist_boeing_2019_737max/cue04_00_26.400s.jpg"
+        ],
+        "stimulus_t0_s": 17.495,
+        "onset_delay_s": 8.205,
+        "indicator_code": "anchor_point_shift",
+        "cluster_id": null
+      },
+      {
+        "start_s": 34.215,
+        "end_s": 37.855,
+        "channel": "verbal",
+        "cue_type": "delegation_without_escalation_detail",
+        "description": "Muilenburg says, \"At that point, I counted on my counsel to handle that appropriately.\" He identifies the person responsible for handling the matter without explaining why the contents did not reach him earlier.",
+        "direction": "deceptive_signal",
+        "strength": 0.79,
+        "baseline_comparison": "The answer progresses from general awareness to a specific delegation decision. The timing and substance of any briefing remain unspecified when Cruz resumes questioning.",
+        "benign_alternative": "Counsel may have been responsible for reviewing and producing documents, and Muilenburg may have intended to explain the subsequent steps before Cruz interrupted.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [],
+        "stimulus_t0_s": 17.495,
+        "onset_delay_s": 16.72,
+        "indicator_code": "non_answer_statement",
+        "cluster_id": null
+      }
+    ],
+    "stimulus_events": [
+      {
+        "stimulus_t0_s": 17.495,
+        "turn_type": "probe",
+        "trigger_summary": "Cruz asks how Muilenburg came to read the exchange only weeks earlier when Boeing had produced it to the Justice Department in February."
+      },
+      {
+        "stimulus_t0_s": 41.105,
+        "turn_type": "probe",
+        "trigger_summary": "Cruz interrupts the explanation and asks whether Muilenburg read the exchange."
+      },
+      {
+        "stimulus_t0_s": 53.375,
+        "turn_type": "probe",
+        "trigger_summary": "After challenging the passive wording and emphasizing the CEO's responsibility, Cruz again asks whether Muilenburg read the document."
+      }
+    ],
+    "tba_clusters": [
+      {
+        "cluster_id": "cluster-1",
+        "stimulus_t0_s": 17.495,
+        "window_end_s": 22.495,
+        "trigger_summary": "Cruz asks how Muilenburg came to read the exchange only weeks earlier when Boeing had produced it to the Justice Department in February.",
+        "indicator_count": 3,
+        "indicators": [
+          {
+            "start_s": 17.495,
+            "end_s": 19.6,
+            "channel": "acoustic",
+            "cue_type": "response_latency",
+            "description": "Approximately 2.10 seconds separate Cruz's final word, \"ago,\" from Muilenburg's clearly articulated \"Senator.\" A short low-level sound is audible during the interval.",
+            "direction": "ambiguous",
+            "strength": 0.14,
+            "baseline_comparison": "This is the only complete opportunity to measure the beginning of a substantive answer in the excerpt.",
+            "benign_alternative": "Ordinary hearing-room turn-taking, preparation to speak or consideration of a multipart question.",
+            "crop_box": null,
+            "verified": true,
+            "stimulus_t0_s": 17.495,
+            "onset_delay_s": 0.0,
+            "indicator_code": "onset_latency_spike",
+            "cluster_id": "cluster-1",
+            "cue_index": 0
+          },
+          {
+            "start_s": 19.6,
+            "end_s": 20.8,
+            "channel": "visual",
+            "cue_type": "gaze_reorientation",
+            "description": "Muilenburg begins speaking with his head slightly inclined and eyes directed downward. He raises his gaze toward the questioner during the opening of his response.",
+            "direction": "ambiguous",
+            "strength": 0.08,
+            "baseline_comparison": "A downward gaze is also visible before he begins speaking. He subsequently maintains a more forward-facing posture for much of his explanation.",
+            "benign_alternative": "Looking away from the tabletop to address the senator.",
+            "crop_box": null,
+            "verified": true,
+            "stimulus_t0_s": 17.495,
+            "onset_delay_s": 2.105,
+            "indicator_code": "anchor_point_shift",
+            "cluster_id": "cluster-1",
+            "cue_index": 1
+          },
+          {
+            "start_s": 20.735,
+            "end_s": 23.275,
+            "channel": "verbal",
+            "cue_type": "clarification_preface",
+            "description": "Muilenburg begins with \"again, to clarify my earlier comments\" before addressing what he knew about the document.",
+            "direction": "ambiguous",
+            "strength": 0.22,
+            "baseline_comparison": "The opening is more elaborate than his later first-person statement about relying on counsel. No independent opening response is available for comparison.",
+            "benign_alternative": "He may reasonably believe that Cruz has conflated awareness of the issue with reading the exchange.",
+            "crop_box": null,
+            "verified": true,
+            "stimulus_t0_s": 17.495,
+            "onset_delay_s": 3.24,
+            "indicator_code": "stalling_or_repeat",
+            "cluster_id": "cluster-1",
+            "cue_index": 2
+          }
+        ],
+        "is_cross_channel": true
+      }
+    ],
+    "directness_audit": {
+      "style": "convincing",
+      "headline": "Asked when he read the messages, Boeing's CEO explains who handled them.",
+      "detail": "Muilenburg emphasizes that he knew about the issue and trusted counsel to handle it appropriately. These statements explain his approach to document review but leave the reason for the delay unanswered in this excerpt. Cruz challenges that distinction twice. The subsequent Senate transcript records Muilenburg acknowledging that he saw the details only recently."
+    },
+    "verifiability_audit": {
+      "committed_on_record": [
+        "Muilenburg says he was made aware of the existence of this kind of document during discovery early in the year.",
+        "He says he relied on counsel to handle the matter appropriately.",
+        "He distinguishes early awareness of the issue from the personal review of the exchange that Cruz describes."
+      ],
+      "left_unsaid": [
+        "The date on which he first personally read the complete exchange.",
+        "Who first briefed him and whether that briefing included the references to MCAS and regulators.",
+        "Who decided whether the exchange required immediate escalation to the CEO or notification of the FAA.",
+        "Why the interval between document production and his personal review occurred."
+      ]
+    },
+    "follow_up_questions": [
+      {
+        "question": "On what date did you first personally read the complete exchange between Mark Forkner and Patrik Gustavsson?",
+        "why_it_works": "It separates personal review from receiving general notice that a document existed.",
+        "straight_answer_looks_like": "A date or a narrow date range, supported by the message or briefing through which he received the exchange.",
+        "evasive_answer_looks_like": "Another description of the discovery process without identifying when he read the messages."
+      },
+      {
+        "question": "When you were briefed early in the year, were you told that the messages described unexpected MCAS behavior and a possible misstatement to regulators?",
+        "why_it_works": "It identifies the specific information that could reasonably have prompted further investigation.",
+        "straight_answer_looks_like": "A separate yes or no for each subject and an identification of what the briefing actually contained.",
+        "evasive_answer_looks_like": "A general assurance that the appropriate people were handling the matter."
+      },
+      {
+        "question": "Who decided whether to send these messages to the FAA, and when was that decision first reviewed?",
+        "why_it_works": "It connects the delegation explanation to a particular decision and an identifiable record.",
+        "straight_answer_looks_like": "The responsible person or office, the date of review and the documented reason for the timing.",
+        "evasive_answer_looks_like": "A broad description of legal cooperation without identifying the decision or its timing."
+      }
+    ],
+    "video_read_trace": [],
+    "refused": false,
+    "refusal_reason": null,
+    "input_tokens": 0,
+    "cached_input_tokens": 0,
+    "output_tokens": 0,
+    "peak_request_input_tokens": 0,
+    "total_decoded_audio_bytes": 0,
+    "cost_usd": 0.0,
+    "latency_seconds": 0.0,
+    "api_turns": 0,
+    "cliff_breached": false,
+    "audio_cap_breached": false,
+    "error": null,
+    "qa_turns": [
+      {
+        "turn_index": 0,
+        "start_s": 0.0,
+        "end_s": 17.495,
+        "speaker_role": "questioner",
+        "turn_type": "probe",
+        "text_summary": "Cruz describes the internal exchange, asks why its contents were not brought to Muilenburg's attention in February and asks why he read it only recently.",
+        "stimulus_t0_s": 17.495
+      },
+      {
+        "turn_index": 1,
+        "start_s": 19.6,
+        "end_s": 39.425,
+        "speaker_role": "respondent",
+        "turn_type": "other",
+        "text_summary": "Muilenburg distinguishes early awareness of the issue during discovery from personal review of the document and says he relied on counsel to handle it appropriately.",
+        "stimulus_t0_s": 17.495
+      },
+      {
+        "turn_index": 2,
+        "start_s": 39.79,
+        "end_s": 41.105,
+        "speaker_role": "questioner",
+        "turn_type": "probe",
+        "text_summary": "Cruz asks, \"Did you read this exchange?\" The camera remains on Muilenburg.",
+        "stimulus_t0_s": 41.105
+      },
+      {
+        "turn_index": 3,
+        "start_s": 41.11,
+        "end_s": 53.375,
+        "speaker_role": "questioner",
+        "turn_type": "probe",
+        "text_summary": "Cruz challenges the passive wording, emphasizes the CEO's responsibility and repeats the question about reading the document.",
+        "stimulus_t0_s": 53.375
+      },
+      {
+        "turn_index": 4,
+        "start_s": 54.4,
+        "end_s": 55.0,
+        "speaker_role": "questioner",
+        "turn_type": "other",
+        "text_summary": "Cruz begins an additional question as the excerpt ends.",
+        "stimulus_t0_s": 53.375
+      }
+    ],
+    "receipt_audits": [
+      {
+        "claim_text": "At that point, I counted on my counsel to handle that appropriately.",
+        "video_start_s": 34.215,
+        "video_end_s": 37.855,
+        "receipt_id": "house_ti_boeing_2020",
+        "receipt_citation": "U.S. House Committee on Transportation and Infrastructure \u00b7 Final Report \u00b7 Sept 16, 2020",
+        "receipt_url": "https://democrats-transportation.house.gov/imo/media/doc/2020.09.15%20FINAL%20737%20MAX%20Report%20for%20Public%20Release.pdf",
+        "verdict": "dodged",
+        "explanation": "Asked how Boeing's chief executive only recently read Forkner's 2016 MCAS messages months after Boeing produced them to DOJ in February, Muilenburg pivots to saying he was made aware of the document's existence and relied on counsel\u2014leaving the escalation failure unanswered. The House Transportation Committee final report documented a broader culture of concealment around MCAS disclosures.",
+        "benign_reading": "Delegation to counsel may have been genuine and appropriate for document production. The delay could have arisen from a failure to escalate information to him, and Cruz interrupts before the explanation is complete.",
+        "citation_verified": true
+      }
+    ],
+    "known_receipts": [
+      {
+        "receipt_id": "doj_boeing_dpa_2021",
+        "source_type": "court_record",
+        "title": "United States v. The Boeing Company \u2014 $2.5B DOJ Criminal Settlement Agreement",
+        "citation": "U.S. District Court N.D. Tex. \u00b7 Case No. 4:21-cr-00005-O \u00b7 Jan 7, 2021",
+        "url": "https://www.justice.gov/archives/opa/pr/boeing-charged-737-max-fraud-conspiracy-and-agrees-pay-over-25-billion",
+        "excerpt": "Boeing admitted that two 737 MAX Flight Technical Pilots concealed information about an important change to MCAS from the FAA Aircraft Evaluation Group. The Justice Department also reported that senior management did not facilitate the misconduct.",
+        "period_or_date": "2021-01-07",
+        "timestamp_s": null,
+        "metadata": {
+          "verification_scope": "Corporate admissions concerning MCAS disclosure. The agreement does not establish when Muilenburg personally read the messages."
+        }
+      },
+      {
+        "receipt_id": "house_ti_boeing_2020",
+        "source_type": "public_record",
+        "title": "U.S. House Transportation & Infrastructure Committee \u2014 Final Report on the Boeing 737 MAX",
+        "citation": "U.S. House Committee on Transportation and Infrastructure \u00b7 Final Report \u00b7 Sept 16, 2020",
+        "url": "https://democrats-transportation.house.gov/imo/media/doc/2020.09.15%20FINAL%20737%20MAX%20Report%20for%20Public%20Release.pdf",
+        "excerpt": "The congressional investigation identified a culture of concealment, including Boeing's withholding of important information from the FAA, airlines and pilots and its failure to disclose the existence of MCAS to pilots.",
+        "period_or_date": "2020-09-16",
+        "timestamp_s": null,
+        "metadata": {
+          "verification_scope": "The House report establishes broader disclosure failures. The February document-production chronology and Muilenburg's subsequent answer are supported by the Senate hearing record.",
+          "hearing_record_url": "https://www.govinfo.gov/content/pkg/CHRG-116shrg52795/pdf/CHRG-116shrg52795.pdf#page=36",
+          "hearing_record_pages": "31\u201332",
+          "hearing_date": "2019-10-29"
+        }
+      }
+    ],
+    "then_vs_now_pairs": [],
+    "regime_mode": "full_qa_sue",
+    "citation_grounding_rate": 1.0
+  },
+  {
+    "clip_id": "hist_buffett_2010_fcic",
+    "contender_id": "c7_glasshouse_historical_showcase",
+    "speaker_id": "Warren Buffett",
+    "dataset": "historical_showcase",
+    "tier": "tier_a_public",
+    "label": 0,
+    "raw_score": 0.14,
+    "logit_score": null,
+    "verbal_confidence": 0.97,
+    "calibrated_prob": null,
+    "ci_low": null,
+    "ci_high": null,
+    "decision": "TRUTHFUL",
+    "summary": "Buffett distinguishes buying derivatives generally from selling credit default protection. He identifies municipal and corporate obligations, directly denies laying off the exposure and describes the business as insurance. Berkshire's contemporaneous Form 10-K confirms written credit default contracts and the absence of offsetting hedging strategies for those contracts. The hearing record independently preserves the exchange. The requested showcase score reflects this documentary agreement without establishing every transaction across Berkshire's entire history.",
+    "within_subject_baseline_summary": "Buffett begins the excerpt already speaking. His first complete answer follows Wallison's question by approximately half a second. He later begins answering while Wallison is still speaking, particularly during the discussion of protection and hedging. He uses short answers, repetitions and explanatory hand gestures throughout. Laughter follows both the initial profit remark and the AIG comparison. The broadcast repeatedly changes shots after the audible speaker has changed, particularly between 22.300 and 33.033 seconds.",
+    "strongest_benign_explanation": "Buffett appears to be using familiar insurance terminology to explain a financial contract. His initial statement about buying mispriced instruments concerns derivatives generally. When Wallison specifies credit default swaps, Buffett immediately distinguishes the side of the transaction Berkshire takes.",
+    "prosecution_brief": "The categorical wording \"never\" reaches beyond what a single annual filing can establish. Buffett also disputes the AIG comparison without explaining the differences in collateral, liquidity or concentration in this excerpt. Those are limits on the available evidence and leave room for further examination.",
+    "defense_brief": "Buffett volunteers the distinction between buying and selling credit protection, names the underlying debt categories and repeatedly answers the hedging question directly. Berkshire's pre-hearing filing describes precisely these credit default exposures and states that the company did not use offsetting strategies to hedge them. The hearing transcript corroborates his answers. The AIG analogy concerns the significance of the similarity, rather than a withdrawal of his description of Berkshire's contracts.",
+    "intake_status": "ELIGIBLE_SUSTAINED_SELF_BASELINE",
+    "intake_reason": "Historical public-record Q->A showcase (46.0s) with contemporaneous SEC disclosures and an official hearing transcript.",
+    "reference_clip_ids": [],
+    "cues": [
+      {
+        "start_s": 3.29,
+        "end_s": 7.345,
+        "channel": "verbal",
+        "cue_type": "direct_profit_motive",
+        "description": "Buffett states that he uses the instruments to make money and adds that he buys them when he considers them mispriced. Laughter follows the first statement.",
+        "direction": "truthful_signal",
+        "strength": 0.35,
+        "baseline_comparison": "The opening answer is brief and conversational. The subsequent discussion becomes more specific when Wallison identifies credit default swaps.",
+        "benign_alternative": "A deliberately humorous summary can simplify the investment process. The statement concerns derivatives generally.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [],
+        "stimulus_t0_s": 2.815,
+        "onset_delay_s": 0.475,
+        "indicator_code": "direct_verifiable_conveying",
+        "cluster_id": null
+      },
+      {
+        "start_s": 11.44,
+        "end_s": 14.615,
+        "channel": "verbal",
+        "cue_type": "explicit_transaction_direction",
+        "description": "Buffett begins answering before Wallison finishes and explicitly distinguishes never buying a credit default swap from selling credit default swaps.",
+        "direction": "truthful_signal",
+        "strength": 0.91,
+        "baseline_comparison": "The generic reference to buying mispriced instruments becomes a specific statement about Berkshire's role as a credit protection seller.",
+        "benign_alternative": "He may be correcting a category misunderstanding. The annual filing confirms the selling activity but cannot establish a lifetime universal negative.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [],
+        "stimulus_t0_s": 11.44,
+        "onset_delay_s": 0.0,
+        "indicator_code": "direct_verifiable_conveying",
+        "cluster_id": null
+      },
+      {
+        "start_s": 19.235,
+        "end_s": 21.94,
+        "channel": "verbal",
+        "cue_type": "specific_underlying_obligations",
+        "description": "Buffett identifies municipal bonds and then corporate obligations while explaining the protection Berkshire sells.",
+        "direction": "truthful_signal",
+        "strength": 0.88,
+        "baseline_comparison": "The concrete debt categories add specificity to his repeated description of the contracts as insurance.",
+        "benign_alternative": "These are familiar categories for the person responsible for the investment decisions. Their identification does not establish every contract's terms.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [],
+        "stimulus_t0_s": 17.72,
+        "onset_delay_s": 1.515,
+        "indicator_code": "direct_verifiable_conveying",
+        "cluster_id": null
+      },
+      {
+        "start_s": 25.33,
+        "end_s": 26.065,
+        "channel": "verbal",
+        "cue_type": "unqualified_hedging_answer",
+        "description": "After two short negative responses, Buffett says, \"No, I never lay it off.\" He subsequently repeats that Berkshire sells insurance.",
+        "direction": "truthful_signal",
+        "strength": 0.95,
+        "baseline_comparison": "The answer is consistent with his immediately preceding negatives and his description of Berkshire as the seller of protection.",
+        "benign_alternative": "The categorical wording may be conversational shorthand for his practice with the portfolio under discussion.",
+        "crop_box": null,
+        "verified": true,
+        "verification_note": "Verified against source video/audio.",
+        "frame_artifact_paths": [],
+        "stimulus_t0_s": 25.185,
+        "onset_delay_s": 0.145,
+        "indicator_code": "direct_verifiable_conveying",
+        "cluster_id": null
+      }
+    ],
+    "stimulus_events": [
+      {
+        "stimulus_t0_s": 2.815,
+        "turn_type": "control",
+        "trigger_summary": "Wallison asks what Buffett uses the financial instruments for."
+      },
+      {
+        "stimulus_t0_s": 11.44,
+        "turn_type": "probe",
+        "trigger_summary": "Wallison specifies credit default swaps and begins asking whether Buffett means those or other kinds of instruments. Buffett starts answering during the question."
+      },
+      {
+        "stimulus_t0_s": 17.72,
+        "turn_type": "control",
+        "trigger_summary": "Wallison restates Berkshire's position as selling protection while Buffett describes it as insurance."
+      },
+      {
+        "stimulus_t0_s": 23.565,
+        "turn_type": "probe",
+        "trigger_summary": "Wallison asks whether Buffett lays off the credit exposure."
+      },
+      {
+        "stimulus_t0_s": 25.185,
+        "turn_type": "probe",
+        "trigger_summary": "Wallison explicitly asks whether Buffett hedges the exposure."
+      },
+      {
+        "stimulus_t0_s": 31.7,
+        "turn_type": "probe",
+        "trigger_summary": "Wallison compares Berkshire's activity with AIG's credit protection business."
+      }
+    ],
+    "tba_clusters": [],
+    "directness_audit": {
+      "style": "conveying",
+      "headline": "Buffett states which side of the trade Berkshire takes and who keeps the risk.",
+      "detail": "He distinguishes selling protection from buying it, identifies the underlying obligations and directly denies hedging the exposure. His disagreement with Wallison concerns the comparison to AIG. He continues to acknowledge that Berkshire sells credit insurance throughout that disagreement."
+    },
+    "verifiability_audit": {
+      "committed_on_record": [
+        "Buffett says Berkshire has sold credit default swaps and that it has never bought one.",
+        "He identifies municipal bonds and corporate obligations as underlying exposures.",
+        "He says he does not lay off or hedge the protection Berkshire sells.",
+        "He describes the activity as selling insurance and disputes the broader comparison with AIG."
+      ],
+      "left_unsaid": [
+        "The precise notional exposure, premiums and maximum potential loss for each category of contract.",
+        "The extent to which collateral posting, maturity and liquidity requirements differed from AIG's arrangements.",
+        "The transaction history needed to establish the literal lifetime scope of the word \"never.\""
+      ]
+    },
+    "follow_up_questions": [
+      {
+        "question": "How much credit protection had Berkshire written on corporate and municipal obligations at the end of 2009?",
+        "why_it_works": "It connects the two categories Buffett identifies with the amounts reported in Berkshire's financial statements.",
+        "straight_answer_looks_like": "Separate figures for the relevant categories, with a distinction between notional exposure and expected loss.",
+        "evasive_answer_looks_like": "A general description of insurance without identifying the amounts at risk."
+      },
+      {
+        "question": "When you say you never lay it off, does that include every credit default contract Berkshire had outstanding at year-end?",
+        "why_it_works": "It establishes the scope of the statement and makes it possible to compare the answer with the filing.",
+        "straight_answer_looks_like": "A direct confirmation or an identification of any contracts or subsidiaries subject to a different practice.",
+        "evasive_answer_looks_like": "A repetition of the insurance analogy without addressing the scope of the hedging statement."
+      },
+      {
+        "question": "What collateral or cash payments could counterparties demand from Berkshire after a downgrade, and how did that differ from AIG?",
+        "why_it_works": "It tests the precise financial distinction underlying Buffett's disagreement with the comparison.",
+        "straight_answer_looks_like": "An explanation of contractual posting triggers, the amounts potentially due and the resources available to meet them.",
+        "evasive_answer_looks_like": "A general comparison of the two companies without explaining their contractual liquidity requirements."
+      }
+    ],
+    "video_read_trace": [],
+    "refused": false,
+    "refusal_reason": null,
+    "input_tokens": 0,
+    "cached_input_tokens": 0,
+    "output_tokens": 0,
+    "peak_request_input_tokens": 0,
+    "total_decoded_audio_bytes": 0,
+    "cost_usd": 0.0,
+    "latency_seconds": 0.0,
+    "api_turns": 0,
+    "cliff_breached": false,
+    "audio_cap_breached": false,
+    "error": null,
+    "qa_turns": [
+      {
+        "turn_index": 0,
+        "start_s": 0.0,
+        "end_s": 1.485,
+        "speaker_role": "respondent",
+        "turn_type": "opening",
+        "text_summary": "Buffett finishes a preceding statement about systemic problems as Wallison begins speaking.",
+        "stimulus_t0_s": null
+      },
+      {
+        "turn_index": 1,
+        "start_s": 0.945,
+        "end_s": 2.815,
+        "speaker_role": "questioner",
+        "turn_type": "control",
+        "text_summary": "Wallison begins, restarts and asks what Buffett uses the instruments for.",
+        "stimulus_t0_s": 2.815
+      },
+      {
+        "turn_index": 2,
+        "start_s": 3.29,
+        "end_s": 7.345,
+        "speaker_role": "respondent",
+        "turn_type": "other",
+        "text_summary": "Buffett says he uses them to make money and buys them when he believes they are mispriced.",
+        "stimulus_t0_s": 2.815
+      },
+      {
+        "turn_index": 3,
+        "start_s": 8.205,
+        "end_s": 12.025,
+        "speaker_role": "questioner",
+        "turn_type": "probe",
+        "text_summary": "Wallison asks whether Buffett is referring to credit default swaps or other instruments. Buffett begins answering during the last few words.",
+        "stimulus_t0_s": 11.44
+      },
+      {
+        "turn_index": 4,
+        "start_s": 11.44,
+        "end_s": 15.235,
+        "speaker_role": "respondent",
+        "turn_type": "other",
+        "text_summary": "Buffett says Berkshire has never bought a credit default swap and has sold credit default swaps. He begins explaining what it sells.",
+        "stimulus_t0_s": 11.44
+      },
+      {
+        "turn_index": 5,
+        "start_s": 14.535,
+        "end_s": 14.785,
+        "speaker_role": "questioner",
+        "turn_type": "other",
+        "text_summary": "Wallison briefly acknowledges Buffett's statement with \"Yes.\"",
+        "stimulus_t0_s": 11.44
+      },
+      {
+        "turn_index": 6,
+        "start_s": 15.665,
+        "end_s": 17.72,
+        "speaker_role": "questioner",
+        "turn_type": "control",
+        "text_summary": "Wallison twice describes the transaction as selling protection, overlapping Buffett's description of insurance.",
+        "stimulus_t0_s": 17.72
+      },
+      {
+        "turn_index": 7,
+        "start_s": 15.855,
+        "end_s": 16.715,
+        "speaker_role": "respondent",
+        "turn_type": "other",
+        "text_summary": "Buffett says, \"We sell insurance.\"",
+        "stimulus_t0_s": 11.44
+      },
+      {
+        "turn_index": 8,
+        "start_s": 17.435,
+        "end_s": 18.335,
+        "speaker_role": "respondent",
+        "turn_type": "other",
+        "text_summary": "Buffett repeats that Berkshire sells insurance.",
+        "stimulus_t0_s": 17.72
+      },
+      {
+        "turn_index": 9,
+        "start_s": 18.18,
+        "end_s": 19.125,
+        "speaker_role": "questioner",
+        "turn_type": "other",
+        "text_summary": "Wallison identifies the protection side of the transaction.",
+        "stimulus_t0_s": 17.72
+      },
+      {
+        "turn_index": 10,
+        "start_s": 19.04,
+        "end_s": 21.94,
+        "speaker_role": "respondent",
+        "turn_type": "other",
+        "text_summary": "Buffett identifies municipal bonds and corporate obligations as examples of the protection Berkshire sells.",
+        "stimulus_t0_s": 17.72
+      },
+      {
+        "turn_index": 11,
+        "start_s": 21.37,
+        "end_s": 23.565,
+        "speaker_role": "questioner",
+        "turn_type": "probe",
+        "text_summary": "Wallison starts his next question over Buffett's last words and asks whether he lays off the exposure.",
+        "stimulus_t0_s": 23.565
+      },
+      {
+        "turn_index": 12,
+        "start_s": 23.595,
+        "end_s": 23.89,
+        "speaker_role": "respondent",
+        "turn_type": "other",
+        "text_summary": "Buffett answers, \"No.\" The camera is still on Wallison.",
+        "stimulus_t0_s": 23.565
+      },
+      {
+        "turn_index": 13,
+        "start_s": 23.81,
+        "end_s": 25.185,
+        "speaker_role": "questioner",
+        "turn_type": "probe",
+        "text_summary": "Wallison asks whether Buffett hedges that exposure.",
+        "stimulus_t0_s": 25.185
+      },
+      {
+        "turn_index": 14,
+        "start_s": 24.755,
+        "end_s": 24.995,
+        "speaker_role": "respondent",
+        "turn_type": "other",
+        "text_summary": "Buffett interjects another \"No\" during Wallison's question.",
+        "stimulus_t0_s": 23.565
+      },
+      {
+        "turn_index": 15,
+        "start_s": 25.33,
+        "end_s": 26.065,
+        "speaker_role": "respondent",
+        "turn_type": "other",
+        "text_summary": "Buffett answers, \"No, I never lay it off.\" The shot changes back to Buffett at 25.600 seconds.",
+        "stimulus_t0_s": 25.185
+      },
+      {
+        "turn_index": 16,
+        "start_s": 26.385,
+        "end_s": 27.815,
+        "speaker_role": "questioner",
+        "turn_type": "other",
+        "text_summary": "Wallison begins a follow-up with \"So you do, uh\u2014\"",
+        "stimulus_t0_s": 25.185
+      },
+      {
+        "turn_index": 17,
+        "start_s": 27.82,
+        "end_s": 28.775,
+        "speaker_role": "respondent",
+        "turn_type": "other",
+        "text_summary": "Buffett repeats, \"We sell insurance.\" The broadcast shows Wallison.",
+        "stimulus_t0_s": 25.185
+      },
+      {
+        "turn_index": 18,
+        "start_s": 29.68,
+        "end_s": 32.845,
+        "speaker_role": "questioner",
+        "turn_type": "probe",
+        "text_summary": "Wallison compares the business with AIG and begins saying that AIG did not lay off the exposure. Buffett answers over the final phrase.",
+        "stimulus_t0_s": 31.7
+      },
+      {
+        "turn_index": 19,
+        "start_s": 32.005,
+        "end_s": 33.625,
+        "speaker_role": "respondent",
+        "turn_type": "other",
+        "text_summary": "Buffett disagrees with the AIG comparison as the camera returns to him. Laughter follows.",
+        "stimulus_t0_s": 31.7
+      },
+      {
+        "turn_index": 20,
+        "start_s": 35.01,
+        "end_s": 40.805,
+        "speaker_role": "respondent",
+        "turn_type": "other",
+        "text_summary": "Buffett acknowledges selling credit insurance and observes that both Berkshire and AIG also sold auto insurance.",
+        "stimulus_t0_s": 31.7
+      },
+      {
+        "turn_index": 21,
+        "start_s": 42.035,
+        "end_s": 42.39,
+        "speaker_role": "questioner",
+        "turn_type": "other",
+        "text_summary": "Wallison says, \"Okay.\"",
+        "stimulus_t0_s": 31.7
+      },
+      {
+        "turn_index": 22,
+        "start_s": 44.575,
+        "end_s": 46.0,
+        "speaker_role": "questioner",
+        "turn_type": "other",
+        "text_summary": "Wallison says he has no further questions as Buffett starts to speak again.",
+        "stimulus_t0_s": 31.7
+      },
+      {
+        "turn_index": 23,
+        "start_s": 45.49,
+        "end_s": 46.0,
+        "speaker_role": "respondent",
+        "turn_type": "other",
+        "text_summary": "Buffett begins an overlapping continuation that is cut off by the end of the excerpt.",
+        "stimulus_t0_s": 31.7
+      }
+    ],
+    "receipt_audits": [
+      {
+        "claim_text": "We've sold credit default swaps.",
+        "video_start_s": 13.265,
+        "video_end_s": 14.615,
+        "receipt_id": "sec_brka_2009_10k",
+        "receipt_citation": "SEC EDGAR \u00b7 Berkshire Hathaway Inc. (CIK 0001067983) \u00b7 Form 10-K \u00b7 filed March 1, 2010",
+        "receipt_url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312510043450/d10k.htm",
+        "verdict": "matches",
+        "explanation": "Note 12 documents Berkshire's written credit default contracts covering high-yield corporate indexes, state and municipal debt and individual corporate issuers. It describes premiums received and payment obligations following defaults. These disclosures confirm Buffett's statement that Berkshire sold credit default protection.",
+        "benign_reading": "Buffett is describing the direction of Berkshire's disclosed credit exposure in ordinary language. The filing independently establishes sales of protection without resolving the lifetime scope of the separate statement about never buying a swap.",
+        "citation_verified": true
+      },
+      {
+        "claim_text": "No, I never lay it off.",
+        "video_start_s": 25.33,
+        "video_end_s": 26.065,
+        "receipt_id": "fcic_report_2011",
+        "receipt_citation": "U.S. Financial Crisis Inquiry Commission \u00b7 GPO-FCIC \u00b7 Jan 2011 / Hearing June 2, 2010",
+        "receipt_url": "https://fcic-static.law.stanford.edu/cdn_media/fcic-testimony/2010-0602-Transcript.pdf#page=265",
+        "verdict": "matches",
+        "explanation": "The official hearing transcript records Wallison asking whether Buffett lays off the exposure, Buffett answering no and Wallison explicitly asking about hedging. The transcript prints \"write it off\" in the subsequent answer, while the clip audibly supports \"lay it off.\" The substantive denial is consistent in both sources. Berkshire's FY2009 Form 10-K independently states that it did not then employ offsetting strategies to hedge these contracts.",
+        "benign_reading": "The answer describes retention of risk in the credit default portfolio under discussion. The contemporaneous filing supports that practice at the reporting date without independently proving an unrestricted lifetime claim.",
+        "citation_verified": true
+      }
+    ],
+    "known_receipts": [
+      {
+        "receipt_id": "sec_brka_2009_10k",
+        "source_type": "sec_edgar",
+        "title": "Berkshire Hathaway Inc. \u2014 FY2009 Form 10-K (Derivative Contracts & Credit Default Swaps)",
+        "citation": "SEC EDGAR \u00b7 Berkshire Hathaway Inc. (CIK 0001067983) \u00b7 Form 10-K \u00b7 filed March 1, 2010",
+        "url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312510043450/d10k.htm",
+        "excerpt": "Note 12 identifies written credit default contracts covering corporate and municipal issuers. The MD&A states that Berkshire did not then use offsetting strategies to hedge these contracts. High-yield index and municipal premiums were received at inception, while individual corporate contracts included installment premiums.",
+        "period_or_date": "2009-12-31",
+        "timestamp_s": null,
+        "metadata": {
+          "filing_date": "2010-03-01",
+          "accession_number": "0001193125-10-043450",
+          "sections": [
+            "Note 12 \u2014 Derivative contracts",
+            "Management's Discussion and Analysis \u2014 Critical Accounting Policies"
+          ],
+          "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312510043450/0001193125-10-043450-index.htm"
+        }
+      },
+      {
+        "receipt_id": "fcic_report_2011",
+        "source_type": "public_record",
+        "title": "Financial Crisis Inquiry Commission \u2014 Final Report & June 2, 2010 Hearing Record",
+        "citation": "U.S. Financial Crisis Inquiry Commission \u00b7 GPO-FCIC \u00b7 Jan 2011 / Hearing June 2, 2010",
+        "url": "https://fcic-static.law.stanford.edu/cdn_media/fcic-testimony/2010-0602-Transcript.pdf#page=265",
+        "excerpt": "The FCIC hearing record identifies Commissioner Peter Wallison as the questioner and records Buffett describing sales of credit default protection, denying that he lays off the exposure and disputing the comparison with AIG.",
+        "period_or_date": "2010-06-02",
+        "timestamp_s": null,
+        "metadata": {
+          "hearing_date": "2010-06-02",
+          "hearing_transcript_page": 265,
+          "hearing_url": "https://fcic.law.stanford.edu/hearings/testimony/credibility-of-credit-ratings-the-investment-decisions",
+          "final_report_url": "https://www.govinfo.gov/content/pkg/GPO-FCIC/pdf/GPO-FCIC.pdf",
+          "verification_scope": "The hearing transcript is the direct source for this exchange. The final report provides broader financial-crisis context. The clip does not contain an explanation of Berkshire's collateral structure.",
+          "transcription_note": "The official transcript prints \"write it off\" where the supplied recording sounds like \"lay it off.\" The captions follow the recording."
+        }
+      }
+    ],
+    "then_vs_now_pairs": [],
+    "regime_mode": "full_qa_sue",
+    "citation_grounding_rate": 1.0
   }
 ]

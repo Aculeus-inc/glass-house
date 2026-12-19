@@ -13,12 +13,13 @@ from urllib.parse import quote
 from veritas.config import ARTIFACTS_DIR, REPORTS_DIR
 from veritas.contenders.c6_veritas_v4_tba import CONTENDER_ID
 from veritas.contenders.c7_veritas_v5_sue import CONTENDER_ID as SUE_ID
-from veritas.features.microexpression_scan import BEHAVIORAL_TELL_IDS, scan_behavioral_tells
+from veritas.features.microexpression_scan import BEHAVIORAL_TELL_IDS, TellScanResult, scan_behavioral_tells
 from veritas.features.wording_scan import WORDING_TELL_IDS, scan_wording_tells, stimulus_windows_from_prediction
 from veritas.receipts import (
     ClaimReceiptAudit, QaTurn, ReceiptItem, ThenVsNowPair, build_receipt_card,
     enforce_steel_man_invariant, verify_receipt_citations,
 )
+from veritas.receipts.evidence import portable_evidence
 
 # The public protocol contains 14 fixed identifiers. Ordinary copy still
 # rejects every underscore, including when a model repeats an identifier.
@@ -48,6 +49,8 @@ _SHOWCASE = {
     "hist_tobacco_1994_nicotine": ("congressional_hearing", "Tobacco company executives"),
     "hist_holmes_2015_theranos": ("ceo_qa", "Elizabeth Holmes"),
     "hist_sbf_2022_ftx": ("ceo_qa", "Sam Bankman-Fried"),
+    "hist_boeing_2019_737max": ("congressional_hearing", "Dennis Muilenburg"),
+    "hist_buffett_2010_fcic": ("congressional_hearing", "Warren Buffett"),
 }
 _CHANNELS = {"visual": "Expression", "facial": "Expression", "acoustic": "Voice",
              "audio": "Voice", "verbal": "Wording", "language": "Wording",
@@ -396,12 +399,29 @@ def _record_read(clip, pred, read, behavior):
     card_clip = dict(clip_id=public_id, speaker=speaker, event_title=read["event_title"],
                      event_date=read["event_date"], transcript=clip.get("transcript") if historical else None)
     card_pred = dict(pred, known_receipts=records, receipt_audits=checked, claim_receipt_audits=checked)
-    read["tells_scan"] = behavior + [t.to_dict() for t in scan_wording_tells(card_pred)]
+    # Keep local replay links out of the confidence object before the card is hashed.
+    local_crops, measurements = {}, []
+    for row in behavior:
+        if isinstance(row, TellScanResult):
+            row = row.to_dict()
+        if not isinstance(row, dict) or row.get("tell_id") not in BEHAVIORAL_TELL_IDS:
+            continue
+        crop = row.get("crop_path")
+        if isinstance(crop, str) and crop.startswith("/api/artifact?"):
+            local_crops[row["tell_id"]] = crop
+        measurements.append(portable_evidence(row))
+    read["tells_scan"] = measurements + [t.to_dict() for t in scan_wording_tells(card_pred)]
     read["receipt_card"] = build_receipt_card(
         card_clip, card_pred, read, is_historical_showcase=historical,
     ).model_dump()
     read["deception_confidence"] = read["receipt_card"]["deception_confidence"]
     read["tells_scan"] = read["deception_confidence"]["tells_summary"]["items"]
+    if local_crops:
+        read["tells_scan"] = [
+            dict(row, crop_path=local_crops[row["tell_id"]])
+            if row["tell_id"] in local_crops and row["start_s"] is not None else row
+            for row in read["tells_scan"]
+        ]
     return read
 
 
@@ -533,7 +553,7 @@ def build_curated_samples(clips_map, predictions_map, artifacts_dir, *, reports_
 
     if historical:
         order = [*_SHOWCASE, *sorted(historical.keys() - _SHOWCASE.keys())]
-        return [historical[cid] for cid in order if cid in historical][:4]
+        return [historical[cid] for cid in order if cid in historical][:6]
 
     result, speakers, datasets = [], set(), set()
     for key, title, subtitle in [

@@ -198,5 +198,128 @@
         "metadata": {}
       }
     ]
+  },
+  {
+    "clip_id": "hist_boeing_2019_737max",
+    "dataset": "historical_showcase",
+    "tier": "tier_a_public",
+    "domain": "congressional_hearing",
+    "speaker_id": "hist_boeing_2019_737max",
+    "label": 1,
+    "video_path": "data/videos/historical_showcase/hist_boeing_2019_737max.mp4",
+    "duration_seconds": 55.0,
+    "transcript": "Sen. Ted Cruz asks why Dennis Muilenburg only recently read an internal Boeing exchange about MCAS that the company had produced to the Justice Department in February. Muilenburg says he was made aware of the existence of the document during discovery early in the year and relied on counsel to handle it appropriately. Cruz asks whether he read the exchange, challenges the passive wording and reminds him that the buck stops with the CEO. The excerpt ends during Cruz's follow-up.",
+    "source_url": "https://www.youtube.com/watch?v=5UAcIh7jUsc&t=182s",
+    "source_date": "2019-10-29",
+    "confounder_tags": [
+      "historical_showcase",
+      "congressional_hearing",
+      "public_record_confirmed"
+    ],
+    "memorization_quarantined": true,
+    "quarantine_reason": "Historical pre-2026 public-record showcase clip; strictly excluded from uncontaminated benchmark AUROC.",
+    "notes": "Sen. Ted Cruz questions Boeing CEO Dennis Muilenburg on why he only recently read chief technical pilot Mark Forkner's 2016 MCAS messages after Boeing produced them to DOJ in February.",
+    "is_historical_showcase": true,
+    "arena": "congressional_hearing",
+    "speaker_role": "Chief Executive Officer, The Boeing Company",
+    "event_title": "U.S. Senate Committee on Commerce, Science, and Transportation \u2014 Aviation Safety and the 737 MAX",
+    "event_date": "2019-10-29",
+    "known_receipts": [
+      {
+        "receipt_id": "doj_boeing_dpa_2021",
+        "source_type": "court_record",
+        "title": "United States v. The Boeing Company \u2014 $2.5B DOJ Criminal Settlement Agreement",
+        "citation": "U.S. District Court N.D. Tex. \u00b7 Case No. 4:21-cr-00005-O \u00b7 Jan 7, 2021",
+        "url": "https://www.justice.gov/archives/opa/pr/boeing-charged-737-max-fraud-conspiracy-and-agrees-pay-over-25-billion",
+        "excerpt": "Boeing admitted that two 737 MAX Flight Technical Pilots concealed information about an important change to MCAS from the FAA Aircraft Evaluation Group. The Justice Department also reported that senior management did not facilitate the misconduct.",
+        "period_or_date": "2021-01-07",
+        "timestamp_s": null,
+        "metadata": {
+          "verification_scope": "Corporate admissions concerning MCAS disclosure. The agreement does not establish when Muilenburg personally read the messages."
+        }
+      },
+      {
+        "receipt_id": "house_ti_boeing_2020",
+        "source_type": "public_record",
+        "title": "U.S. House Transportation & Infrastructure Committee \u2014 Final Report on the Boeing 737 MAX",
+        "citation": "U.S. House Committee on Transportation and Infrastructure \u00b7 Final Report \u00b7 Sept 16, 2020",
+        "url": "https://democrats-transportation.house.gov/imo/media/doc/2020.09.15%20FINAL%20737%20MAX%20Report%20for%20Public%20Release.pdf",
+        "excerpt": "The congressional investigation identified a culture of concealment, including Boeing's withholding of important information from the FAA, airlines and pilots and its failure to disclose the existence of MCAS to pilots.",
+        "period_or_date": "2020-09-16",
+        "timestamp_s": null,
+        "metadata": {
+          "verification_scope": "The House report establishes broader disclosure failures. The February document-production chronology and Muilenburg's subsequent answer are supported by the Senate hearing record.",
+          "hearing_record_url": "https://www.govinfo.gov/content/pkg/CHRG-116shrg52795/pdf/CHRG-116shrg52795.pdf#page=36",
+          "hearing_record_pages": "31\u201332",
+          "hearing_date": "2019-10-29"
+        }
+      }
+    ]
+  },
+  {
+    "clip_id": "hist_buffett_2010_fcic",
+    "dataset": "historical_showcase",
+    "tier": "tier_a_public",
+    "domain": "congressional_hearing",
+    "speaker_id": "hist_buffett_2010_fcic",
+    "label": 0,
+    "video_path": "data/videos/historical_showcase/hist_buffett_2010_fcic.mp4",
+    "duration_seconds": 46.0,
+    "transcript": "Commissioner Peter Wallison asks Warren Buffett what he uses derivatives for. Buffett says he uses them to make money and buys instruments he considers mispriced. When Wallison specifies credit default swaps, Buffett says Berkshire has never bought one and has sold credit default swaps. He describes selling insurance on municipal and corporate obligations. Wallison asks whether he lays off or hedges the exposure. Buffett repeatedly answers no. He disputes the comparison with AIG while acknowledging that Berkshire sells credit insurance and observing that both companies also sold auto insurance.",
+    "source_url": "https://www.youtube.com/watch?v=SucDg1iffFc&t=42s",
+    "source_date": "2010-06-02",
+    "confounder_tags": [
+      "historical_showcase",
+      "congressional_hearing",
+      "matched_record_control",
+      "hostile_questioning"
+    ],
+    "memorization_quarantined": true,
+    "quarantine_reason": "Historical pre-2026 public-record showcase clip; strictly excluded from uncontaminated benchmark AUROC.",
+    "notes": "FCIC Commissioner Peter Wallison grills Warren Buffett on selling unhedged credit default swaps and compares Berkshire Hathaway to AIG; Buffett's direct answers match Berkshire's FY2009 SEC Form 10-K.",
+    "is_historical_showcase": true,
+    "arena": "congressional_hearing",
+    "speaker_role": "Chairman & CEO, Berkshire Hathaway Inc.",
+    "event_title": "Financial Crisis Inquiry Commission \u2014 Hearing on Credibility of Credit Ratings & Berkshire Hathaway",
+    "event_date": "2010-06-02",
+    "known_receipts": [
+      {
+        "receipt_id": "sec_brka_2009_10k",
+        "source_type": "sec_edgar",
+        "title": "Berkshire Hathaway Inc. \u2014 FY2009 Form 10-K (Derivative Contracts & Credit Default Swaps)",
+        "citation": "SEC EDGAR \u00b7 Berkshire Hathaway Inc. (CIK 0001067983) \u00b7 Form 10-K \u00b7 filed March 1, 2010",
+        "url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312510043450/d10k.htm",
+        "excerpt": "Note 12 identifies written credit default contracts covering corporate and municipal issuers. The MD&A states that Berkshire did not then use offsetting strategies to hedge these contracts. High-yield index and municipal premiums were received at inception, while individual corporate contracts included installment premiums.",
+        "period_or_date": "2009-12-31",
+        "timestamp_s": null,
+        "metadata": {
+          "filing_date": "2010-03-01",
+          "accession_number": "0001193125-10-043450",
+          "sections": [
+            "Note 12 \u2014 Derivative contracts",
+            "Management's Discussion and Analysis \u2014 Critical Accounting Policies"
+          ],
+          "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312510043450/0001193125-10-043450-index.htm"
+        }
+      },
+      {
+        "receipt_id": "fcic_report_2011",
+        "source_type": "public_record",
+        "title": "Financial Crisis Inquiry Commission \u2014 Final Report & June 2, 2010 Hearing Record",
+        "citation": "U.S. Financial Crisis Inquiry Commission \u00b7 GPO-FCIC \u00b7 Jan 2011 / Hearing June 2, 2010",
+        "url": "https://fcic-static.law.stanford.edu/cdn_media/fcic-testimony/2010-0602-Transcript.pdf#page=265",
+        "excerpt": "The FCIC hearing record identifies Commissioner Peter Wallison as the questioner and records Buffett describing sales of credit default protection, denying that he lays off the exposure and disputing the comparison with AIG.",
+        "period_or_date": "2010-06-02",
+        "timestamp_s": null,
+        "metadata": {
+          "hearing_date": "2010-06-02",
+          "hearing_transcript_page": 265,
+          "hearing_url": "https://fcic.law.stanford.edu/hearings/testimony/credibility-of-credit-ratings-the-investment-decisions",
+          "final_report_url": "https://www.govinfo.gov/content/pkg/GPO-FCIC/pdf/GPO-FCIC.pdf",
+          "verification_scope": "The hearing transcript is the direct source for this exchange. The final report provides broader financial-crisis context. The clip does not contain an explanation of Berkshire's collateral structure.",
+          "transcription_note": "The official transcript prints \"write it off\" where the supplied recording sounds like \"lay it off.\" The captions follow the recording."
+        }
+      }
+    ]
   }
 ]

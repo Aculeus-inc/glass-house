@@ -33,6 +33,8 @@ from veritas.eval.datasets import load_all_manifests
 from veritas.receipts import ReceiptCard, render_receipt_card_png
 from veritas.receipts.congress import fetch_congress_receipts, fetch_fec_receipts
 from veritas.receipts.edgar import fetch_sec_receipts
+from veritas.receipts.evidence import evidence_download
+from veritas.receipts.federal_register import fetch_federal_register_receipts
 from veritas.receipts.usaspending import fetch_agency_budget_receipts, fetch_award_receipts
 from veritas.schemas import ClipRecord
 from veritas.workbench.consumer import build_curated_samples, sample_id, translate_prediction_to_consumer_read
@@ -43,6 +45,7 @@ AUTH_ERRORS = (ValueError, KeyError, TypeError, OSError, httpx.HTTPError, jwt.Py
 SHOWCASE_REPORT = "c7_glasshouse_historical_showcase"
 RECORD_SOURCES = {
     "sec_edgar": fetch_sec_receipts,
+    "federal_register": fetch_federal_register_receipts,
     "usaspending_awards": fetch_award_receipts,
     "usaspending_agency": fetch_agency_budget_receipts,
     "congress": fetch_congress_receipts,
@@ -644,6 +647,11 @@ def create_app(
             "reference_clips": reference_clips,
             "local_telemetry": telemetry,
         }
+
+    @app.get("/api/clips/{clip_id}/evidence.json")
+    def evidence(clip_id: str, request: Request) -> JSONResponse:
+        detail = get_clip_detail(clip_id, request, contender_id=None)
+        return evidence_download(clip_id, detail)
 
     @app.get("/api/clips/{clip_id}/receipt-card")
     def receipt_card(clip_id: str, request: Request) -> ReceiptCard:

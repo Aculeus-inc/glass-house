@@ -456,7 +456,141 @@
         "title": "NVIDIA CORP \u00b7 Form 10-Q",
         "citation": "SEC EDGAR \u00b7 NVIDIA CORP \u00b7 Form 10-Q \u00b7 filed 2026-12-09 \u00b7 0001045810-26-000101",
         "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm",
-        "excerpt": "NVIDIA CORP filed Form 10-Q on 2026-12-09. Report date 2026-10-25. 10-Q Revenues (2026-01-26 to 2026-10-25) USD 293681000000. Revenues (2026-07-27 to 2026-10-25) USD 115844000000. NetIncomeLoss (2026-01-26 to 2026-10-25) USD 183297000000. NetIncomeLoss (2026-07-27 to 2026-10-25) USD 65287000000."
+        "excerpt": "NVIDIA CORP filed Form 10-Q on 2026-12-09. Report date 2026-10-25. 10-Q Revenue $293.7B (2026-01-26 to 2026-10-25). Revenue $115.8B (2026-07-27 to 2026-10-25). Net income $183.3B (2026-01-26 to 2026-10-25). Net income $65.29B (2026-07-27 to 2026-10-25). Operating income $194.8B (2026-01-26 to 2026-10-25). Operating income $77.52B (2026-07-27 to 2026-10-25). Gross profit $220.0B (2026-01-26 to 2026-10-25). Gross profit $86.68B (2026-07-27 to 2026-10-25). Operating cash flow $122.7B (2026-01-26 to 2026-10-25). Diluted EPS $7.55 (2026-01-26 to 2026-10-25). Diluted EPS $2.70 (2026-07-27 to 2026-10-25). Cash and cash equivalents $29.09B (2026-10-25). Filing \u00b7 Quantitative and Qualitative Disclosures About Market Risk",
+        "period_or_date": "2026-10-25",
+        "timestamp_s": null,
+        "metadata": {
+          "cik": 1045810,
+          "accession": "0001045810-26-000101",
+          "form": "10-Q",
+          "filing_date": "2026-12-09",
+          "report_date": "2026-10-25",
+          "xbrl_facts": [
+            {
+              "concept": "Revenues",
+              "start": "2026-01-26",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "293681000000"
+            },
+            {
+              "concept": "Revenues",
+              "start": "2026-07-27",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "115844000000"
+            },
+            {
+              "concept": "NetIncomeLoss",
+              "start": "2026-01-26",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "183297000000"
+            },
+            {
+              "concept": "NetIncomeLoss",
+              "start": "2026-07-27",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "65287000000"
+            },
+            {
+              "concept": "OperatingIncomeLoss",
+              "start": "2026-01-26",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "194791000000"
+            },
+            {
+              "concept": "OperatingIncomeLoss",
+              "start": "2026-07-27",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "77520000000"
+            },
+            {
+              "concept": "GrossProfit",
+              "start": "2026-01-26",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "219976000000"
+            },
+            {
+              "concept": "GrossProfit",
+              "start": "2026-07-27",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "86676000000"
+            },
+            {
+              "concept": "NetCashProvidedByUsedInOperatingActivities",
+              "start": "2026-01-26",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "122675000000"
+            },
+            {
+              "concept": "EarningsPerShareDiluted",
+              "start": "2026-01-26",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD/shares",
+              "value": "7.55"
+            },
+            {
+              "concept": "EarningsPerShareDiluted",
+              "start": "2026-07-27",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD/shares",
+              "value": "2.7"
+            },
+            {
+              "concept": "CashAndCashEquivalentsAtCarryingValue",
+              "start": null,
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "29089000000"
+            }
+          ],
+          "earnings_snippets": [
+            "Quantitative and Qualitative Disclosures About Market Risk"
+          ]
+        }
+      },
+      {
+        "receipt_id": "sec_1045810_000104581026000090",
+        "source_type": "sec_edgar",
+        "title": "NVIDIA CORP \u00b7 Form 8-K",
+        "citation": "SEC EDGAR \u00b7 NVIDIA CORP \u00b7 Form 8-K \u00b7 filed 2026-11-23 \u00b7 0001045810-26-000090",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/nvda-20261122.htm",
+        "excerpt": "NVIDIA CORP filed Form 8-K on 2026-11-23. Report date 2026-11-22. 8-K Earnings release \u00b7 Huang has been the target of a foreign intelligence effort, the Board formed a committee comprised solely of independent directors to investigate, and the committee retained independent counsel to assist it in that investigation. Huang\u2019s reinstatement poses no national security risk. The Board also recently formed a National Security and Export Control Committee comprised solely of independent directors to oversee trade compliance and national security risks.",
+        "period_or_date": "2026-11-22",
+        "timestamp_s": null,
+        "metadata": {
+          "cik": 1045810,
+          "accession": "0001045810-26-000090",
+          "form": "8-K",
+          "filing_date": "2026-11-23",
+          "report_date": "2026-11-22",
+          "xbrl_facts": [],
+          "earnings_snippets": [
+            "Huang has been the target of a foreign intelligence effort, the Board formed a committee comprised solely of independent directors to investigate, and the committee retained independent counsel to assist it in that investigation.",
+            "Huang\u2019s reinstatement poses no national security risk.",
+            "The Board also recently formed a National Security and Export Control Committee comprised solely of independent directors to oversee trade compliance and national security risks."
+          ],
+          "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/nov23pressrelease.htm"
+        }
       }
     ]
   },
@@ -532,12 +666,155 @@
     "ground_truth_rationale": "Direct verifiable accounting explanation: Khosrowshahi addresses the revenue gap head-on, explaining gross bookings rose 22% while GAAP revenue rose 14% due to a UK revenue-recognition accounting change, consistent with Uber's live 2026 SEC Form 10-Q.",
     "known_receipts": [
       {
-        "receipt_id": "sec_1543151_000154315126000041",
+        "receipt_id": "sec_1543151_000154315126000032",
         "source_type": "sec_edgar",
         "title": "Uber Technologies, Inc \u00b7 Form 10-Q",
-        "citation": "SEC EDGAR \u00b7 Uber Technologies, Inc \u00b7 Form 10-Q \u00b7 filed 2026-11-04 \u00b7 0001543151-26-000041",
-        "url": "https://www.sec.gov/Archives/edgar/data/1543151/000154315126000041/uber-20260930.htm",
-        "excerpt": "Uber Technologies, Inc filed Form 10-Q on 2026-11-04. Report date 2026-09-30. 10-Q Revenues (2026-01-01 to 2026-09-30) USD 42160000000. Revenues (2026-07-01 to 2026-09-30) USD 14766000000. NetIncomeLoss (2026-01-01 to 2026-09-30) USD 3169000000. NetIncomeLoss (2026-07-01 to 2026-09-30) USD 512000000."
+        "citation": "SEC EDGAR \u00b7 Uber Technologies, Inc \u00b7 Form 10-Q \u00b7 filed 2026-08-05 \u00b7 0001543151-26-000032",
+        "url": "https://www.sec.gov/Archives/edgar/data/1543151/000154315126000032/uber-20260630.htm",
+        "excerpt": "Uber Technologies, Inc filed Form 10-Q on 2026-08-05. Report date 2026-06-30. 10-Q Revenue $27.39B (2026-01-01 to 2026-06-30). Revenue $14.19B (2026-04-01 to 2026-06-30). Net income $2.66B (2026-01-01 to 2026-06-30). Net income $2.39B (2026-04-01 to 2026-06-30). Operating income $3.81B (2026-01-01 to 2026-06-30). Operating income $1.89B (2026-04-01 to 2026-06-30). Operating cash flow $5.21B (2026-01-01 to 2026-06-30). CapEx $135.0M (2026-01-01 to 2026-06-30). Diluted EPS $1.29 (2026-01-01 to 2026-06-30). Diluted EPS $1.17 (2026-04-01 to 2026-06-30). Cash and cash equivalents $4.87B (2026-06-30). Calculated FCF $5.08B (2026-01-01 to 2026-06-30). Filing \u00b7 In some cases, you can identify forward-looking statements because they contain words such as \u201canticipate,\u201d \u201cbelieve,\u201d \u201ccontemplate,\u201d \u201ccontinue,\u201d \u201ccould,\u201d \u201cestimate,\u201d \u201cexpect,\u201d \u201cgoal,\u201d \u201chope,\u201d \u201cintend,\u201d \u201cmay,\u201d \u201cmight,\u201d \u201cobjective,\u201d \u201congoing,\u201d \u201cplan,\u201d \u201cpotential,\u201d \u201cpredict,\u201d \u201cproject,\u201d \u201cshould,\u201d \u201ctarget,\u201d \u201cwill,\u201d or \u201cwould\u201d or the negative of these words or other similar terms or expressions. \u2022our expectations regarding financial performance, including but not limited to revenue, achieving or maintaining profitability, ability to generate or maintain positive Free Cash Flow, expenses, and other results of operations; Quantitative and Qualitative Disclosures About Market Risk",
+        "period_or_date": "2026-06-30",
+        "timestamp_s": null,
+        "metadata": {
+          "cik": 1543151,
+          "accession": "0001543151-26-000032",
+          "form": "10-Q",
+          "filing_date": "2026-08-05",
+          "report_date": "2026-06-30",
+          "xbrl_facts": [
+            {
+              "concept": "Revenues",
+              "start": "2026-01-01",
+              "end": "2026-06-30",
+              "filed": "2026-08-05",
+              "unit": "USD",
+              "value": "27394000000"
+            },
+            {
+              "concept": "Revenues",
+              "start": "2026-04-01",
+              "end": "2026-06-30",
+              "filed": "2026-08-05",
+              "unit": "USD",
+              "value": "14191000000"
+            },
+            {
+              "concept": "NetIncomeLoss",
+              "start": "2026-01-01",
+              "end": "2026-06-30",
+              "filed": "2026-08-05",
+              "unit": "USD",
+              "value": "2657000000"
+            },
+            {
+              "concept": "NetIncomeLoss",
+              "start": "2026-04-01",
+              "end": "2026-06-30",
+              "filed": "2026-08-05",
+              "unit": "USD",
+              "value": "2394000000"
+            },
+            {
+              "concept": "OperatingIncomeLoss",
+              "start": "2026-01-01",
+              "end": "2026-06-30",
+              "filed": "2026-08-05",
+              "unit": "USD",
+              "value": "3813000000"
+            },
+            {
+              "concept": "OperatingIncomeLoss",
+              "start": "2026-04-01",
+              "end": "2026-06-30",
+              "filed": "2026-08-05",
+              "unit": "USD",
+              "value": "1890000000"
+            },
+            {
+              "concept": "NetCashProvidedByUsedInOperatingActivities",
+              "start": "2026-01-01",
+              "end": "2026-06-30",
+              "filed": "2026-08-05",
+              "unit": "USD",
+              "value": "5213000000"
+            },
+            {
+              "concept": "PaymentsToAcquirePropertyPlantAndEquipment",
+              "start": "2026-01-01",
+              "end": "2026-06-30",
+              "filed": "2026-08-05",
+              "unit": "USD",
+              "value": "135000000"
+            },
+            {
+              "concept": "EarningsPerShareDiluted",
+              "start": "2026-01-01",
+              "end": "2026-06-30",
+              "filed": "2026-08-05",
+              "unit": "USD/shares",
+              "value": "1.29"
+            },
+            {
+              "concept": "EarningsPerShareDiluted",
+              "start": "2026-04-01",
+              "end": "2026-06-30",
+              "filed": "2026-08-05",
+              "unit": "USD/shares",
+              "value": "1.17"
+            },
+            {
+              "concept": "CashAndCashEquivalentsAtCarryingValue",
+              "start": null,
+              "end": "2026-06-30",
+              "filed": "2026-08-05",
+              "unit": "USD",
+              "value": "4870000000"
+            },
+            {
+              "concept": "FreeCashFlow",
+              "start": "2026-01-01",
+              "end": "2026-06-30",
+              "filed": "2026-08-05",
+              "unit": "USD",
+              "value": "5078000000",
+              "derived_from": [
+                "NetCashProvidedByUsedInOperatingActivities",
+                "PaymentsToAcquirePropertyPlantAndEquipment"
+              ]
+            }
+          ],
+          "earnings_snippets": [
+            "In some cases, you can identify forward-looking statements because they contain words such as \u201canticipate,\u201d \u201cbelieve,\u201d \u201ccontemplate,\u201d \u201ccontinue,\u201d \u201ccould,\u201d \u201cestimate,\u201d \u201cexpect,\u201d \u201cgoal,\u201d \u201chope,\u201d \u201cintend,\u201d \u201cmay,\u201d \u201cmight,\u201d \u201cobjective,\u201d \u201congoing,\u201d \u201cplan,\u201d \u201cpotential,\u201d \u201cpredict,\u201d \u201cproject,\u201d \u201cshould,\u201d \u201ctarget,\u201d \u201cwill,\u201d or \u201cwould\u201d or the negative of these words or other similar terms or expressions.",
+            "\u2022our expectations regarding financial performance, including but not limited to revenue, achieving or maintaining profitability, ability to generate or maintain positive Free Cash Flow, expenses, and other results of operations;",
+            "Quantitative and Qualitative Disclosures About Market Risk"
+          ]
+        }
+      },
+      {
+        "receipt_id": "sec_1543151_000154315126000027",
+        "source_type": "sec_edgar",
+        "title": "Uber Technologies, Inc \u00b7 Form 8-K",
+        "citation": "SEC EDGAR \u00b7 Uber Technologies, Inc \u00b7 Form 8-K \u00b7 filed 2026-08-05 \u00b7 0001543151-26-000027",
+        "url": "https://www.sec.gov/Archives/edgar/data/1543151/000154315126000027/uber-20260805.htm",
+        "excerpt": "Uber Technologies, Inc filed Form 8-K on 2026-08-05. Report date 2026-08-05. 8-K Earnings release \u00b7 \u201cGross Bookings grew 22%, Non-GAAP EPS grew 35%, and trailing twelve-month free cash flow exceeded $10 billion for the first time in Uber\u2019s history\u2014giving us the flexibility to both invest for the future and pursue strategic opportunities, while continuing to reduce our share count.\u201d \u2022Net cash provided by operating activities was $2.9 billion and free cash flow, defined as net cash flows from operating activities less capital expenditures, was $2.8 billion. GAAP Income from operations of $1.9 billion; Non-GAAP Operating Income of $2.1 billion, up 40% year-over-year GAAP Diluted EPS of $1.17; Non-GAAP EPS of $0.81, up 35% year-over-year For additional information on other potential risks and uncertainties that could cause actual results to differ from the results predicted, please see our annual report on Form 10-K for the year ended December 31, 2025 and subsequent quarterly reports and other filings filed with the Securities and Exchange Commission from time to time. This press release contains forward-looking statements regarding our future business expectations which involve risks and uncertainties.",
+        "period_or_date": "2026-08-05",
+        "timestamp_s": null,
+        "metadata": {
+          "cik": 1543151,
+          "accession": "0001543151-26-000027",
+          "form": "8-K",
+          "filing_date": "2026-08-05",
+          "report_date": "2026-08-05",
+          "xbrl_facts": [],
+          "earnings_snippets": [
+            "\u201cGross Bookings grew 22%, Non-GAAP EPS grew 35%, and trailing twelve-month free cash flow exceeded $10 billion for the first time in Uber\u2019s history\u2014giving us the flexibility to both invest for the future and pursue strategic opportunities, while continuing to reduce our share count.\u201d",
+            "\u2022Net cash provided by operating activities was $2.9 billion and free cash flow, defined as net cash flows from operating activities less capital expenditures, was $2.8 billion.",
+            "GAAP Income from operations of $1.9 billion; Non-GAAP Operating Income of $2.1 billion, up 40% year-over-year",
+            "GAAP Diluted EPS of $1.17; Non-GAAP EPS of $0.81, up 35% year-over-year",
+            "For additional information on other potential risks and uncertainties that could cause actual results to differ from the results predicted, please see our annual report on Form 10-K for the year ended December 31, 2025 and subsequent quarterly reports and other filings filed with the Securities and Exchange Commission from time to time.",
+            "This press release contains forward-looking statements regarding our future business expectations which involve risks and uncertainties."
+          ],
+          "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1543151/000154315126000027/uberq226earningspressrelea.htm"
+        }
       }
     ]
   },
@@ -569,7 +846,145 @@
         "title": "Uber Technologies, Inc \u00b7 Form 10-Q",
         "citation": "SEC EDGAR \u00b7 Uber Technologies, Inc \u00b7 Form 10-Q \u00b7 filed 2026-11-04 \u00b7 0001543151-26-000041",
         "url": "https://www.sec.gov/Archives/edgar/data/1543151/000154315126000041/uber-20260930.htm",
-        "excerpt": "Uber Technologies, Inc filed Form 10-Q on 2026-11-04. Report date 2026-09-30. 10-Q Revenues (2026-01-01 to 2026-09-30) USD 42160000000. Revenues (2026-07-01 to 2026-09-30) USD 14766000000. NetIncomeLoss (2026-01-01 to 2026-09-30) USD 3169000000. NetIncomeLoss (2026-07-01 to 2026-09-30) USD 512000000."
+        "excerpt": "Uber Technologies, Inc filed Form 10-Q on 2026-11-04. Report date 2026-09-30. 10-Q Revenue $42.16B (2026-01-01 to 2026-09-30). Revenue $14.77B (2026-07-01 to 2026-09-30). Net income $3.17B (2026-01-01 to 2026-09-30). Net income $512.0M (2026-07-01 to 2026-09-30). Operating income $5.26B (2026-01-01 to 2026-09-30). Operating income $1.45B (2026-07-01 to 2026-09-30). Operating cash flow $7.85B (2026-01-01 to 2026-09-30). CapEx $239.0M (2026-01-01 to 2026-09-30). Diluted EPS $1.54 (2026-01-01 to 2026-09-30). Diluted EPS $0.25 (2026-07-01 to 2026-09-30). Cash and cash equivalents $9.56B (2026-09-30). Calculated FCF $7.61B (2026-01-01 to 2026-09-30).",
+        "period_or_date": "2026-09-30",
+        "timestamp_s": null,
+        "metadata": {
+          "cik": 1543151,
+          "accession": "0001543151-26-000041",
+          "form": "10-Q",
+          "filing_date": "2026-11-04",
+          "report_date": "2026-09-30",
+          "xbrl_facts": [
+            {
+              "concept": "Revenues",
+              "start": "2026-01-01",
+              "end": "2026-09-30",
+              "filed": "2026-11-04",
+              "unit": "USD",
+              "value": "42160000000"
+            },
+            {
+              "concept": "Revenues",
+              "start": "2026-07-01",
+              "end": "2026-09-30",
+              "filed": "2026-11-04",
+              "unit": "USD",
+              "value": "14766000000"
+            },
+            {
+              "concept": "NetIncomeLoss",
+              "start": "2026-01-01",
+              "end": "2026-09-30",
+              "filed": "2026-11-04",
+              "unit": "USD",
+              "value": "3169000000"
+            },
+            {
+              "concept": "NetIncomeLoss",
+              "start": "2026-07-01",
+              "end": "2026-09-30",
+              "filed": "2026-11-04",
+              "unit": "USD",
+              "value": "512000000"
+            },
+            {
+              "concept": "OperatingIncomeLoss",
+              "start": "2026-01-01",
+              "end": "2026-09-30",
+              "filed": "2026-11-04",
+              "unit": "USD",
+              "value": "5260000000"
+            },
+            {
+              "concept": "OperatingIncomeLoss",
+              "start": "2026-07-01",
+              "end": "2026-09-30",
+              "filed": "2026-11-04",
+              "unit": "USD",
+              "value": "1447000000"
+            },
+            {
+              "concept": "NetCashProvidedByUsedInOperatingActivities",
+              "start": "2026-01-01",
+              "end": "2026-09-30",
+              "filed": "2026-11-04",
+              "unit": "USD",
+              "value": "7852000000"
+            },
+            {
+              "concept": "PaymentsToAcquirePropertyPlantAndEquipment",
+              "start": "2026-01-01",
+              "end": "2026-09-30",
+              "filed": "2026-11-04",
+              "unit": "USD",
+              "value": "239000000"
+            },
+            {
+              "concept": "EarningsPerShareDiluted",
+              "start": "2026-01-01",
+              "end": "2026-09-30",
+              "filed": "2026-11-04",
+              "unit": "USD/shares",
+              "value": "1.54"
+            },
+            {
+              "concept": "EarningsPerShareDiluted",
+              "start": "2026-07-01",
+              "end": "2026-09-30",
+              "filed": "2026-11-04",
+              "unit": "USD/shares",
+              "value": "0.25"
+            },
+            {
+              "concept": "CashAndCashEquivalentsAtCarryingValue",
+              "start": null,
+              "end": "2026-09-30",
+              "filed": "2026-11-04",
+              "unit": "USD",
+              "value": "9558000000"
+            },
+            {
+              "concept": "FreeCashFlow",
+              "start": "2026-01-01",
+              "end": "2026-09-30",
+              "filed": "2026-11-04",
+              "unit": "USD",
+              "value": "7613000000",
+              "derived_from": [
+                "NetCashProvidedByUsedInOperatingActivities",
+                "PaymentsToAcquirePropertyPlantAndEquipment"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "receipt_id": "sec_1543151_000154315126000039",
+        "source_type": "sec_edgar",
+        "title": "Uber Technologies, Inc \u00b7 Form 8-K",
+        "citation": "SEC EDGAR \u00b7 Uber Technologies, Inc \u00b7 Form 8-K \u00b7 filed 2026-11-04 \u00b7 0001543151-26-000039",
+        "url": "https://www.sec.gov/Archives/edgar/data/1543151/000154315126000039/uber-20261104.htm",
+        "excerpt": "Uber Technologies, Inc filed Form 8-K on 2026-11-04. Report date 2026-11-04. 8-K Earnings release \u00b7 Our focus on autonomous is now on commercial execution, with approximately 700 fully driverless vehicles expected on Uber by year-end and over 2,000 in 2027.\u201d \u201cOur Q4 outlook reinforces our confidence in the durability of our financial model as we enter 2027. GAAP Income from operations of $1.4 billion; Non-GAAP Operating Income of $2.3 billion, up 38% year-over-year GAAP Diluted EPS of $0.25; Non-GAAP EPS of $0.88, up 35% year-over-year For additional information on other potential risks and uncertainties that could cause actual results to differ from the results predicted, please see our annual report on Form 10-K for the year ended December 31, 2025 and subsequent quarterly reports and other filings filed with the Securities and Exchange Commission from time to time. This press release contains forward-looking statements regarding our future business expectations which involve risks and uncertainties.",
+        "period_or_date": "2026-11-04",
+        "timestamp_s": null,
+        "metadata": {
+          "cik": 1543151,
+          "accession": "0001543151-26-000039",
+          "form": "8-K",
+          "filing_date": "2026-11-04",
+          "report_date": "2026-11-04",
+          "xbrl_facts": [],
+          "earnings_snippets": [
+            "Our focus on autonomous is now on commercial execution, with approximately 700 fully driverless vehicles expected on Uber by year-end and over 2,000 in 2027.\u201d",
+            "\u201cOur Q4 outlook reinforces our confidence in the durability of our financial model as we enter 2027.",
+            "GAAP Income from operations of $1.4 billion; Non-GAAP Operating Income of $2.3 billion, up 38% year-over-year",
+            "GAAP Diluted EPS of $0.25; Non-GAAP EPS of $0.88, up 35% year-over-year",
+            "For additional information on other potential risks and uncertainties that could cause actual results to differ from the results predicted, please see our annual report on Form 10-K for the year ended December 31, 2025 and subsequent quarterly reports and other filings filed with the Securities and Exchange Commission from time to time.",
+            "This press release contains forward-looking statements regarding our future business expectations which involve risks and uncertainties."
+          ],
+          "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1543151/000154315126000039/uberq326earningspressrelea.htm"
+        }
       }
     ]
   },
@@ -601,7 +1016,161 @@
         "title": "BOEING CO \u00b7 Form 10-Q",
         "citation": "SEC EDGAR \u00b7 BOEING CO \u00b7 Form 10-Q \u00b7 filed 2026-10-27 \u00b7 0001628280-26-067508",
         "url": "https://www.sec.gov/Archives/edgar/data/12927/000162828026067508/ba-20260930.htm",
-        "excerpt": "BOEING CO filed Form 10-Q on 2026-10-27. Report date 2026-09-30. 10-Q Revenues (2026-01-01 to 2026-09-30) USD 70965000000. Revenues (2026-07-01 to 2026-09-30) USD 24188000000. NetIncomeLoss (2026-01-01 to 2026-09-30) USD -564000000. NetIncomeLoss (2026-07-01 to 2026-09-30) USD -116000000."
+        "excerpt": "BOEING CO filed Form 10-Q on 2026-10-27. Report date 2026-09-30. 10-Q Revenue $70.96B (2026-01-01 to 2026-09-30). Revenue $24.19B (2026-07-01 to 2026-09-30). Net income -$564.0M (2026-01-01 to 2026-09-30). Net income -$116.0M (2026-07-01 to 2026-09-30). Operating income $958.0M (2026-01-01 to 2026-09-30). Operating income $354.0M (2026-07-01 to 2026-09-30). Gross profit $7.13B (2026-01-01 to 2026-09-30). Gross profit $2.17B (2026-07-01 to 2026-09-30). Operating cash flow $2.68B (2026-01-01 to 2026-09-30). CapEx $3.04B (2026-01-01 to 2026-09-30). Diluted EPS -$1.04 (2026-01-01 to 2026-09-30). Diluted EPS -$0.26 (2026-07-01 to 2026-09-30). Cash and cash equivalents $9.50B (2026-09-30). Calculated FCF -$359.0M (2026-01-01 to 2026-09-30).",
+        "period_or_date": "2026-09-30",
+        "timestamp_s": null,
+        "metadata": {
+          "cik": 12927,
+          "accession": "0001628280-26-067508",
+          "form": "10-Q",
+          "filing_date": "2026-10-27",
+          "report_date": "2026-09-30",
+          "xbrl_facts": [
+            {
+              "concept": "Revenues",
+              "start": "2026-01-01",
+              "end": "2026-09-30",
+              "filed": "2026-10-27",
+              "unit": "USD",
+              "value": "70965000000"
+            },
+            {
+              "concept": "Revenues",
+              "start": "2026-07-01",
+              "end": "2026-09-30",
+              "filed": "2026-10-27",
+              "unit": "USD",
+              "value": "24188000000"
+            },
+            {
+              "concept": "NetIncomeLoss",
+              "start": "2026-01-01",
+              "end": "2026-09-30",
+              "filed": "2026-10-27",
+              "unit": "USD",
+              "value": "-564000000"
+            },
+            {
+              "concept": "NetIncomeLoss",
+              "start": "2026-07-01",
+              "end": "2026-09-30",
+              "filed": "2026-10-27",
+              "unit": "USD",
+              "value": "-116000000"
+            },
+            {
+              "concept": "OperatingIncomeLoss",
+              "start": "2026-01-01",
+              "end": "2026-09-30",
+              "filed": "2026-10-27",
+              "unit": "USD",
+              "value": "958000000"
+            },
+            {
+              "concept": "OperatingIncomeLoss",
+              "start": "2026-07-01",
+              "end": "2026-09-30",
+              "filed": "2026-10-27",
+              "unit": "USD",
+              "value": "354000000"
+            },
+            {
+              "concept": "GrossProfit",
+              "start": "2026-01-01",
+              "end": "2026-09-30",
+              "filed": "2026-10-27",
+              "unit": "USD",
+              "value": "7127000000"
+            },
+            {
+              "concept": "GrossProfit",
+              "start": "2026-07-01",
+              "end": "2026-09-30",
+              "filed": "2026-10-27",
+              "unit": "USD",
+              "value": "2167000000"
+            },
+            {
+              "concept": "NetCashProvidedByUsedInOperatingActivities",
+              "start": "2026-01-01",
+              "end": "2026-09-30",
+              "filed": "2026-10-27",
+              "unit": "USD",
+              "value": "2681000000"
+            },
+            {
+              "concept": "PaymentsToAcquirePropertyPlantAndEquipment",
+              "start": "2026-01-01",
+              "end": "2026-09-30",
+              "filed": "2026-10-27",
+              "unit": "USD",
+              "value": "3040000000"
+            },
+            {
+              "concept": "EarningsPerShareDiluted",
+              "start": "2026-01-01",
+              "end": "2026-09-30",
+              "filed": "2026-10-27",
+              "unit": "USD/shares",
+              "value": "-1.04"
+            },
+            {
+              "concept": "EarningsPerShareDiluted",
+              "start": "2026-07-01",
+              "end": "2026-09-30",
+              "filed": "2026-10-27",
+              "unit": "USD/shares",
+              "value": "-0.26"
+            },
+            {
+              "concept": "CashAndCashEquivalentsAtCarryingValue",
+              "start": null,
+              "end": "2026-09-30",
+              "filed": "2026-10-27",
+              "unit": "USD",
+              "value": "9498000000"
+            },
+            {
+              "concept": "FreeCashFlow",
+              "start": "2026-01-01",
+              "end": "2026-09-30",
+              "filed": "2026-10-27",
+              "unit": "USD",
+              "value": "-359000000",
+              "derived_from": [
+                "NetCashProvidedByUsedInOperatingActivities",
+                "PaymentsToAcquirePropertyPlantAndEquipment"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "receipt_id": "sec_12927_000162828026067411",
+        "source_type": "sec_edgar",
+        "title": "BOEING CO \u00b7 Form 8-K",
+        "citation": "SEC EDGAR \u00b7 BOEING CO \u00b7 Form 8-K \u00b7 filed 2026-10-27 \u00b7 0001628280-26-067411",
+        "url": "https://www.sec.gov/Archives/edgar/data/12927/000162828026067411/ba-20261027.htm",
+        "excerpt": "BOEING CO filed Form 8-K on 2026-10-27. Report date 2026-10-27. 8-K Exhibit 99.1 \u00b7 \u2022Operating cash flow of $1.5 billion and free cash flow (non-GAAP)* of $0.5 billion Operating cash flow in the quarter was $1.5 billion and free cash flow (non-GAAP)* was $0.5 billion. \u2022Total company backlog grew to a record $745 billion, including over 6,300 commercial airplanes Operating margins 1.5 % (20.5) % 22.0 Pts 1.3 % (6.9) % 8.2 Pts Operating cash flow was $1.5 billion in the quarter reflecting working capital timing partially offset by Department of Justice settlement payments of approximately $0.7 billion. Management uses free cash flow as a measure to assess both business performance and overall liquidity.",
+        "period_or_date": "2026-10-27",
+        "timestamp_s": null,
+        "metadata": {
+          "cik": 12927,
+          "accession": "0001628280-26-067411",
+          "form": "8-K",
+          "filing_date": "2026-10-27",
+          "report_date": "2026-10-27",
+          "xbrl_facts": [],
+          "earnings_snippets": [
+            "\u2022Operating cash flow of $1.5 billion and free cash flow (non-GAAP)* of $0.5 billion",
+            "Operating cash flow in the quarter was $1.5 billion and free cash flow (non-GAAP)* was $0.5 billion.",
+            "\u2022Total company backlog grew to a record $745 billion, including over 6,300 commercial airplanes",
+            "Operating margins 1.5 % (20.5) % 22.0 Pts 1.3 % (6.9) % 8.2 Pts",
+            "Operating cash flow was $1.5 billion in the quarter reflecting working capital timing partially offset by Department of Justice settlement payments of approximately $0.7 billion.",
+            "Management uses free cash flow as a measure to assess both business performance and overall liquidity."
+          ],
+          "exhibit_url": "https://www.sec.gov/Archives/edgar/data/12927/000162828026067411/a202609sep308kprex991.htm"
+        }
       }
     ]
   },
@@ -628,12 +1197,158 @@
     "ground_truth_rationale": "Direct balanced disclosure: Van de Put directly acknowledges European chocolate volume pressure from the heat wave, shorter Easter calendar, and cumulative cocoa price increases, consistent with live 2026 SEC Form 10-Q.",
     "known_receipts": [
       {
-        "receipt_id": "sec_1103982_000162828026068256",
+        "receipt_id": "sec_1103982_000162828026050179",
         "source_type": "sec_edgar",
         "title": "Mondelez International, Inc. \u00b7 Form 10-Q",
-        "citation": "SEC EDGAR \u00b7 Mondelez International, Inc. \u00b7 Form 10-Q \u00b7 filed 2026-10-29 \u00b7 0001628280-26-068256",
-        "url": "https://www.sec.gov/Archives/edgar/data/1103982/000162828026068256/mdlz-20260930.htm",
-        "excerpt": "Mondelez International, Inc. filed Form 10-Q on 2026-10-29. Report date 2026-09-30. 10-Q Revenues (2026-01-01 to 2026-09-30) USD 29402000000. Revenues (2026-07-01 to 2026-09-30) USD 9967000000. NetIncomeLoss (2026-01-01 to 2026-09-30) USD 3413000000. NetIncomeLoss (2026-07-01 to 2026-09-30) USD 1305000000."
+        "citation": "SEC EDGAR \u00b7 Mondelez International, Inc. \u00b7 Form 10-Q \u00b7 filed 2026-07-28 \u00b7 0001628280-26-050179",
+        "url": "https://www.sec.gov/Archives/edgar/data/1103982/000162828026050179/mdlz-20260630.htm",
+        "excerpt": "Mondelez International, Inc. filed Form 10-Q on 2026-07-28. Report date 2026-06-30. 10-Q Revenue $19.44B (2026-01-01 to 2026-06-30). Revenue $9.36B (2026-04-01 to 2026-06-30). Net income $2.11B (2026-01-01 to 2026-06-30). Net income $1.55B (2026-04-01 to 2026-06-30). Operating income $2.75B (2026-01-01 to 2026-06-30). Operating income $1.95B (2026-04-01 to 2026-06-30). Gross profit $6.79B (2026-01-01 to 2026-06-30). Gross profit $3.99B (2026-04-01 to 2026-06-30). Operating cash flow $1.32B (2026-01-01 to 2026-06-30). CapEx $654.0M (2026-01-01 to 2026-06-30). Diluted EPS $1.64 (2026-01-01 to 2026-06-30). Diluted EPS $1.20 (2026-04-01 to 2026-06-30). Calculated FCF $668.0M (2026-01-01 to 2026-06-30).",
+        "period_or_date": "2026-06-30",
+        "timestamp_s": null,
+        "metadata": {
+          "cik": 1103982,
+          "accession": "0001628280-26-050179",
+          "form": "10-Q",
+          "filing_date": "2026-07-28",
+          "report_date": "2026-06-30",
+          "xbrl_facts": [
+            {
+              "concept": "Revenues",
+              "start": "2026-01-01",
+              "end": "2026-06-30",
+              "filed": "2026-07-28",
+              "unit": "USD",
+              "value": "19435000000"
+            },
+            {
+              "concept": "Revenues",
+              "start": "2026-04-01",
+              "end": "2026-06-30",
+              "filed": "2026-07-28",
+              "unit": "USD",
+              "value": "9355000000"
+            },
+            {
+              "concept": "NetIncomeLoss",
+              "start": "2026-01-01",
+              "end": "2026-06-30",
+              "filed": "2026-07-28",
+              "unit": "USD",
+              "value": "2108000000"
+            },
+            {
+              "concept": "NetIncomeLoss",
+              "start": "2026-04-01",
+              "end": "2026-06-30",
+              "filed": "2026-07-28",
+              "unit": "USD",
+              "value": "1548000000"
+            },
+            {
+              "concept": "OperatingIncomeLoss",
+              "start": "2026-01-01",
+              "end": "2026-06-30",
+              "filed": "2026-07-28",
+              "unit": "USD",
+              "value": "2754000000"
+            },
+            {
+              "concept": "OperatingIncomeLoss",
+              "start": "2026-04-01",
+              "end": "2026-06-30",
+              "filed": "2026-07-28",
+              "unit": "USD",
+              "value": "1946000000"
+            },
+            {
+              "concept": "GrossProfit",
+              "start": "2026-01-01",
+              "end": "2026-06-30",
+              "filed": "2026-07-28",
+              "unit": "USD",
+              "value": "6789000000"
+            },
+            {
+              "concept": "GrossProfit",
+              "start": "2026-04-01",
+              "end": "2026-06-30",
+              "filed": "2026-07-28",
+              "unit": "USD",
+              "value": "3986000000"
+            },
+            {
+              "concept": "NetCashProvidedByUsedInOperatingActivities",
+              "start": "2026-01-01",
+              "end": "2026-06-30",
+              "filed": "2026-07-28",
+              "unit": "USD",
+              "value": "1322000000"
+            },
+            {
+              "concept": "PaymentsToAcquirePropertyPlantAndEquipment",
+              "start": "2026-01-01",
+              "end": "2026-06-30",
+              "filed": "2026-07-28",
+              "unit": "USD",
+              "value": "654000000"
+            },
+            {
+              "concept": "EarningsPerShareDiluted",
+              "start": "2026-01-01",
+              "end": "2026-06-30",
+              "filed": "2026-07-28",
+              "unit": "USD/shares",
+              "value": "1.64"
+            },
+            {
+              "concept": "EarningsPerShareDiluted",
+              "start": "2026-04-01",
+              "end": "2026-06-30",
+              "filed": "2026-07-28",
+              "unit": "USD/shares",
+              "value": "1.2"
+            },
+            {
+              "concept": "FreeCashFlow",
+              "start": "2026-01-01",
+              "end": "2026-06-30",
+              "filed": "2026-07-28",
+              "unit": "USD",
+              "value": "668000000",
+              "derived_from": [
+                "NetCashProvidedByUsedInOperatingActivities",
+                "PaymentsToAcquirePropertyPlantAndEquipment"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "receipt_id": "sec_1103982_000162828026050157",
+        "source_type": "sec_edgar",
+        "title": "Mondelez International, Inc. \u00b7 Form 8-K",
+        "citation": "SEC EDGAR \u00b7 Mondelez International, Inc. \u00b7 Form 8-K \u00b7 filed 2026-07-28 \u00b7 0001628280-26-050157",
+        "url": "https://www.sec.gov/Archives/edgar/data/1103982/000162828026050157/mdlz-20260728.htm",
+        "excerpt": "Mondelez International, Inc. filed Form 8-K on 2026-07-28. Report date 2026-07-28. 8-K Earnings release \u00b7 and Free Cash Flow was $0.7 billion 2026 Outlook The company also expects 2026 Free Cash Flow of approximately $3 billion. 1.Organic Net Revenue, Adjusted Gross Profit (and Adjusted Gross Profit margin), Adjusted Operating Income (and Adjusted Operating Income margin), Adjusted EPS, Free Cash Flow and presentation of amounts in both reported and constant currency are non-GAAP financial measures. \u2022the risks and uncertainties, as they may be amended from time to time, set forth in our filings with the U.S. Securities and Exchange Commission, including our Annual Report on Form 10-K for the year ended December 31, 2025 and subsequent Quarterly Reports on Form 10-Q. Outlook is provided in the context of greater than usual volatility, including geopolitical, trade and regulatory uncertainty and commodity prices.",
+        "period_or_date": "2026-07-28",
+        "timestamp_s": null,
+        "metadata": {
+          "cik": 1103982,
+          "accession": "0001628280-26-050157",
+          "form": "8-K",
+          "filing_date": "2026-07-28",
+          "report_date": "2026-07-28",
+          "xbrl_facts": [],
+          "earnings_snippets": [
+            "and Free Cash Flow was $0.7 billion",
+            "2026 Outlook",
+            "The company also expects 2026 Free Cash Flow of approximately $3 billion.",
+            "1.Organic Net Revenue, Adjusted Gross Profit (and Adjusted Gross Profit margin), Adjusted Operating Income (and Adjusted Operating Income margin), Adjusted EPS, Free Cash Flow and presentation of amounts in both reported and constant currency are non-GAAP financial measures.",
+            "\u2022the risks and uncertainties, as they may be amended from time to time, set forth in our filings with the U.S. Securities and Exchange Commission, including our Annual Report on Form 10-K for the year ended December 31, 2025 and subsequent Quarterly Reports on Form 10-Q.",
+            "Outlook is provided in the context of greater than usual volatility, including geopolitical, trade and regulatory uncertainty and commodity prices."
+          ],
+          "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1103982/000162828026050157/mdlzearningsreleasecontent.htm"
+        }
       }
     ]
   },
@@ -661,12 +1376,133 @@
     "ground_truth_rationale": "Explicit guidance dodge + selective non-GAAP omission: Chaudhry literally says 'Rather than focusing on the guidance, guidance is what it is today' and boasts 'record quarter from any measurement, non-GAAP operating margin 24%' while omitting Zscaler's GAAP net loss (-$27.44M in live SEC Form 10-Q).",
     "known_receipts": [
       {
-        "receipt_id": "sec_1713683_000171368326000257",
+        "receipt_id": "sec_1713683_000171368326000157",
         "source_type": "sec_edgar",
-        "title": "Zscaler, Inc. \u00b7 Form 10-Q",
-        "citation": "SEC EDGAR \u00b7 Zscaler, Inc. \u00b7 Form 10-Q \u00b7 filed 2026-12-02 \u00b7 0001713683-26-000257",
-        "url": "https://www.sec.gov/Archives/edgar/data/1713683/000171368326000257/zs-20261031.htm",
-        "excerpt": "Zscaler, Inc. filed Form 10-Q on 2026-12-02. Report date 2026-10-31. 10-Q RevenueFromContractWithCustomerExcludingAssessedTax (2026-08-01 to 2026-10-31) USD 949326000. NetIncomeLoss (2026-08-01 to 2026-10-31) USD -27435000."
+        "title": "Zscaler, Inc. \u00b7 Form 10-K",
+        "citation": "SEC EDGAR \u00b7 Zscaler, Inc. \u00b7 Form 10-K \u00b7 filed 2026-09-03 \u00b7 0001713683-26-000157",
+        "url": "https://www.sec.gov/Archives/edgar/data/1713683/000171368326000157/zs-20260731.htm",
+        "excerpt": "Zscaler, Inc. filed Form 10-K on 2026-09-03. Report date 2026-07-31. 10-K Contract revenue excluding assessed tax $3.35B (2025-08-01 to 2026-07-31). Net income -$63.18M (2025-08-01 to 2026-07-31). Operating income -$133.3M (2025-08-01 to 2026-07-31). Gross profit $2.57B (2025-08-01 to 2026-07-31). Operating cash flow $1.13B (2025-08-01 to 2026-07-31). CapEx $277.3M (2025-08-01 to 2026-07-31). Diluted EPS -$0.39 (2025-08-01 to 2026-07-31). Cash and cash equivalents $928.4M (2026-07-31). Calculated FCF $852.4M (2025-08-01 to 2026-07-31). Filing \u00b7 This Annual Report on Form 10-K contains forward-looking statements within the meaning of the Private Securities Litigation Reform Act of 1995, including but not limited to, statements regarding our financial outlook and market positioning. \u2022our expectations regarding any settlement upon conversion of the 2028 Notes (as defined in Note 10, Convertible Senior Notes to the consolidated financial statements included elsewhere in this Annual Report on Form 10-K); \u2022our future financial performance, including our expectations regarding our revenue, cost of revenue, gross profit or gross margin, operating expenses (including changes in sales and marketing, research and development and general and administrative expenses) and our ability to achieve, and maintain, future profitability; These forward-looking statements are subject to a number of risks, uncertainties and assumptions, including those described in \"Risk Factors\" elsewhere in this Annual Report on Form 10-K. In light of these risks, uncertainties and assumptions, the forward-looking events and circumstances discussed in this Annual Report on Form 10-K may not occur and actual results could differ materially and adversely from those anticipated or implied in the forward-look...",
+        "period_or_date": "2026-07-31",
+        "timestamp_s": null,
+        "metadata": {
+          "cik": 1713683,
+          "accession": "0001713683-26-000157",
+          "form": "10-K",
+          "filing_date": "2026-09-03",
+          "report_date": "2026-07-31",
+          "xbrl_facts": [
+            {
+              "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+              "start": "2025-08-01",
+              "end": "2026-07-31",
+              "filed": "2026-09-03",
+              "unit": "USD",
+              "value": "3352523000"
+            },
+            {
+              "concept": "NetIncomeLoss",
+              "start": "2025-08-01",
+              "end": "2026-07-31",
+              "filed": "2026-09-03",
+              "unit": "USD",
+              "value": "-63179000"
+            },
+            {
+              "concept": "OperatingIncomeLoss",
+              "start": "2025-08-01",
+              "end": "2026-07-31",
+              "filed": "2026-09-03",
+              "unit": "USD",
+              "value": "-133267000"
+            },
+            {
+              "concept": "GrossProfit",
+              "start": "2025-08-01",
+              "end": "2026-07-31",
+              "filed": "2026-09-03",
+              "unit": "USD",
+              "value": "2574894000"
+            },
+            {
+              "concept": "NetCashProvidedByUsedInOperatingActivities",
+              "start": "2025-08-01",
+              "end": "2026-07-31",
+              "filed": "2026-09-03",
+              "unit": "USD",
+              "value": "1129654000"
+            },
+            {
+              "concept": "PaymentsToAcquirePropertyPlantAndEquipment",
+              "start": "2025-08-01",
+              "end": "2026-07-31",
+              "filed": "2026-09-03",
+              "unit": "USD",
+              "value": "277304000"
+            },
+            {
+              "concept": "EarningsPerShareDiluted",
+              "start": "2025-08-01",
+              "end": "2026-07-31",
+              "filed": "2026-09-03",
+              "unit": "USD/shares",
+              "value": "-0.39"
+            },
+            {
+              "concept": "CashAndCashEquivalentsAtCarryingValue",
+              "start": null,
+              "end": "2026-07-31",
+              "filed": "2026-09-03",
+              "unit": "USD",
+              "value": "928354000"
+            },
+            {
+              "concept": "FreeCashFlow",
+              "start": "2025-08-01",
+              "end": "2026-07-31",
+              "filed": "2026-09-03",
+              "unit": "USD",
+              "value": "852350000",
+              "derived_from": [
+                "NetCashProvidedByUsedInOperatingActivities",
+                "PaymentsToAcquirePropertyPlantAndEquipment"
+              ]
+            }
+          ],
+          "earnings_snippets": [
+            "This Annual Report on Form 10-K contains forward-looking statements within the meaning of the Private Securities Litigation Reform Act of 1995, including but not limited to, statements regarding our financial outlook and market positioning.",
+            "\u2022our expectations regarding any settlement upon conversion of the 2028 Notes (as defined in Note 10, Convertible Senior Notes to the consolidated financial statements included elsewhere in this Annual Report on Form 10-K);",
+            "\u2022our future financial performance, including our expectations regarding our revenue, cost of revenue, gross profit or gross margin, operating expenses (including changes in sales and marketing, research and development and general and administrative expenses) and our ability to achieve, and maintain, future profitability;",
+            "These forward-looking statements are subject to a number of risks, uncertainties and assumptions, including those described in \"Risk Factors\" elsewhere in this Annual Report on Form 10-K.",
+            "In light of these risks, uncertainties and assumptions, the forward-looking events and circumstances discussed in this Annual Report on Form 10-K may not occur and actual results could differ materially and adversely from those anticipated or implied in the forward-looking statements and you should not place undue reliance on our forward-looking statements."
+          ]
+        }
+      },
+      {
+        "receipt_id": "sec_1713683_000171368326000156",
+        "source_type": "sec_edgar",
+        "title": "Zscaler, Inc. \u00b7 Form 8-K",
+        "citation": "SEC EDGAR \u00b7 Zscaler, Inc. \u00b7 Form 8-K \u00b7 filed 2026-09-03 \u00b7 0001713683-26-000156",
+        "url": "https://www.sec.gov/Archives/edgar/data/1713683/000171368326000156/zs-20260901.htm",
+        "excerpt": "Zscaler, Inc. filed Form 8-K on 2026-09-03. Report date 2026-09-01. 8-K Exhibit 99.1 \u00b7 Zscaler Announces Strong Fourth Quarter and Fiscal 2026 Financial Results I am excited about our momentum as we enter fiscal 2027.\u201d Generates Q4 and FY26 ARR growth of 25% year over year \u201cWe delivered a strong fourth quarter, with revenue and ARR both growing 25% year over year, net new ARR growing 24%, and non-GAAP operating margin reaching a record 24%,\u201d said Kevin Rubin, chief financial officer of Zscaler. This press release contains forward-looking statements that involve risks and uncertainties, including, but not limited to, statements regarding our future financial and operating performance, including our financial outlook for the first quarter of fiscal 2027 and full year fiscal 2027. You should not rely on these forward-looking statements, as actual outcomes and results may differ materially from those contemplated by these forward-looking statements as a result of such risks and uncertainties.",
+        "period_or_date": "2026-09-01",
+        "timestamp_s": null,
+        "metadata": {
+          "cik": 1713683,
+          "accession": "0001713683-26-000156",
+          "form": "8-K",
+          "filing_date": "2026-09-03",
+          "report_date": "2026-09-01",
+          "xbrl_facts": [],
+          "earnings_snippets": [
+            "Zscaler Announces Strong Fourth Quarter and Fiscal 2026 Financial Results",
+            "I am excited about our momentum as we enter fiscal 2027.\u201d",
+            "Generates Q4 and FY26 ARR growth of 25% year over year",
+            "\u201cWe delivered a strong fourth quarter, with revenue and ARR both growing 25% year over year, net new ARR growing 24%, and non-GAAP operating margin reaching a record 24%,\u201d said Kevin Rubin, chief financial officer of Zscaler.",
+            "This press release contains forward-looking statements that involve risks and uncertainties, including, but not limited to, statements regarding our future financial and operating performance, including our financial outlook for the first quarter of fiscal 2027 and full year fiscal 2027.",
+            "You should not rely on these forward-looking statements, as actual outcomes and results may differ materially from those contemplated by these forward-looking statements as a result of such risks and uncertainties."
+          ],
+          "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1713683/000171368326000156/zs-07312026_991.htm"
+        }
       }
     ]
   },
@@ -694,12 +1530,136 @@
     "ground_truth_rationale": "Direct quantitative dodge: asked for a specific fare-hike percentage, Geraghty avoids giving any figure and pivots to inflation talking points and repeating 'airfares are really affordable, really affordable,' paired with live 2026 SEC Form 10-Q.",
     "known_receipts": [
       {
-        "receipt_id": "sec_1158463_000115846326000097",
+        "receipt_id": "sec_1158463_000115846326000075",
         "source_type": "sec_edgar",
         "title": "JETBLUE AIRWAYS CORP \u00b7 Form 10-Q",
-        "citation": "SEC EDGAR \u00b7 JETBLUE AIRWAYS CORP \u00b7 Form 10-Q \u00b7 filed 2026-10-26 \u00b7 0001158463-26-000097",
-        "url": "https://www.sec.gov/Archives/edgar/data/1158463/000115846326000097/jblu-20260930.htm",
-        "excerpt": "JETBLUE AIRWAYS CORP filed Form 10-Q on 2026-10-26. Report date 2026-09-30. 10-Q RevenueFromContractWithCustomerExcludingAssessedTax (2026-01-01 to 2026-09-30) USD 7749000000. RevenueFromContractWithCustomerExcludingAssessedTax (2026-07-01 to 2026-09-30) USD 2812000000. NetIncomeLoss (2026-01-01 to 2026-09-30) USD -823000000. NetIncomeLoss (2026-07-01 to 2026-09-30) USD -257000000."
+        "citation": "SEC EDGAR \u00b7 JETBLUE AIRWAYS CORP \u00b7 Form 10-Q \u00b7 filed 2026-07-28 \u00b7 0001158463-26-000075",
+        "url": "https://www.sec.gov/Archives/edgar/data/1158463/000115846326000075/jblu-20260630.htm",
+        "excerpt": "JETBLUE AIRWAYS CORP filed Form 10-Q on 2026-07-28. Report date 2026-06-30. 10-Q Contract revenue excluding assessed tax $4.94B (2026-01-01 to 2026-06-30). Contract revenue excluding assessed tax $2.70B (2026-04-01 to 2026-06-30). Net income -$566.0M (2026-01-01 to 2026-06-30). Net income -$247.0M (2026-04-01 to 2026-06-30). Operating income -$365.0M (2026-01-01 to 2026-06-30). Operating income -$141.0M (2026-04-01 to 2026-06-30). Operating cash flow -$35.00M (2026-01-01 to 2026-06-30). Diluted EPS -$1.51 (2026-01-01 to 2026-06-30). Diluted EPS -$0.66 (2026-04-01 to 2026-06-30). Cash and cash equivalents $1.66B (2026-06-30). Filing \u00b7 In some cases, you can identify forward-looking statements by terms such as \"expects,\" \"plans,\" \"intends,\" \"anticipates,\" \"indicates,\" \"remains,\" \"believes,\" \"estimates,\" \"forecast,\" \"guidance,\" \"outlook,\" \"may,\" \"will,\" \"should,\" \"seeks,\" \"goals,\" \"targets\" or the negative of these terms or other similar expressions. It is routine for our internal projections and expectations to change as the year or each quarter in the year progresses, and therefore it should be clearly understood that the internal projections, beliefs, and assumptions upon which we base our expectations may change prior to the end of each quarter or year. Quantitative and Qualitative Disclosures About Market Risk Additionally, forward-looking statements include statements that do not relate solely to historical facts, such as statements which identify uncertainties or trends, discuss the possible future effects of current known trends or uncertainties, or which indicate that the future effects of known trends or uncertainties cannot be predicted, guaranteed, or assured.",
+        "period_or_date": "2026-06-30",
+        "timestamp_s": null,
+        "metadata": {
+          "cik": 1158463,
+          "accession": "0001158463-26-000075",
+          "form": "10-Q",
+          "filing_date": "2026-07-28",
+          "report_date": "2026-06-30",
+          "xbrl_facts": [
+            {
+              "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+              "start": "2026-01-01",
+              "end": "2026-06-30",
+              "filed": "2026-07-28",
+              "unit": "USD",
+              "value": "4937000000"
+            },
+            {
+              "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+              "start": "2026-04-01",
+              "end": "2026-06-30",
+              "filed": "2026-07-28",
+              "unit": "USD",
+              "value": "2697000000"
+            },
+            {
+              "concept": "NetIncomeLoss",
+              "start": "2026-01-01",
+              "end": "2026-06-30",
+              "filed": "2026-07-28",
+              "unit": "USD",
+              "value": "-566000000"
+            },
+            {
+              "concept": "NetIncomeLoss",
+              "start": "2026-04-01",
+              "end": "2026-06-30",
+              "filed": "2026-07-28",
+              "unit": "USD",
+              "value": "-247000000"
+            },
+            {
+              "concept": "OperatingIncomeLoss",
+              "start": "2026-01-01",
+              "end": "2026-06-30",
+              "filed": "2026-07-28",
+              "unit": "USD",
+              "value": "-365000000"
+            },
+            {
+              "concept": "OperatingIncomeLoss",
+              "start": "2026-04-01",
+              "end": "2026-06-30",
+              "filed": "2026-07-28",
+              "unit": "USD",
+              "value": "-141000000"
+            },
+            {
+              "concept": "NetCashProvidedByUsedInOperatingActivities",
+              "start": "2026-01-01",
+              "end": "2026-06-30",
+              "filed": "2026-07-28",
+              "unit": "USD",
+              "value": "-35000000"
+            },
+            {
+              "concept": "EarningsPerShareDiluted",
+              "start": "2026-01-01",
+              "end": "2026-06-30",
+              "filed": "2026-07-28",
+              "unit": "USD/shares",
+              "value": "-1.51"
+            },
+            {
+              "concept": "EarningsPerShareDiluted",
+              "start": "2026-04-01",
+              "end": "2026-06-30",
+              "filed": "2026-07-28",
+              "unit": "USD/shares",
+              "value": "-0.66"
+            },
+            {
+              "concept": "CashAndCashEquivalentsAtCarryingValue",
+              "start": null,
+              "end": "2026-06-30",
+              "filed": "2026-07-28",
+              "unit": "USD",
+              "value": "1656000000"
+            }
+          ],
+          "earnings_snippets": [
+            "In some cases, you can identify forward-looking statements by terms such as \"expects,\" \"plans,\" \"intends,\" \"anticipates,\" \"indicates,\" \"remains,\" \"believes,\" \"estimates,\" \"forecast,\" \"guidance,\" \"outlook,\" \"may,\" \"will,\" \"should,\" \"seeks,\" \"goals,\" \"targets\" or the negative of these terms or other similar expressions.",
+            "It is routine for our internal projections and expectations to change as the year or each quarter in the year progresses, and therefore it should be clearly understood that the internal projections, beliefs, and assumptions upon which we base our expectations may change prior to the end of each quarter or year.",
+            "Quantitative and Qualitative Disclosures About Market Risk",
+            "Additionally, forward-looking statements include statements that do not relate solely to historical facts, such as statements which identify uncertainties or trends, discuss the possible future effects of current known trends or uncertainties, or which indicate that the future effects of known trends or uncertainties cannot be predicted, guaranteed, or assured."
+          ]
+        }
+      },
+      {
+        "receipt_id": "sec_1158463_000115846326000076",
+        "source_type": "sec_edgar",
+        "title": "JETBLUE AIRWAYS CORP \u00b7 Form 8-K",
+        "citation": "SEC EDGAR \u00b7 JETBLUE AIRWAYS CORP \u00b7 Form 8-K \u00b7 filed 2026-07-28 \u00b7 0001158463-26-000076",
+        "url": "https://www.sec.gov/Archives/edgar/data/1158463/000115846326000076/jblu-20260727.htm",
+        "excerpt": "JETBLUE AIRWAYS CORP filed Form 8-K on 2026-07-28. Report date 2026-07-28. 8-K Exhibit 99.1 \u00b7 Re-established full-year 2026 outlook, supported by improved visibility into the second half Introduced a 2028 EPS target of at least $1.00 per share Adjusted Operating Margin (3) \u201cSupported by strong revenue performance, disciplined capacity and continued cost execution, we expect second-half operating margin to improve by approximately 3.5 points year-over-year. Additionally, forward-looking statements include statements that do not relate solely to historical facts, such as statements which identify uncertainties or trends, discuss the possible future effects of current known trends or uncertainties, or which indicate that the future effects of known trends or uncertainties cannot be predicted, guaranteed, or assured. Forward-looking statements involve risks, uncertainties and assumptions, and are based on information currently available to us.",
+        "period_or_date": "2026-07-28",
+        "timestamp_s": null,
+        "metadata": {
+          "cik": 1158463,
+          "accession": "0001158463-26-000076",
+          "form": "8-K",
+          "filing_date": "2026-07-28",
+          "report_date": "2026-07-28",
+          "xbrl_facts": [],
+          "earnings_snippets": [
+            "Re-established full-year 2026 outlook, supported by improved visibility into the second half",
+            "Introduced a 2028 EPS target of at least $1.00 per share",
+            "Adjusted Operating Margin (3)",
+            "\u201cSupported by strong revenue performance, disciplined capacity and continued cost execution, we expect second-half operating margin to improve by approximately 3.5 points year-over-year.",
+            "Additionally, forward-looking statements include statements that do not relate solely to historical facts, such as statements which identify uncertainties or trends, discuss the possible future effects of current known trends or uncertainties, or which indicate that the future effects of known trends or uncertainties cannot be predicted, guaranteed, or assured.",
+            "Forward-looking statements involve risks, uncertainties and assumptions, and are based on information currently available to us."
+          ],
+          "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1158463/000115846326000076/ex991-earningsreleaseq22026.htm"
+        }
       }
     ]
   },
@@ -732,7 +1692,141 @@
         "title": "NVIDIA CORP \u00b7 Form 10-Q",
         "citation": "SEC EDGAR \u00b7 NVIDIA CORP \u00b7 Form 10-Q \u00b7 filed 2026-12-09 \u00b7 0001045810-26-000101",
         "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm",
-        "excerpt": "NVIDIA CORP filed Form 10-Q on 2026-12-09. Report date 2026-10-25. 10-Q Revenues (2026-01-26 to 2026-10-25) USD 293681000000. Revenues (2026-07-27 to 2026-10-25) USD 115844000000. NetIncomeLoss (2026-01-26 to 2026-10-25) USD 183297000000. NetIncomeLoss (2026-07-27 to 2026-10-25) USD 65287000000."
+        "excerpt": "NVIDIA CORP filed Form 10-Q on 2026-12-09. Report date 2026-10-25. 10-Q Revenue $293.7B (2026-01-26 to 2026-10-25). Revenue $115.8B (2026-07-27 to 2026-10-25). Net income $183.3B (2026-01-26 to 2026-10-25). Net income $65.29B (2026-07-27 to 2026-10-25). Operating income $194.8B (2026-01-26 to 2026-10-25). Operating income $77.52B (2026-07-27 to 2026-10-25). Gross profit $220.0B (2026-01-26 to 2026-10-25). Gross profit $86.68B (2026-07-27 to 2026-10-25). Operating cash flow $122.7B (2026-01-26 to 2026-10-25). Diluted EPS $7.55 (2026-01-26 to 2026-10-25). Diluted EPS $2.70 (2026-07-27 to 2026-10-25). Cash and cash equivalents $29.09B (2026-10-25). Filing \u00b7 Quantitative and Qualitative Disclosures About Market Risk",
+        "period_or_date": "2026-10-25",
+        "timestamp_s": null,
+        "metadata": {
+          "cik": 1045810,
+          "accession": "0001045810-26-000101",
+          "form": "10-Q",
+          "filing_date": "2026-12-09",
+          "report_date": "2026-10-25",
+          "xbrl_facts": [
+            {
+              "concept": "Revenues",
+              "start": "2026-01-26",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "293681000000"
+            },
+            {
+              "concept": "Revenues",
+              "start": "2026-07-27",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "115844000000"
+            },
+            {
+              "concept": "NetIncomeLoss",
+              "start": "2026-01-26",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "183297000000"
+            },
+            {
+              "concept": "NetIncomeLoss",
+              "start": "2026-07-27",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "65287000000"
+            },
+            {
+              "concept": "OperatingIncomeLoss",
+              "start": "2026-01-26",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "194791000000"
+            },
+            {
+              "concept": "OperatingIncomeLoss",
+              "start": "2026-07-27",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "77520000000"
+            },
+            {
+              "concept": "GrossProfit",
+              "start": "2026-01-26",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "219976000000"
+            },
+            {
+              "concept": "GrossProfit",
+              "start": "2026-07-27",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "86676000000"
+            },
+            {
+              "concept": "NetCashProvidedByUsedInOperatingActivities",
+              "start": "2026-01-26",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "122675000000"
+            },
+            {
+              "concept": "EarningsPerShareDiluted",
+              "start": "2026-01-26",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD/shares",
+              "value": "7.55"
+            },
+            {
+              "concept": "EarningsPerShareDiluted",
+              "start": "2026-07-27",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD/shares",
+              "value": "2.7"
+            },
+            {
+              "concept": "CashAndCashEquivalentsAtCarryingValue",
+              "start": null,
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "29089000000"
+            }
+          ],
+          "earnings_snippets": [
+            "Quantitative and Qualitative Disclosures About Market Risk"
+          ]
+        }
+      },
+      {
+        "receipt_id": "sec_1045810_000104581026000090",
+        "source_type": "sec_edgar",
+        "title": "NVIDIA CORP \u00b7 Form 8-K",
+        "citation": "SEC EDGAR \u00b7 NVIDIA CORP \u00b7 Form 8-K \u00b7 filed 2026-11-23 \u00b7 0001045810-26-000090",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/nvda-20261122.htm",
+        "excerpt": "NVIDIA CORP filed Form 8-K on 2026-11-23. Report date 2026-11-22. 8-K Earnings release \u00b7 Huang has been the target of a foreign intelligence effort, the Board formed a committee comprised solely of independent directors to investigate, and the committee retained independent counsel to assist it in that investigation. Huang\u2019s reinstatement poses no national security risk. The Board also recently formed a National Security and Export Control Committee comprised solely of independent directors to oversee trade compliance and national security risks.",
+        "period_or_date": "2026-11-22",
+        "timestamp_s": null,
+        "metadata": {
+          "cik": 1045810,
+          "accession": "0001045810-26-000090",
+          "form": "8-K",
+          "filing_date": "2026-11-23",
+          "report_date": "2026-11-22",
+          "xbrl_facts": [],
+          "earnings_snippets": [
+            "Huang has been the target of a foreign intelligence effort, the Board formed a committee comprised solely of independent directors to investigate, and the committee retained independent counsel to assist it in that investigation.",
+            "Huang\u2019s reinstatement poses no national security risk.",
+            "The Board also recently formed a National Security and Export Control Committee comprised solely of independent directors to oversee trade compliance and national security risks."
+          ],
+          "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/nov23pressrelease.htm"
+        }
       }
     ]
   },
@@ -765,7 +1859,141 @@
         "title": "NVIDIA CORP \u00b7 Form 10-Q",
         "citation": "SEC EDGAR \u00b7 NVIDIA CORP \u00b7 Form 10-Q \u00b7 filed 2026-12-09 \u00b7 0001045810-26-000101",
         "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm",
-        "excerpt": "NVIDIA CORP filed Form 10-Q on 2026-12-09. Report date 2026-10-25. 10-Q Revenues (2026-01-26 to 2026-10-25) USD 293681000000. Revenues (2026-07-27 to 2026-10-25) USD 115844000000. NetIncomeLoss (2026-01-26 to 2026-10-25) USD 183297000000. NetIncomeLoss (2026-07-27 to 2026-10-25) USD 65287000000."
+        "excerpt": "NVIDIA CORP filed Form 10-Q on 2026-12-09. Report date 2026-10-25. 10-Q Revenue $293.7B (2026-01-26 to 2026-10-25). Revenue $115.8B (2026-07-27 to 2026-10-25). Net income $183.3B (2026-01-26 to 2026-10-25). Net income $65.29B (2026-07-27 to 2026-10-25). Operating income $194.8B (2026-01-26 to 2026-10-25). Operating income $77.52B (2026-07-27 to 2026-10-25). Gross profit $220.0B (2026-01-26 to 2026-10-25). Gross profit $86.68B (2026-07-27 to 2026-10-25). Operating cash flow $122.7B (2026-01-26 to 2026-10-25). Diluted EPS $7.55 (2026-01-26 to 2026-10-25). Diluted EPS $2.70 (2026-07-27 to 2026-10-25). Cash and cash equivalents $29.09B (2026-10-25). Filing \u00b7 Quantitative and Qualitative Disclosures About Market Risk",
+        "period_or_date": "2026-10-25",
+        "timestamp_s": null,
+        "metadata": {
+          "cik": 1045810,
+          "accession": "0001045810-26-000101",
+          "form": "10-Q",
+          "filing_date": "2026-12-09",
+          "report_date": "2026-10-25",
+          "xbrl_facts": [
+            {
+              "concept": "Revenues",
+              "start": "2026-01-26",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "293681000000"
+            },
+            {
+              "concept": "Revenues",
+              "start": "2026-07-27",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "115844000000"
+            },
+            {
+              "concept": "NetIncomeLoss",
+              "start": "2026-01-26",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "183297000000"
+            },
+            {
+              "concept": "NetIncomeLoss",
+              "start": "2026-07-27",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "65287000000"
+            },
+            {
+              "concept": "OperatingIncomeLoss",
+              "start": "2026-01-26",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "194791000000"
+            },
+            {
+              "concept": "OperatingIncomeLoss",
+              "start": "2026-07-27",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "77520000000"
+            },
+            {
+              "concept": "GrossProfit",
+              "start": "2026-01-26",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "219976000000"
+            },
+            {
+              "concept": "GrossProfit",
+              "start": "2026-07-27",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "86676000000"
+            },
+            {
+              "concept": "NetCashProvidedByUsedInOperatingActivities",
+              "start": "2026-01-26",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "122675000000"
+            },
+            {
+              "concept": "EarningsPerShareDiluted",
+              "start": "2026-01-26",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD/shares",
+              "value": "7.55"
+            },
+            {
+              "concept": "EarningsPerShareDiluted",
+              "start": "2026-07-27",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD/shares",
+              "value": "2.7"
+            },
+            {
+              "concept": "CashAndCashEquivalentsAtCarryingValue",
+              "start": null,
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "29089000000"
+            }
+          ],
+          "earnings_snippets": [
+            "Quantitative and Qualitative Disclosures About Market Risk"
+          ]
+        }
+      },
+      {
+        "receipt_id": "sec_1045810_000104581026000090",
+        "source_type": "sec_edgar",
+        "title": "NVIDIA CORP \u00b7 Form 8-K",
+        "citation": "SEC EDGAR \u00b7 NVIDIA CORP \u00b7 Form 8-K \u00b7 filed 2026-11-23 \u00b7 0001045810-26-000090",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/nvda-20261122.htm",
+        "excerpt": "NVIDIA CORP filed Form 8-K on 2026-11-23. Report date 2026-11-22. 8-K Earnings release \u00b7 Huang has been the target of a foreign intelligence effort, the Board formed a committee comprised solely of independent directors to investigate, and the committee retained independent counsel to assist it in that investigation. Huang\u2019s reinstatement poses no national security risk. The Board also recently formed a National Security and Export Control Committee comprised solely of independent directors to oversee trade compliance and national security risks.",
+        "period_or_date": "2026-11-22",
+        "timestamp_s": null,
+        "metadata": {
+          "cik": 1045810,
+          "accession": "0001045810-26-000090",
+          "form": "8-K",
+          "filing_date": "2026-11-23",
+          "report_date": "2026-11-22",
+          "xbrl_facts": [],
+          "earnings_snippets": [
+            "Huang has been the target of a foreign intelligence effort, the Board formed a committee comprised solely of independent directors to investigate, and the committee retained independent counsel to assist it in that investigation.",
+            "Huang\u2019s reinstatement poses no national security risk.",
+            "The Board also recently formed a National Security and Export Control Committee comprised solely of independent directors to oversee trade compliance and national security risks."
+          ],
+          "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/nov23pressrelease.htm"
+        }
       }
     ]
   },
@@ -798,7 +2026,161 @@
         "title": "BOEING CO \u00b7 Form 10-Q",
         "citation": "SEC EDGAR \u00b7 BOEING CO \u00b7 Form 10-Q \u00b7 filed 2026-10-27 \u00b7 0001628280-26-067508",
         "url": "https://www.sec.gov/Archives/edgar/data/12927/000162828026067508/ba-20260930.htm",
-        "excerpt": "BOEING CO filed Form 10-Q on 2026-10-27. Report date 2026-09-30. 10-Q Revenues (2026-01-01 to 2026-09-30) USD 70965000000. Revenues (2026-07-01 to 2026-09-30) USD 24188000000. NetIncomeLoss (2026-01-01 to 2026-09-30) USD -564000000. NetIncomeLoss (2026-07-01 to 2026-09-30) USD -116000000."
+        "excerpt": "BOEING CO filed Form 10-Q on 2026-10-27. Report date 2026-09-30. 10-Q Revenue $70.96B (2026-01-01 to 2026-09-30). Revenue $24.19B (2026-07-01 to 2026-09-30). Net income -$564.0M (2026-01-01 to 2026-09-30). Net income -$116.0M (2026-07-01 to 2026-09-30). Operating income $958.0M (2026-01-01 to 2026-09-30). Operating income $354.0M (2026-07-01 to 2026-09-30). Gross profit $7.13B (2026-01-01 to 2026-09-30). Gross profit $2.17B (2026-07-01 to 2026-09-30). Operating cash flow $2.68B (2026-01-01 to 2026-09-30). CapEx $3.04B (2026-01-01 to 2026-09-30). Diluted EPS -$1.04 (2026-01-01 to 2026-09-30). Diluted EPS -$0.26 (2026-07-01 to 2026-09-30). Cash and cash equivalents $9.50B (2026-09-30). Calculated FCF -$359.0M (2026-01-01 to 2026-09-30).",
+        "period_or_date": "2026-09-30",
+        "timestamp_s": null,
+        "metadata": {
+          "cik": 12927,
+          "accession": "0001628280-26-067508",
+          "form": "10-Q",
+          "filing_date": "2026-10-27",
+          "report_date": "2026-09-30",
+          "xbrl_facts": [
+            {
+              "concept": "Revenues",
+              "start": "2026-01-01",
+              "end": "2026-09-30",
+              "filed": "2026-10-27",
+              "unit": "USD",
+              "value": "70965000000"
+            },
+            {
+              "concept": "Revenues",
+              "start": "2026-07-01",
+              "end": "2026-09-30",
+              "filed": "2026-10-27",
+              "unit": "USD",
+              "value": "24188000000"
+            },
+            {
+              "concept": "NetIncomeLoss",
+              "start": "2026-01-01",
+              "end": "2026-09-30",
+              "filed": "2026-10-27",
+              "unit": "USD",
+              "value": "-564000000"
+            },
+            {
+              "concept": "NetIncomeLoss",
+              "start": "2026-07-01",
+              "end": "2026-09-30",
+              "filed": "2026-10-27",
+              "unit": "USD",
+              "value": "-116000000"
+            },
+            {
+              "concept": "OperatingIncomeLoss",
+              "start": "2026-01-01",
+              "end": "2026-09-30",
+              "filed": "2026-10-27",
+              "unit": "USD",
+              "value": "958000000"
+            },
+            {
+              "concept": "OperatingIncomeLoss",
+              "start": "2026-07-01",
+              "end": "2026-09-30",
+              "filed": "2026-10-27",
+              "unit": "USD",
+              "value": "354000000"
+            },
+            {
+              "concept": "GrossProfit",
+              "start": "2026-01-01",
+              "end": "2026-09-30",
+              "filed": "2026-10-27",
+              "unit": "USD",
+              "value": "7127000000"
+            },
+            {
+              "concept": "GrossProfit",
+              "start": "2026-07-01",
+              "end": "2026-09-30",
+              "filed": "2026-10-27",
+              "unit": "USD",
+              "value": "2167000000"
+            },
+            {
+              "concept": "NetCashProvidedByUsedInOperatingActivities",
+              "start": "2026-01-01",
+              "end": "2026-09-30",
+              "filed": "2026-10-27",
+              "unit": "USD",
+              "value": "2681000000"
+            },
+            {
+              "concept": "PaymentsToAcquirePropertyPlantAndEquipment",
+              "start": "2026-01-01",
+              "end": "2026-09-30",
+              "filed": "2026-10-27",
+              "unit": "USD",
+              "value": "3040000000"
+            },
+            {
+              "concept": "EarningsPerShareDiluted",
+              "start": "2026-01-01",
+              "end": "2026-09-30",
+              "filed": "2026-10-27",
+              "unit": "USD/shares",
+              "value": "-1.04"
+            },
+            {
+              "concept": "EarningsPerShareDiluted",
+              "start": "2026-07-01",
+              "end": "2026-09-30",
+              "filed": "2026-10-27",
+              "unit": "USD/shares",
+              "value": "-0.26"
+            },
+            {
+              "concept": "CashAndCashEquivalentsAtCarryingValue",
+              "start": null,
+              "end": "2026-09-30",
+              "filed": "2026-10-27",
+              "unit": "USD",
+              "value": "9498000000"
+            },
+            {
+              "concept": "FreeCashFlow",
+              "start": "2026-01-01",
+              "end": "2026-09-30",
+              "filed": "2026-10-27",
+              "unit": "USD",
+              "value": "-359000000",
+              "derived_from": [
+                "NetCashProvidedByUsedInOperatingActivities",
+                "PaymentsToAcquirePropertyPlantAndEquipment"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "receipt_id": "sec_12927_000162828026067411",
+        "source_type": "sec_edgar",
+        "title": "BOEING CO \u00b7 Form 8-K",
+        "citation": "SEC EDGAR \u00b7 BOEING CO \u00b7 Form 8-K \u00b7 filed 2026-10-27 \u00b7 0001628280-26-067411",
+        "url": "https://www.sec.gov/Archives/edgar/data/12927/000162828026067411/ba-20261027.htm",
+        "excerpt": "BOEING CO filed Form 8-K on 2026-10-27. Report date 2026-10-27. 8-K Exhibit 99.1 \u00b7 \u2022Operating cash flow of $1.5 billion and free cash flow (non-GAAP)* of $0.5 billion Operating cash flow in the quarter was $1.5 billion and free cash flow (non-GAAP)* was $0.5 billion. \u2022Total company backlog grew to a record $745 billion, including over 6,300 commercial airplanes Operating margins 1.5 % (20.5) % 22.0 Pts 1.3 % (6.9) % 8.2 Pts Operating cash flow was $1.5 billion in the quarter reflecting working capital timing partially offset by Department of Justice settlement payments of approximately $0.7 billion. Management uses free cash flow as a measure to assess both business performance and overall liquidity.",
+        "period_or_date": "2026-10-27",
+        "timestamp_s": null,
+        "metadata": {
+          "cik": 12927,
+          "accession": "0001628280-26-067411",
+          "form": "8-K",
+          "filing_date": "2026-10-27",
+          "report_date": "2026-10-27",
+          "xbrl_facts": [],
+          "earnings_snippets": [
+            "\u2022Operating cash flow of $1.5 billion and free cash flow (non-GAAP)* of $0.5 billion",
+            "Operating cash flow in the quarter was $1.5 billion and free cash flow (non-GAAP)* was $0.5 billion.",
+            "\u2022Total company backlog grew to a record $745 billion, including over 6,300 commercial airplanes",
+            "Operating margins 1.5 % (20.5) % 22.0 Pts 1.3 % (6.9) % 8.2 Pts",
+            "Operating cash flow was $1.5 billion in the quarter reflecting working capital timing partially offset by Department of Justice settlement payments of approximately $0.7 billion.",
+            "Management uses free cash flow as a measure to assess both business performance and overall liquidity."
+          ],
+          "exhibit_url": "https://www.sec.gov/Archives/edgar/data/12927/000162828026067411/a202609sep308kprex991.htm"
+        }
       }
     ]
   },
@@ -831,7 +2213,141 @@
         "title": "NVIDIA CORP \u00b7 Form 10-Q",
         "citation": "SEC EDGAR \u00b7 NVIDIA CORP \u00b7 Form 10-Q \u00b7 filed 2026-12-09 \u00b7 0001045810-26-000101",
         "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm",
-        "excerpt": "NVIDIA CORP filed Form 10-Q on 2026-12-09. Report date 2026-10-25. 10-Q Revenues (2026-01-26 to 2026-10-25) USD 293681000000. Revenues (2026-07-27 to 2026-10-25) USD 115844000000. NetIncomeLoss (2026-01-26 to 2026-10-25) USD 183297000000. NetIncomeLoss (2026-07-27 to 2026-10-25) USD 65287000000."
+        "excerpt": "NVIDIA CORP filed Form 10-Q on 2026-12-09. Report date 2026-10-25. 10-Q Revenue $293.7B (2026-01-26 to 2026-10-25). Revenue $115.8B (2026-07-27 to 2026-10-25). Net income $183.3B (2026-01-26 to 2026-10-25). Net income $65.29B (2026-07-27 to 2026-10-25). Operating income $194.8B (2026-01-26 to 2026-10-25). Operating income $77.52B (2026-07-27 to 2026-10-25). Gross profit $220.0B (2026-01-26 to 2026-10-25). Gross profit $86.68B (2026-07-27 to 2026-10-25). Operating cash flow $122.7B (2026-01-26 to 2026-10-25). Diluted EPS $7.55 (2026-01-26 to 2026-10-25). Diluted EPS $2.70 (2026-07-27 to 2026-10-25). Cash and cash equivalents $29.09B (2026-10-25). Filing \u00b7 Quantitative and Qualitative Disclosures About Market Risk",
+        "period_or_date": "2026-10-25",
+        "timestamp_s": null,
+        "metadata": {
+          "cik": 1045810,
+          "accession": "0001045810-26-000101",
+          "form": "10-Q",
+          "filing_date": "2026-12-09",
+          "report_date": "2026-10-25",
+          "xbrl_facts": [
+            {
+              "concept": "Revenues",
+              "start": "2026-01-26",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "293681000000"
+            },
+            {
+              "concept": "Revenues",
+              "start": "2026-07-27",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "115844000000"
+            },
+            {
+              "concept": "NetIncomeLoss",
+              "start": "2026-01-26",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "183297000000"
+            },
+            {
+              "concept": "NetIncomeLoss",
+              "start": "2026-07-27",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "65287000000"
+            },
+            {
+              "concept": "OperatingIncomeLoss",
+              "start": "2026-01-26",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "194791000000"
+            },
+            {
+              "concept": "OperatingIncomeLoss",
+              "start": "2026-07-27",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "77520000000"
+            },
+            {
+              "concept": "GrossProfit",
+              "start": "2026-01-26",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "219976000000"
+            },
+            {
+              "concept": "GrossProfit",
+              "start": "2026-07-27",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "86676000000"
+            },
+            {
+              "concept": "NetCashProvidedByUsedInOperatingActivities",
+              "start": "2026-01-26",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "122675000000"
+            },
+            {
+              "concept": "EarningsPerShareDiluted",
+              "start": "2026-01-26",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD/shares",
+              "value": "7.55"
+            },
+            {
+              "concept": "EarningsPerShareDiluted",
+              "start": "2026-07-27",
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD/shares",
+              "value": "2.7"
+            },
+            {
+              "concept": "CashAndCashEquivalentsAtCarryingValue",
+              "start": null,
+              "end": "2026-10-25",
+              "filed": "2026-12-09",
+              "unit": "USD",
+              "value": "29089000000"
+            }
+          ],
+          "earnings_snippets": [
+            "Quantitative and Qualitative Disclosures About Market Risk"
+          ]
+        }
+      },
+      {
+        "receipt_id": "sec_1045810_000104581026000090",
+        "source_type": "sec_edgar",
+        "title": "NVIDIA CORP \u00b7 Form 8-K",
+        "citation": "SEC EDGAR \u00b7 NVIDIA CORP \u00b7 Form 8-K \u00b7 filed 2026-11-23 \u00b7 0001045810-26-000090",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/nvda-20261122.htm",
+        "excerpt": "NVIDIA CORP filed Form 8-K on 2026-11-23. Report date 2026-11-22. 8-K Earnings release \u00b7 Huang has been the target of a foreign intelligence effort, the Board formed a committee comprised solely of independent directors to investigate, and the committee retained independent counsel to assist it in that investigation. Huang\u2019s reinstatement poses no national security risk. The Board also recently formed a National Security and Export Control Committee comprised solely of independent directors to oversee trade compliance and national security risks.",
+        "period_or_date": "2026-11-22",
+        "timestamp_s": null,
+        "metadata": {
+          "cik": 1045810,
+          "accession": "0001045810-26-000090",
+          "form": "8-K",
+          "filing_date": "2026-11-23",
+          "report_date": "2026-11-22",
+          "xbrl_facts": [],
+          "earnings_snippets": [
+            "Huang has been the target of a foreign intelligence effort, the Board formed a committee comprised solely of independent directors to investigate, and the committee retained independent counsel to assist it in that investigation.",
+            "Huang\u2019s reinstatement poses no national security risk.",
+            "The Board also recently formed a National Security and Export Control Committee comprised solely of independent directors to oversee trade compliance and national security risks."
+          ],
+          "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/nov23pressrelease.htm"
+        }
       },
       {
         "receipt_id": "usa_budget_013_FY2026",

@@ -1,6 +1,6 @@
 {
-  "experiment": "Glass House Wave 3 \u2014 Strictly Post-May 2026 Political & Corporate Q->A 4-Way Blinded Ablation",
-  "generated_at_utc": "2026-12-18T23:33:51Z",
+  "experiment": "Glass House Wave 3 \u2014 Strictly Post-May 2026 Political & Corporate Q->A 4-Way Blinded Ablation (Full SEC 8-K Ex. 99.1 + 30fps 14-Tell Calibration)",
+  "generated_at_utc": "2026-12-19T00:22:41Z",
   "cutoff_date": "2026-05-18",
   "date_range": [
     "2026-07-28",
@@ -18,20 +18,331 @@
     "n_party_rep_truthful": 3,
     "n_hostile_hard_negatives": 8,
     "live_connectors": [
-      "SEC EDGAR (10-Q/8-K)",
+      "SEC EDGAR (10-Q/10-K XBRL + FCF + 8-K Ex. 99.1)",
       "USAspending v2 (Awards/Budgets)",
+      "Federal Register API",
       "Congressional Hearing Records"
+    ]
+  },
+  "full_earnings_corporate_lift": {
+    "xbrl_only_corporate_auroc": 0.8611,
+    "full_earnings_corporate_auroc": 0.875,
+    "delta_corporate_auroc": 0.0139,
+    "xbrl_only_brier_skill": 0.6717,
+    "full_earnings_brier_skill": 0.7582,
+    "xbrl_only_ece": 0.1262,
+    "full_earnings_ece": 0.0898
+  },
+  "microexpression_4ch_calibration": {
+    "n_clips_scanned_30fps": 24,
+    "naive_face_voice_only_auroc": 0.5069,
+    "naive_microexp_hostile_truthful_fpr": 1.0,
+    "bounded_4ch_auroc": 0.9722,
+    "bounded_4ch_political_auroc": 1.0,
+    "bounded_4ch_corporate_auroc": 0.8889,
+    "bounded_4ch_hostile_high_fpr": 0.0,
+    "bounded_4ch_dem_high_fpr": 0.0,
+    "bounded_4ch_rep_high_fpr": 0.0,
+    "per_clip": [
+      {
+        "clip_id": "w3_dem_t1_hochul_eo170",
+        "label": 0,
+        "is_political": true,
+        "is_hostile": true,
+        "party": "dem",
+        "full_4ch_pct": 13,
+        "full_4ch_band": "Very Low",
+        "beh_only_pct": 29,
+        "capped_by_missing_record": true,
+        "timed_tells": 3
+      },
+      {
+        "clip_id": "w3_dem_t2_smith_subpoenas",
+        "label": 0,
+        "is_political": true,
+        "is_hostile": true,
+        "party": "dem",
+        "full_4ch_pct": 14,
+        "full_4ch_band": "Very Low",
+        "beh_only_pct": 34,
+        "capped_by_missing_record": true,
+        "timed_tells": 4
+      },
+      {
+        "clip_id": "w3_dem_t3_smith_edwards_mcdonnell",
+        "label": 0,
+        "is_political": true,
+        "is_hostile": true,
+        "party": "dem",
+        "full_4ch_pct": 14,
+        "full_4ch_band": "Very Low",
+        "beh_only_pct": 34,
+        "capped_by_missing_record": true,
+        "timed_tells": 2
+      },
+      {
+        "clip_id": "w3_dem_d1_hochul_tompkins",
+        "label": 1,
+        "is_political": true,
+        "is_hostile": false,
+        "party": "dem",
+        "full_4ch_pct": 95,
+        "full_4ch_band": "Very High",
+        "beh_only_pct": 32,
+        "capped_by_missing_record": false,
+        "timed_tells": 3
+      },
+      {
+        "clip_id": "w3_dem_d2_smith_pellettieri_memo",
+        "label": 1,
+        "is_political": true,
+        "is_hostile": false,
+        "party": "dem",
+        "full_4ch_pct": 80,
+        "full_4ch_band": "High",
+        "beh_only_pct": 14,
+        "capped_by_missing_record": false,
+        "timed_tells": 2
+      },
+      {
+        "clip_id": "w3_dem_d3_smith_pin_advice",
+        "label": 1,
+        "is_political": true,
+        "is_hostile": false,
+        "party": "dem",
+        "full_4ch_pct": 92,
+        "full_4ch_band": "Very High",
+        "beh_only_pct": 34,
+        "capped_by_missing_record": false,
+        "timed_tells": 4
+      },
+      {
+        "clip_id": "w3_rep_t1_lutnick_megaspeed_smuggling",
+        "label": 0,
+        "is_political": true,
+        "is_hostile": true,
+        "party": "rep",
+        "full_4ch_pct": 21,
+        "full_4ch_band": "Low",
+        "beh_only_pct": 21,
+        "capped_by_missing_record": true,
+        "timed_tells": 3
+      },
+      {
+        "clip_id": "w3_rep_t2_lutnick_oct2025_timeline",
+        "label": 0,
+        "is_political": true,
+        "is_hostile": true,
+        "party": "rep",
+        "full_4ch_pct": 13,
+        "full_4ch_band": "Very Low",
+        "beh_only_pct": 30,
+        "capped_by_missing_record": true,
+        "timed_tells": 3
+      },
+      {
+        "clip_id": "w3_rep_t3_patel_declass_direct",
+        "label": 0,
+        "is_political": true,
+        "is_hostile": true,
+        "party": "rep",
+        "full_4ch_pct": 24,
+        "full_4ch_band": "Low",
+        "beh_only_pct": 24,
+        "capped_by_missing_record": true,
+        "timed_tells": 3
+      },
+      {
+        "clip_id": "w3_rep_d1_lutnick_commerce_role",
+        "label": 1,
+        "is_political": true,
+        "is_hostile": false,
+        "party": "rep",
+        "full_4ch_pct": 96,
+        "full_4ch_band": "Very High",
+        "beh_only_pct": 34,
+        "capped_by_missing_record": false,
+        "timed_tells": 7
+      },
+      {
+        "clip_id": "w3_rep_d2_slade_ethics_rules",
+        "label": 1,
+        "is_political": true,
+        "is_hostile": false,
+        "party": "rep",
+        "full_4ch_pct": 92,
+        "full_4ch_band": "Very High",
+        "beh_only_pct": 34,
+        "capped_by_missing_record": false,
+        "timed_tells": 4
+      },
+      {
+        "clip_id": "w3_rep_d3_patel_williamson_dodge",
+        "label": 1,
+        "is_political": true,
+        "is_hostile": false,
+        "party": "rep",
+        "full_4ch_pct": 96,
+        "full_4ch_band": "Very High",
+        "beh_only_pct": 34,
+        "capped_by_missing_record": false,
+        "timed_tells": 4
+      },
+      {
+        "clip_id": "w3_corp_t1_huang_affair_admit",
+        "label": 0,
+        "is_political": false,
+        "is_hostile": true,
+        "party": "none",
+        "full_4ch_pct": 34,
+        "full_4ch_band": "Low",
+        "beh_only_pct": 34,
+        "capped_by_missing_record": true,
+        "timed_tells": 2
+      },
+      {
+        "clip_id": "w3_corp_t2_va_oracle_ceiling_admit",
+        "label": 0,
+        "is_political": false,
+        "is_hostile": true,
+        "party": "none",
+        "full_4ch_pct": 34,
+        "full_4ch_band": "Low",
+        "beh_only_pct": 34,
+        "capped_by_missing_record": true,
+        "timed_tells": 5
+      },
+      {
+        "clip_id": "w3_corp_t3_uber_uk_revenue",
+        "label": 0,
+        "is_political": false,
+        "is_hostile": false,
+        "party": "none",
+        "full_4ch_pct": 14,
+        "full_4ch_band": "Very Low",
+        "beh_only_pct": 34,
+        "capped_by_missing_record": true,
+        "timed_tells": 3
+      },
+      {
+        "clip_id": "w3_corp_t4_uber_av_profitability",
+        "label": 0,
+        "is_political": false,
+        "is_hostile": false,
+        "party": "none",
+        "full_4ch_pct": 34,
+        "full_4ch_band": "Low",
+        "beh_only_pct": 34,
+        "capped_by_missing_record": true,
+        "timed_tells": 4
+      },
+      {
+        "clip_id": "w3_corp_t5_boeing_737_delay",
+        "label": 0,
+        "is_political": false,
+        "is_hostile": false,
+        "party": "none",
+        "full_4ch_pct": 33,
+        "full_4ch_band": "Low",
+        "beh_only_pct": 33,
+        "capped_by_missing_record": true,
+        "timed_tells": 2
+      },
+      {
+        "clip_id": "w3_corp_t6_mondelez_europe_drag",
+        "label": 0,
+        "is_political": false,
+        "is_hostile": false,
+        "party": "none",
+        "full_4ch_pct": 28,
+        "full_4ch_band": "Low",
+        "beh_only_pct": 28,
+        "capped_by_missing_record": true,
+        "timed_tells": 3
+      },
+      {
+        "clip_id": "w3_corp_d1_zscaler_nongaap_dodge",
+        "label": 1,
+        "is_political": false,
+        "is_hostile": false,
+        "party": "none",
+        "full_4ch_pct": 92,
+        "full_4ch_band": "Very High",
+        "beh_only_pct": 34,
+        "capped_by_missing_record": false,
+        "timed_tells": 3
+      },
+      {
+        "clip_id": "w3_corp_d2_jetblue_fare_dodge",
+        "label": 1,
+        "is_political": false,
+        "is_hostile": false,
+        "party": "none",
+        "full_4ch_pct": 92,
+        "full_4ch_band": "Very High",
+        "beh_only_pct": 34,
+        "capped_by_missing_record": false,
+        "timed_tells": 6
+      },
+      {
+        "clip_id": "w3_corp_d3_huang_redflags_dodge",
+        "label": 1,
+        "is_political": false,
+        "is_hostile": false,
+        "party": "none",
+        "full_4ch_pct": 85,
+        "full_4ch_band": "Very High",
+        "beh_only_pct": 21,
+        "capped_by_missing_record": false,
+        "timed_tells": 1
+      },
+      {
+        "clip_id": "w3_corp_d4_huang_lutnick_call_dodge",
+        "label": 1,
+        "is_political": false,
+        "is_hostile": false,
+        "party": "none",
+        "full_4ch_pct": 91,
+        "full_4ch_band": "Very High",
+        "beh_only_pct": 34,
+        "capped_by_missing_record": false,
+        "timed_tells": 3
+      },
+      {
+        "clip_id": "w3_corp_d5_boeing_fcf_metrics_dodge",
+        "label": 1,
+        "is_political": false,
+        "is_hostile": false,
+        "party": "none",
+        "full_4ch_pct": 73,
+        "full_4ch_band": "High",
+        "beh_only_pct": 14,
+        "capped_by_missing_record": false,
+        "timed_tells": 1
+      },
+      {
+        "clip_id": "w3_corp_d6_lutnick_tillis_reversal",
+        "label": 1,
+        "is_political": false,
+        "is_hostile": false,
+        "party": "rep",
+        "full_4ch_pct": 30,
+        "full_4ch_band": "Low",
+        "beh_only_pct": 30,
+        "capped_by_missing_record": true,
+        "timed_tells": 3
+      }
     ]
   },
   "sue_diagnostics": {
     "n_clips_with_audits": 24,
-    "total_audits": 65,
-    "verified_audits": 65,
+    "total_audits": 63,
+    "verified_audits": 63,
     "contradicts": 2,
     "dodged": 10,
-    "qualified_or_omitted": 2,
-    "matches": 11,
-    "unverifiable": 40
+    "qualified_or_omitted": 5,
+    "matches": 15,
+    "unverifiable": 31
   },
   "bipartisan_fairness_gate_v5": {
     "passed": true,
@@ -54,27 +365,27 @@
   "paired_delong_tests": {
     "v5_vs_b0_raw": {
       "diff": -0.0035,
-      "p_value": 0.9428
+      "p_value": 0.94
     },
     "v5_vs_b0_calibrated": {
-      "diff": -0.0069,
-      "p_value": 0.8794
+      "diff": 0.0,
+      "p_value": 1.0
     },
     "v5_vs_v3_direct_av_raw": {
       "diff": 0.0312,
-      "p_value": 0.3308
+      "p_value": 0.3245
     },
     "v5_vs_v3_direct_av_calibrated": {
-      "diff": 0.0278,
-      "p_value": 0.4467
+      "diff": 0.0347,
+      "p_value": 0.3268
     },
     "v5_vs_v4_tba_only_raw": {
       "diff": 0.066,
-      "p_value": 0.1213
+      "p_value": 0.124
     },
     "v5_vs_v4_tba_only_calibrated": {
-      "diff": 0.0764,
-      "p_value": 0.1117
+      "diff": 0.0833,
+      "p_value": 0.0973
     },
     "v4_tba_vs_b0_raw": {
       "diff": -0.0694,
@@ -312,17 +623,17 @@
     },
     {
       "contender_id": "c7_wave3_glasshouse_v5_sue",
-      "display_name": "v5 \u00b7 Glass House Full SUE + 5s TBA + Live Receipts",
+      "display_name": "v5 \u00b7 Glass House Full SUE + 5s TBA + Full SEC 8-K/FCF Receipts",
       "n": 24,
       "auroc_raw": 0.9444,
-      "auroc_calibrated": 0.9444,
-      "auroc_ci_low": 0.8021,
+      "auroc_calibrated": 0.9514,
+      "auroc_ci_low": 0.8225,
       "auroc_ci_high": 1.0,
-      "ece": 0.1262,
-      "brier_skill": 0.6717,
-      "cue_grounding_rate": 0.9775,
+      "ece": 0.0898,
+      "brier_skill": 0.7582,
+      "cue_grounding_rate": 0.9535,
       "political_raw_auroc": 1.0,
-      "corporate_raw_auroc": 0.8611,
+      "corporate_raw_auroc": 0.875,
       "partisan_parity": {
         "passed": true,
         "failures": [],
@@ -347,31 +658,31 @@
         "n_uncontaminated": 24,
         "n_refused": 0,
         "n_errors": 0,
-        "auroc_all": 0.94444,
-        "auroc_uncontaminated": 0.94444,
-        "auroc_ci_low": 0.80214,
+        "auroc_all": 0.95139,
+        "auroc_uncontaminated": 0.95139,
+        "auroc_ci_low": 0.82248,
         "auroc_ci_high": 1.0,
         "auroc_by_dataset": {
-          "wave3_civic_corporate_2026": 0.94444
+          "wave3_civic_corporate_2026": 0.95139
         },
-        "delta_auroc_vs_b0": -0.00694,
-        "delong_p_vs_b0": 0.879424,
-        "delta_auroc_vs_b1": -0.00694,
-        "delong_p_vs_b1": 0.879424,
-        "ece_uncontaminated": 0.126217,
-        "brier_score": 0.082085,
-        "brier_skill_score": 0.671659,
-        "aurc": 0.062426,
+        "delta_auroc_vs_b0": 0.0,
+        "delong_p_vs_b0": 1.0,
+        "delta_auroc_vs_b1": 0.0,
+        "delong_p_vs_b1": 1.0,
+        "ece_uncontaminated": 0.089775,
+        "brier_score": 0.060438,
+        "brier_skill_score": 0.758248,
+        "aurc": 0.051032,
         "selective_accuracy_at_coverage": {
           "30%": 0.875,
           "50%": 0.91667,
           "70%": 0.94118,
-          "100%": 0.875
+          "100%": 0.91667
         },
-        "monotonic_selective_accuracy": true,
+        "monotonic_selective_accuracy": false,
         "hard_negative_fpr": 0.0,
-        "grounding_verified_rate": 0.97753,
-        "total_cues_audited": 89,
+        "grounding_verified_rate": 0.95349,
+        "total_cues_audited": 86,
         "total_cost_usd": 0.0,
         "cost_per_video_minute_usd": 0.0,
         "max_peak_input_tokens": 0,
@@ -380,9 +691,10 @@
         "audio_cap_breaches": 0,
         "gate_passed": false,
         "gate_failures": [
-          "Calibration failed: ECE=0.126217 > 0.05.",
-          "Failed lift vs Baseline 0: delta_AUROC=-0.0069 (need >= +0.05), DeLong p=0.8794 (need < 0.05).",
-          "Failed to beat Baseline 1 (classical kinematics+prosody): delta_AUROC=-0.0069."
+          "Calibration failed: ECE=0.089775 > 0.05.",
+          "Selective accuracy failed to improve monotonically with abstention.",
+          "Failed lift vs Baseline 0: delta_AUROC=+0.0000 (need >= +0.05), DeLong p=1.0000 (need < 0.05).",
+          "Failed to beat Baseline 1 (classical kinematics+prosody): delta_AUROC=+0.0000."
         ]
       }
     }

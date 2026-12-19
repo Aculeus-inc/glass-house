@@ -29,6 +29,8 @@ from veritas_receipts import (
     enforce_steel_man_invariant, parse_user_receipts, render_receipt_card_png, verify_receipt_citations,
 )
 from veritas_receipts.edgar import fetch_sec_receipts
+from veritas_receipts.evidence import evidence_download
+from veritas_receipts.federal_register import fetch_federal_register_receipts
 from veritas_receipts.usaspending import fetch_agency_budget_receipts, fetch_award_receipts
 
 app = FastAPI(title="Glass House", docs_url=None, redoc_url=None, openapi_url=None)
@@ -117,6 +119,11 @@ def clip_detail(clip_id: str) -> dict:
     return detail
 
 
+@app.get("/api/clips/{clip_id}/evidence.json")
+def evidence(clip_id: str) -> JSONResponse:
+    return evidence_download(clip_id, clip_detail(clip_id))
+
+
 @app.get("/api/clips/{clip_id}/receipt-card")
 def card(clip_id: str) -> ReceiptCard:
     return ReceiptCard.model_validate(clip_detail(clip_id)["receipt_card"])
@@ -168,6 +175,7 @@ def logout(response: Response):
 
 SOURCES = {
     "sec_edgar": fetch_sec_receipts,
+    "federal_register": fetch_federal_register_receipts,
     "usaspending_awards": fetch_award_receipts,
     "usaspending_agency": fetch_agency_budget_receipts,
 }

@@ -28,8 +28,14 @@ TRANSCRIPT = "We voted in May. We voted twice."
 AUDIT = dict(claim_text="We voted in May.", receipt_id="user_r01", verdict="contradicts",
              explanation="The speaker lied.", benign_reading="")
 QUESTION = "Which minutes record the vote?"
-HISTORY = ("hist_clapper_2013_nsa", "hist_tobacco_1994_nicotine",
-           "hist_holmes_2015_theranos", "hist_sbf_2022_ftx")
+HISTORY = (
+    "hist_clapper_2013_nsa",
+    "hist_tobacco_1994_nicotine",
+    "hist_holmes_2015_theranos",
+    "hist_sbf_2022_ftx",
+    "hist_boeing_2019_737max",
+    "hist_buffett_2010_fcic",
+)
 
 
 def _json(path):
@@ -106,7 +112,7 @@ def test_deterministic_bundle_and_missing_media(bundle, tmp_path_factory):
     assert not list(target.rglob("*.jpg"))
     assert (target / "public/index.html").is_file()
     _png((target / "public/og-card.png").read_bytes())
-    assert len(_json(target / "api/_data/samples.json")) == 4
+    assert len(_json(target / "api/_data/samples.json")) == len(HISTORY)
 
 
 def test_builder_preserves_other_projects_and_rolls_back(tmp_path_factory, bundle, monkeypatch):
@@ -216,7 +222,7 @@ def test_hydration_and_static_media(bundle, video):
     details = _json(bundle / "api/_data/clips_detail.json")
     assert json.loads(initial) == samples
     assert "/api/video/" not in initial and "/api/artifact?" not in initial
-    assert len(details) == len(samples) == 4
+    assert len(details) == len(samples) == len(HISTORY)
     for sample, name in zip(samples, HISTORY, strict=True):
         cid = sample["clip_id"]
         assert re.fullmatch(r"sample-\d+", cid)
@@ -233,7 +239,7 @@ def test_hydration_and_static_media(bundle, video):
         assert details[cid]["receipt_card"] == read["receipt_card"]
         assert details[cid]["clip"]["video_path"] == sample["video_url"]
         crops = [m["crop_url"] for m in read["moments"] if m["crop_url"]]
-        assert bool(crops) == (name != "hist_holmes_2015_theranos")
+        assert bool(crops) == (name not in {"hist_holmes_2015_theranos", "hist_buffett_2010_fcic"})
         for url in crops:
             assert url.startswith(f"/media/artifacts/historical_showcase/{name}/")
             assert (public / url[1:]).is_file()
@@ -276,7 +282,7 @@ def upstream(monkeypatch):
 
 
 def test_showcase_routes(client, bundle):
-    assert client.get("/api/status").json()["n_clips"] == 4
+    assert client.get("/api/status").json()["n_clips"] == len(HISTORY)
     assert client.get("/api/leaderboard").json() == _json(ROOT / "reports/leaderboard.json")
     samples = client.get("/api/samples").json()
     assert samples == _json(bundle / "api/_data/samples.json")

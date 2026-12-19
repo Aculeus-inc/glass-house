@@ -114,8 +114,8 @@ def _showcase(public: Path, data: Path, source: Path, strict: bool) -> list[dict
     clips = json.loads((ROOT / "data/manifests/historical_showcase.json").read_text(encoding="utf-8"))
     report = ROOT / "reports/predictions/c7_glasshouse_historical_showcase.json"
     predictions = {p["clip_id"]: p for p in json.loads(report.read_text(encoding="utf-8"))}
-    if len(clips) != 4 or {c["clip_id"] for c in clips} != predictions.keys() or clips[0]["clip_id"] != LEAD:
-        raise ValueError("Expected the four published cases, starting with the Clapper hearing.")
+    if len(clips) < 4 or {c["clip_id"] for c in clips} != predictions.keys() or clips[0]["clip_id"] != LEAD:
+        raise ValueError("Expected at least four published cases, starting with the Clapper hearing.")
     media = public / "media"
     _copy_media(source, media, clips, predictions, strict)
     cards = media / "cards"
@@ -278,7 +278,8 @@ def build_vercel_bundle(
         data.mkdir(parents=True)
         package = stage / "api/veritas_receipts"
         package.mkdir()
-        for name in ("__init__", "models", "parser", "edgar", "usaspending", "congress", "sue_engine"):
+        for name in ("__init__", "models", "parser", "edgar", "federal_register", "usaspending",
+                     "congress", "sue_engine", "evidence"):
             shutil.copyfile(ROOT / f"src/veritas/receipts/{name}.py", package / f"{name}.py")
         for name in ("microexpression_scan", "wording_scan"):
             shutil.copyfile(ROOT / f"src/veritas/features/{name}.py", package / f"{name}.py")
