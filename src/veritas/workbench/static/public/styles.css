@@ -130,27 +130,40 @@ h4 { font-size: var(--body); letter-spacing: -.015em; font-weight: 700; line-hei
 .portrait .frame :is(img,video) { object-position: 50% 25%; }
 .portrait[data-subject="James Clapper"] .frame { width: 76%; }
 .portrait[data-subject="Tobacco company executives"] .frame { width: 64%; }
-.portrait[data-subject="Elizabeth Holmes"] .frame { width: 82%; }
-.portrait[data-subject="Elizabeth Holmes"] .frame:not(:has(img)) video { object-position: 50% 21%; }
+.portrait[data-subject="Elizabeth Holmes"] .frame { width: 58%; }
+.portrait[data-subject="Elizabeth Holmes"] .frame.has-portrait img { object-position: 56% 36%; }
+.portrait[data-subject="Elizabeth Holmes"] .frame video { object-position: 50% 21%; }
+.portrait[data-subject="Elizabeth Holmes"]::after {
+  background: linear-gradient(90deg, var(--ink) 42%, rgba(20,20,17,.92) 48%, transparent 66%);
+}
 .portrait[data-subject="Sam Bankman-Fried"] .frame { width: 76%; }
 .portrait[data-subject="Dennis Muilenburg"] .frame { width: 76%; }
-.portrait[data-subject="Warren Buffett"] .frame { width: 74%; }
+.portrait[data-subject="Warren Buffett"] .frame { width: 56%; }
 /* Keep the hearing footage above the broadcasters’ lower thirds and corner clock bugs. */
 .portrait[data-subject="Dennis Muilenburg"] .frame :is(img, video) {
   height: 138%;
   object-position: 50% top;
 }
-.portrait[data-subject="Warren Buffett"] .frame :is(img, video) {
+.portrait[data-subject="Warren Buffett"] .frame.has-portrait img {
+  height: 100%;
+  margin-top: 0;
+  object-position: 50% 28%;
+  filter: grayscale(1) contrast(1.08) brightness(.98);
+}
+.portrait[data-subject="Warren Buffett"] .frame video {
   height: 126%;
   margin-top: -2%;
   object-position: 42% 16%;
   filter: grayscale(1) contrast(1.1) brightness(.94);
 }
 .portrait[data-subject="Warren Buffett"]::after {
+  background: linear-gradient(90deg, var(--ink) 44%, rgba(20,20,17,.92) 50%, transparent 66%);
+}
+.portrait[data-subject="Warren Buffett"]:has(video.live)::after {
   background:
     linear-gradient(0deg, var(--ink) 0%, var(--ink) 18%, rgba(20,20,17,.88) 28%, transparent 42%),
     radial-gradient(ellipse 46% 32% at 96% 4%, var(--ink) 0%, var(--ink) 45%, rgba(20,20,17,.82) 72%, transparent 100%),
-    linear-gradient(90deg, var(--ink) 7%, rgba(20,20,17,.97) 25%, rgba(20,20,17,.85) 38%, rgba(20,20,17,.52) 50%, transparent 68%);
+    linear-gradient(90deg, var(--ink) 44%, rgba(20,20,17,.92) 50%, transparent 66%);
 }
 /* The lower third begins at 77.5% of the source. Keep the top 76% at most. */
 .portrait[data-subject="Sam Bankman-Fried"] .frame :is(img, video) {
@@ -241,6 +254,7 @@ h1 span { color: var(--accent); }
 .case.is-dodged[aria-pressed=true]::before { background: var(--amber-ink); }
 .case .frame { width: 34%; aspect-ratio: 1.6; flex: none; border-radius: 3px; }
 .case .frame :is(img, video) { height: 138%; object-position: 50% 8%; }
+.case .frame.has-portrait img { height: 100%; object-position: 50% 24%; }
 .case > span { min-width: 0; }
 .case strong { color: var(--ink); font-weight: 650; font-size: var(--body); letter-spacing: -.02em; }
 .case:hover strong { text-decoration: underline; text-underline-offset: .2em; }
@@ -739,7 +753,9 @@ details:last-of-type { margin-bottom: 12px; }
   .ledger-row { column-gap: 12px; }
   .portrait[data-subject="James Clapper"] .frame { width: 72%; }
   .portrait[data-subject="James Clapper"] .frame :is(img, video) { object-position: 62% 24%; }
-  .portrait::after { background: linear-gradient(90deg, var(--ink) 32%, rgba(20,20,17,.94) 44%, transparent 74%); }
+  .portrait[data-subject="Elizabeth Holmes"] .frame { width: 68%; }
+  .portrait[data-subject="Warren Buffett"] .frame { width: 64%; }
+  .portrait::after, .portrait[data-subject]::after { background: linear-gradient(90deg, var(--ink) 32%, rgba(20,20,17,.94) 44%, transparent 74%); }
 }
 @media (max-width: 920px) {
   :root { --headline: 44px; }
@@ -781,14 +797,16 @@ details:last-of-type { margin-bottom: 12px; }
     height: clamp(290px, 82vw, 480px);
   }
   .portrait .frame :is(img, video) { object-position: 50% 15%; }
-  .portrait[data-subject="Elizabeth Holmes"] .frame:not(:has(img)) video { object-position: 73% 30%; }
+  .portrait[data-subject="Elizabeth Holmes"] .frame.has-portrait img { object-position: 60% 24%; }
+  .portrait[data-subject="Elizabeth Holmes"] .frame video { object-position: 73% 30%; }
   .portrait::after, .portrait[data-subject]::after {
     height: clamp(290px, 82vw, 480px);
     background: linear-gradient(0deg, var(--ink) 14%, rgba(20,20,17,.92) 34%, transparent 62%);
   }
   .cover-content { width: 100%; max-width: none; }
   .portrait[data-subject="James Clapper"] .frame :is(img, video) { object-position: 50% 18%; transform: none; }
-  .portrait[data-subject="Warren Buffett"] .frame :is(img, video) { height: 136%; margin-top: -10%; object-position: 46% 34%; }
+  .portrait[data-subject="Warren Buffett"] .frame.has-portrait img { height: 100%; margin-top: 0; object-position: 50% 20%; }
+  .portrait[data-subject="Warren Buffett"] .frame video { height: 136%; margin-top: -10%; object-position: 46% 34%; }
   h1 { line-height: 1.02; letter-spacing: -.038em; word-spacing: .04em; margin-left: 0; }
   #cover-verdict { margin-top: 20px; gap: 8px; }
   .byline { margin-top: 8px; gap: 0; font-size: var(--caption); }

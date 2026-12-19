@@ -55,6 +55,7 @@
       headline: "How many tests can Edison run?",
       question: "How many tests can your device Edison do? The Wall Street Journal says it can only do 15 out of 240.",
       venue: "Theranos CEO on CNBC’s Mad Money", format: "CEO interview", still: 9.8,
+      portrait: "portraits/elizabeth-holmes.webp",
       captions: [
         [0, "Jim Cramer: Well, how many tests can your device Edison do?"],
         [3, "Jim Cramer: The Wall Street Journal says it can only do 15 out of 240."],
@@ -119,6 +120,7 @@
       headline: "Did Buffett hedge Berkshire’s swaps?",
       question: "You do not hedge that?",
       venue: "Financial Crisis Inquiry Commission", format: "Commission hearing", still: 16,
+      portrait: "portraits/warren-buffett.webp",
       captions: [
         [0, "Buffett: …wide problems, and, and I've said—"],
         [0.945, "Commissioner Wallison: What do you—"],
@@ -194,9 +196,10 @@
     return null;
   }
 
+  const assetBase = (document.querySelector('link[rel="icon"]')?.getAttribute("href") || "/").replace(/[^/]+$/, "");
   const mediaPaths = {
     video: /^\/(?:api\/video\/[^/]+|media\/.+\.mp4)$/i,
-    image: /^\/(?:api\/artifact|media\/.+\.(?:jpe?g|png|webp))$/i,
+    image: /^\/(?:api\/artifact|media\/.+\.(?:jpe?g|png|webp)|(?:static\/public\/)?portraits\/[a-z0-9-]+\.(?:jpe?g|png|webp))$/i,
     card: /^\/(?:api\/clips\/[^/]+\/receipt-card\.png|media\/.+\.png)$/i
   };
 
@@ -408,11 +411,15 @@
 
   function artwork(sample, large = false) {
     const story = sample.consumer_read;
-    const source = mediaUrl(story.moments?.find(m => m.crop_url)?.crop_url
+    const portraitFile = sample.is_historical_showcase && editorial.get(story.speaker)?.portrait;
+    const portrait = portraitFile ? mediaUrl(assetBase + portraitFile, "image") : null;
+    const source = portrait || mediaUrl(story.moments?.find(m => m.crop_url)?.crop_url
       || story.five_second_clusters?.find(c => c.crop_url)?.crop_url, "image");
     const frame = el("div", null, "frame");
+    if (portrait) frame.classList.add("has-portrait");
     frame.setAttribute("aria-hidden", "true");
     function fromVideo() {
+      frame.classList.remove("has-portrait");
       const still = el("video");
       still.muted = true;
       still.playsInline = true;

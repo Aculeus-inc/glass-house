@@ -194,6 +194,11 @@ def test_site_and_research_assets(bundle):
     assert 'href="/license.txt"' in home and (public / "license.txt").read_bytes() == (ROOT / "LICENSE").read_bytes()
     for name in ("app.js", "styles.css", "favicon.svg", "logo.svg", "site.webmanifest"):
         assert f'"/{name}"' in home and (public / name).is_file()
+    for portrait in ("warren-buffett.webp", "elizabeth-holmes.webp"):
+        asset = public / "portraits" / portrait
+        assert asset.is_file()
+        with Image.open(asset) as img:
+            assert img.format == "WEBP" and img.width >= 1000
     assert f'<link rel="canonical" href="{SITE}/">' in home
     meta = {}
     for tag in re.findall(r"<meta [^>]*>", home):

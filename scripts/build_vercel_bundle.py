@@ -166,6 +166,13 @@ def _public_site(public: Path, samples: list[dict]) -> None:
     shutil.copyfile(ROOT / "LICENSE", public / "license.txt")
     for name in ("app.js", "styles.css", "logo.svg", "favicon.svg", "site.webmanifest"):
         shutil.copyfile(home / name, public / name)
+    portraits = home / "portraits"
+    if portraits.is_dir():
+        dest = public / "portraits"
+        dest.mkdir()
+        for asset in sorted(portraits.iterdir()):
+            if asset.is_file() and asset.suffix.lower() in {".webp", ".png", ".jpg", ".jpeg"}:
+                shutil.copyfile(asset, dest / asset.name)
     html = (home / "index.html").read_text(encoding="utf-8").replace("/static/public/", "/")
     if html.count("</head>") != 1:
         raise ValueError("Expected one public page head.")
