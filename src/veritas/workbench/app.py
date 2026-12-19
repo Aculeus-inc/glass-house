@@ -567,6 +567,7 @@ def create_app(
         preds_dir = reports_dir / "predictions"
         all_contender_preds: dict[str, Any] = {}
         record = uploads.get(clip_id)
+        sample_read = None
         if record:
             if record["prediction"]:
                 all_contender_preds[record["prediction"]["contender_id"]] = record["prediction"]
@@ -580,6 +581,10 @@ def create_app(
         if is_sample and contender_id is None:
             contender_id = next((name for name in _sample_reports() if name in all_contender_preds
                                  and _usable_sample(name, all_contender_preds[name])), None)
+            # The gallery has already scanned the exact published prediction.
+            # An explicitly selected comparison still gets its own review.
+            sample_read = next((s["consumer_read"] for s in _curated_samples()
+                                if s["clip_id"] == sample_id(clip_id)), None)
         if contender_id and contender_id in all_contender_preds:
             selected_pred = all_contender_preds[contender_id]
         elif all_contender_preds:
@@ -631,7 +636,7 @@ def create_app(
         return {
             "clip": clip_data,
             "prediction": selected_pred,
-            "consumer_read": translate_prediction_to_consumer_read(
+            "consumer_read": sample_read or translate_prediction_to_consumer_read(
                 clip_data, selected_pred, telemetry, bool(ref_ids), artifacts_dir=artifacts_dir, reports_dir=reports_dir,
             ) if selected_pred else None,
             "available_predictions": [c["contender_id"] for c in contender_comparison],

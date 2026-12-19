@@ -37,7 +37,7 @@ from veritas.receipts import parse_user_receipts
 from veritas.receipts.edgar import fetch_sec_receipts
 from veritas.receipts.usaspending import fetch_award_receipts
 from veritas.schemas import ContenderPrediction, GroundedCue
-from veritas.workbench.consumer import checked_receipt_audits, translate_prediction_to_consumer_read
+from veritas.workbench.consumer import checked_receipt_audits, scan_clip_behavior, translate_prediction_to_consumer_read
 
 MAX_UPLOAD_BYTES = 150 * 1024 * 1024
 EXTENSIONS = {".mp4", ".mov", ".webm", ".mkv"}
@@ -327,10 +327,21 @@ class UploadJobManager:
                     self._update(job, status="failed", stage="failed", error="Interrupted by server restart")
                 elif job["status"] == "completed":
                     data = json.loads(_inside(folder, "analysis.json").read_text(encoding="utf-8"))
+                    if "behavioral_tells" not in data["local_telemetry"]:
+                        self._measure_behavior(job, data)
+                        _write_json(_inside(folder, "analysis.json"), data)
                     self._index(job, data)
                 self._jobs[folder.name] = job
             except (OSError, ValueError, KeyError, TypeError):
                 logging.getLogger(__name__).warning("Cannot restore upload job %s", folder.name, exc_info=True)
+
+    def _measure_behavior(self, job: dict, data: dict) -> None:
+        video = _inside(self._folder(job["job_id"]), "target.mp4")
+        telemetry = data["local_telemetry"]
+        telemetry["behavioral_tells"] = scan_clip_behavior(
+            dict(video_path=video), data["prediction"], telemetry, self.artifacts,
+            crop_dir=_inside(self.artifacts, "uploads", job["clip_id"], "tells"),
+        )
 
     def _index(self, job: dict, data: dict) -> None:
         folder = self._folder(job["job_id"])
@@ -470,6 +481,10 @@ class UploadJobManager:
                     receipts_text=job["receipts_text"], enable_public_records=job["enable_public_records"],
                     public_record_query=job["public_record_query"], receipts_transport=self.receipts_transport,
                 )
+            # Run the native pass outside the job lock. The detail route only
+            # has a playback URL, so persist the measured rows with the clip.
+            progress("checking_timing", "Checking movement and speech timing", 95)
+            self._measure_behavior(job, analysis)
             with self._lock:
                 if jid in self._jobs:
                     _write_json(_inside(self._folder(jid), "analysis.json"), analysis)

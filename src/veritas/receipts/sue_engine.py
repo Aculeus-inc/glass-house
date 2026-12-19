@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import math
 import re
 from io import BytesIO
 from unicodedata import category
@@ -9,6 +10,13 @@ from unicodedata import category
 from PIL import Image, ImageDraw, ImageFont
 
 from .models import ClaimReceiptAudit, ReceiptCard, ReceiptItem
+
+if __package__ == "veritas_receipts":  # Small, self-contained Vercel package.
+    from .microexpression_scan import TellScanResult, scan_microexpressions
+    from .wording_scan import stimulus_windows_from_prediction
+else:
+    from ..features.microexpression_scan import TellScanResult, scan_microexpressions
+    from ..features.wording_scan import stimulus_windows_from_prediction
 
 _RECORD_VERDICTS = {"matches", "contradicts", "qualified_or_omitted"}
 _ALTERNATIVES = {
@@ -86,27 +94,197 @@ def _first(items):
     return items[0] if isinstance(items, list) and items else None
 
 
+def _checklist(tells, audits, directness, windows, timestamps_available):
+    """One slot per measurement. Never let repeated or mislabelled rows add votes."""
+    prediction = {
+        "receipt_audits": [a.model_dump() for a in audits], "directness_audit": directness,
+        "timestamps_available": timestamps_available,
+    }
+    items = {t.tell_id: t.to_dict() for t in scan_microexpressions(
+        prediction=prediction, stimulus_windows=windows,
+    )}
+    for result in tells or ():
+        row = result.to_dict() if isinstance(result, TellScanResult) else result
+        if not isinstance(row, dict) or row.get("tell_id") not in items:
+            continue
+        item = items[row["tell_id"]]
+        if row.get("family") != item["family"] or row.get("status") not in ("detected", "normal", "unavailable"):
+            continue
+        item.update({key: row[key] for key in item if key in row})
+        start, end = item["start_s"], item["end_s"]
+        timed = (timestamps_available and type(start) in (float, int) and math.isfinite(start) and start >= 0
+                 and type(end) in (float, int) and math.isfinite(end) and end >= start)
+        detected = item["status"] == "detected"
+        if not detected or not timed:
+            item.update(start_s=None, end_s=None, crop_path=None)
+        item["in_five_sec_window"] = (
+            detected and timed and item["in_five_sec_window"] is True
+            and (windows is None or any(t <= start <= min(stop, t + 5) for t, stop in windows))
+        )
+        strength = item["intensity"]
+        item["intensity"] = (
+            min(1.0, max(0.0, strength)) if detected and type(strength) in (int, float)
+            and math.isfinite(strength) else 0.0
+        )
+    return list(items.values())
+
+
+def _tell_channel(family, label, items, style):
+    group = [t for t in items if t["family"] == family]
+    hits = [t for t in group if t["status"] == "detected"]
+    timed = [t for t in hits if t["in_five_sec_window"]]
+    # An untimed wording observation can be checked against the words. Movement
+    # and pitch without an anchor have no weight. Correlated changes saturate.
+    strengths = [t["intensity"] * (1 if t["in_five_sec_window"] else 0.5)
+                 for t in (hits if family == "wording" else timed)]
+    strength = max(strengths, default=0)
+    strength += 0.2 * (sum(strengths) - strength)
+    if family == "wording":
+        if style == "Convincing":
+            strength = max(strength, 0.45)
+        elif style == "Conveying":
+            strength *= 0.8
+    available = any(t["status"] != "unavailable" for t in group)
+    status = "detected" if hits else "normal" if available else "unavailable"
+    if hits:
+        summary = f"{len(hits)} changes observed, {len(timed)} within five seconds."
+        if len(hits) == 1:
+            summary = hits[0]["plain_label"] + (" within five seconds." if timed else " without a five-second link.")
+    elif available:
+        summary = "No change stood out in the available checks."
+    else:
+        summary = f"No {label.lower()} check was available."
+    return dict(id=family, label=label, score_pct=round(100 * min(1, strength)), status=status, summary=summary)
+
+
+def compute_deception_confidence(
+    receipt_audits: list[ClaimReceiptAudit | dict] | None = None,
+    tells_scan: list[TellScanResult | dict] | None = None, directness_audit: dict | None = None, *,
+    known_receipts: list[ReceiptItem | dict] | None = None,
+    stimulus_windows: list[tuple[float, float]] | None = None, timestamps_available: bool = True,
+) -> dict:
+    """Rule-based evidence scale, not an estimate of a person's intent.
+
+    Pass checked audits or supply the records for a fresh binding. Confirming a
+    reference to pasted text alone cannot lift the primary-record ceiling.
+    """
+    audits = [ClaimReceiptAudit.model_validate(a) for a in receipt_audits or ()]
+    pasted = set()
+    if known_receipts is not None:
+        known = [ReceiptItem.model_validate(r) for r in known_receipts]
+        audits, _ = verify_receipt_citations(audits, known)
+        pasted = {r.receipt_id for r in known if r.source_type == "user_text"}
+    by_verdict = {}
+    for a in audits:
+        if (a.citation_verified and _first_text(a.receipt_id) and _first_text(a.receipt_citation)
+                and a.receipt_id not in pasted):
+            by_verdict.setdefault(a.verdict, set()).add(a.receipt_id)
+    conflicts = by_verdict.get("contradicts", set())
+    qualified = by_verdict.get("qualified_or_omitted", set())
+    dodges = by_verdict.get("dodged", set())
+    adverse = bool(conflicts or qualified or dodges)
+    matched = bool(by_verdict.get("matches") and not adverse)
+    if conflicts:
+        count = len(conflicts)
+        reason = f"The answer conflicts with {count} cited record{'s' if count != 1 else ''}"
+        record, status, title = 100, "conflict", "Conflicts with the record"
+    elif dodges:
+        record, status, title = 90, "dodged", "Dodged the question"
+        reason = "The cited comparison shows that the question went unanswered"
+    elif qualified:
+        record, status, title = 85, "qualified", "Left out a qualification"
+        reason = "The answer leaves out a qualification in the cited record"
+    elif matched:
+        record, status, title = 0, "matches", "Matches the record"
+        reason = "The cited record supports the answer"
+    else:
+        record, status, title = 0, "unavailable", "Needs a public record"
+        reason = "No primary record confirms a conflict or an unanswered question"
+
+    items = _checklist(tells_scan, audits, directness_audit, stimulus_windows, timestamps_available)
+    style = ""
+    if directness_audit and directness_audit.get("verified") is not False:
+        style = str(directness_audit.get("style")).strip().capitalize()
+    channels = [dict(id="record", label="Public record", score_pct=record,
+                     status=status, summary=reason + ".")]
+    for family, label in (("wording", "Wording"), ("face", "Face"), ("voice", "Voice")):
+        channels.append(_tell_channel(family, label, items, style))
+    detected = sum(t["status"] == "detected" for t in items)
+    timed = sum(t["in_five_sec_window"] for t in items)
+    normal = sum(t["status"] == "normal" for t in items)
+
+    # Linear interpolation between policy anchors. All non-record evidence
+    # together carries 45 points. A further 25 points reaches Very High.
+    support = sum(c["score_pct"] * weight for c, weight in zip(channels, (0.55, 0.20, 0.15, 0.10), strict=True))
+    if support <= 45:
+        score = round(support * 62 / 45)
+    elif support <= 70:
+        score = round(62 + (support - 45) * 23 / 25)
+    else:
+        score = round(85 + (support - 70) * 14 / 30)
+    if matched:
+        score = min(28, 5 + round(score * 0.27))
+        why = reason + ", so signs of stress carry little weight."
+    elif not adverse:
+        score = min(62, score)
+        why = reason + ", so the score cannot exceed 62%."
+    elif timed:
+        noun = "change was" if timed == 1 else "changes were"
+        why = f"{reason}, and {timed} {noun} observed within five seconds."
+    else:
+        why = reason + "."
+    score = min(99, max(0, score))
+    band = next(label for floor, label in (
+        (85, "Very High"), (70, "High"), (45, "Moderate"), (20, "Low"), (0, "Very Low"),
+    ) if score >= floor)
+    return {
+        "score_pct": score, "band": band, "plain_headline": f"{score}% confidence · {title}",
+        "plain_why": why, "capped_by_missing_record": bool(detected or style == "Convincing") and not adverse,
+        "score_note": "This rule-based score weighs evidence of a misleading answer. It cannot establish intent.",
+        "channels": channels, "tells_summary": {
+            "total_scanned": len(items), "detected_count": detected, "in_window_count": timed,
+            "normal_count": normal, "unavailable_count": len(items) - detected - normal, "items": items,
+        },
+    }
+
+
 def build_receipt_card(
     clip_dict: dict, prediction_dict: dict, consumer_read: dict, *,
     brand_name: str = "GLASS HOUSE", is_historical_showcase: bool = False,
     timestamps_available: bool = True,
 ) -> ReceiptCard:
-    """Feature the first claim in editorial order. Supply verified claim_receipt_audits
-    or include known_receipts for a fresh check. Never infer a conflict from behavior.
+    """Feature the first claim supporting the score, retaining editorial order
+    for ties. Never infer a conflict from behavior.
     """
     clip, pred, read = clip_dict, prediction_dict, consumer_read
-    raw = _first(pred.get("claim_receipt_audits") or pred.get("receipt_audits")
-                 or read.get("claim_receipt_audits") or read.get("receipt_audits"))
-    audit = ClaimReceiptAudit.model_validate(raw) if raw is not None else None
-    if audit:
-        for source in (pred, read, clip):
-            if "known_receipts" in source or "receipts" in source:
-                records = source.get("known_receipts", source.get("receipts")) or []
-                known = [ReceiptItem.model_validate(item) for item in records]
-                audit = verify_receipt_citations([audit], known)[0][0]
-                break
-        audit = enforce_steel_man_invariant([audit])[0]
+    raw = (pred.get("claim_receipt_audits") or pred.get("receipt_audits")
+           or read.get("claim_receipt_audits") or read.get("receipt_audits") or [])
+    audits = [ClaimReceiptAudit.model_validate(row) for row in raw]
+    known = None
+    for source in (pred, read, clip):
+        if "known_receipts" in source or "receipts" in source:
+            records = source.get("known_receipts", source.get("receipts")) or []
+            known = [ReceiptItem.model_validate(item) for item in records]
+            audits, _ = verify_receipt_citations(audits, known)
+            break
+    audits = enforce_steel_man_invariant(audits)
+    checked = dict(pred, receipt_audits=audits, timestamps_available=timestamps_available)
+    windows = stimulus_windows_from_prediction(checked)
+    tells = read.get("tells_scan")
+    if tells is None:
+        tells = scan_microexpressions(prediction=checked, stimulus_windows=windows)
+    confidence = compute_deception_confidence(
+        audits, tells, pred.get("directness_audit"), known_receipts=known,
+        stimulus_windows=windows, timestamps_available=timestamps_available,
+    )
 
+    # A later verified conflict must not put a high score on an unrelated
+    # matching quote. Keep the supplied order in the full list of comparisons.
+    verdict = {"conflict": "contradicts", "qualified": "qualified_or_omitted",
+               "dodged": "dodged", "matches": "matches"}.get(confidence["channels"][0]["status"])
+    pasted = {r.receipt_id for r in known or () if r.source_type == "user_text"}
+    audit = next((a for a in audits if a.verdict == verdict and a.citation_verified
+                  and a.receipt_id not in pasted), _first(audits))
     cited = bool(audit and audit.citation_verified and audit.receipt_id and audit.receipt_id.strip()
                  and audit.receipt_citation and audit.receipt_citation.strip())
     stamp = "NEEDS RECEIPT"
@@ -150,6 +328,7 @@ def build_receipt_card(
         event_title=_first_text(clip.get("event_title"), clip.get("title"), "Recorded statement"),
         event_date=_first_text(clip.get("event_date"), clip.get("source_date")) or None,
         verdict_stamp=stamp,
+        deception_confidence=confidence,
         quote_on_tape=_first_text(audit and audit.claim_text, read.get("quote_on_tape"),
                                   clip.get("transcript"), "No quotation available."),
         quote_timestamp_label=label,
@@ -238,10 +417,15 @@ def render_receipt_card_png(card: ReceiptCard) -> bytes:
         draw.line((left + 16, top, right - 16, top), fill="#536171")
 
     accent = _COLORS[card.verdict_stamp]
-    write(48, 29, card.brand_name, 450, 24, bold=True)
+    write(48, 29, card.brand_name, 216 if card.is_historical_showcase else 450, 24, bold=True)
+    if card.deception_confidence is not None:
+        score = card.deception_confidence["score_pct"]
+        draw.rounded_rectangle((550, 21, 770, 74), radius=8, fill="#161E29", outline=accent, width=2)
+        write(566, 28, f"{score}% CONFIDENCE", 188, 17, bold=True)
+        write(566, 50, "MISLEADING-ANSWER SCORE", 188, 12, bold=True, color=_SILVER)
     if card.is_historical_showcase:
-        draw.rounded_rectangle((510, 30, 761, 63), radius=16, outline="#758398", fill="#202B39")
-        write(527, 36, "HISTORICAL PUBLIC RECORD", 225, 13, bold=True, color=_SILVER)
+        draw.rounded_rectangle((278, 30, 533, 63), radius=16, outline="#758398", fill="#202B39")
+        write(295, 36, "HISTORICAL PUBLIC RECORD", 225, 13, bold=True, color=_SILVER)
     draw.rounded_rectangle((787, 21, 1152, 74), radius=8, fill=accent)
     write(809, 32, card.verdict_stamp, 323, 21, bold=True)
     write(48, 89, card.speaker, 1100, 34, bold=True)

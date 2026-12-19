@@ -11,14 +11,14 @@ from .models import (
 )
 from .parser import parse_user_receipts
 from .sue_engine import (
-    build_receipt_card, enforce_steel_man_invariant, render_receipt_card_png,
+    build_receipt_card, compute_deception_confidence, enforce_steel_man_invariant, render_receipt_card_png,
     verify_receipt_citations,
 )
 
 __all__ = [
     "ClaimReceiptAudit", "QaTurn", "ReceiptCard", "ReceiptItem", "ReceiptSourceType",
     "ReceiptVerdict", "ThenVsNowPair", "parse_user_receipts", "build_receipt_card",
-    "enforce_steel_man_invariant", "render_receipt_card_png", "verify_receipt_citations",
+    "compute_deception_confidence", "enforce_steel_man_invariant", "render_receipt_card_png", "verify_receipt_citations",
 ]
 
 

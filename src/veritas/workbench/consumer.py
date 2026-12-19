@@ -13,14 +13,20 @@ from urllib.parse import quote
 from veritas.config import ARTIFACTS_DIR, REPORTS_DIR
 from veritas.contenders.c6_veritas_v4_tba import CONTENDER_ID
 from veritas.contenders.c7_veritas_v5_sue import CONTENDER_ID as SUE_ID
+from veritas.features.microexpression_scan import BEHAVIORAL_TELL_IDS, scan_behavioral_tells
+from veritas.features.wording_scan import WORDING_TELL_IDS, scan_wording_tells, stimulus_windows_from_prediction
 from veritas.receipts import (
     ClaimReceiptAudit, QaTurn, ReceiptItem, ThenVsNowPair, build_receipt_card,
     enforce_steel_man_invariant, verify_receipt_citations,
 )
 
+# The public protocol contains 14 fixed identifiers. Ordinary copy still
+# rejects every underscore, including when a model repeats an identifier.
+_TELL_IDS = "|".join(map(re.escape, BEHAVIORAL_TELL_IDS + WORDING_TELL_IDS))
 _INTERNAL = re.compile(
+    rf"\A(?!(?:{_TELL_IDS})\Z)[^_]*_|"
     r"\b(?:auroc|ece|platt|facs|delong|brier|oof|sue)\b|tier[ _][abc]|contender|conformal|promax|telemetry|"
-    r"au\d+|c4_veritas_v2|abstain|deceptive|truthful|[<>_]|"
+    r"au\d+|c4_veritas_v2|abstain|deceptive|truthful|fivetell|calmtell|[<>]|"
     r"\b(?:tba|veritas|stimulus|multimodal|autonomic|elicitation|verifiability|latency|grooming)\b|"
     r"\b(?:hz|rms|f0|sd|fps|ms|z-score|logit|calibrat\w*|kinematic\w*|prosod\w*|"
     r"cross.modal|within.subject|baseline|jitter|blendshape\w*|arousal|cognitive load|"
@@ -156,7 +162,7 @@ def _audits(pred, cid, moments):
         check = check or dict(committed_on_record=committed, left_unsaid=omitted)
     direct = direct or {}
     check = check or {}
-    style = direct.get("style")
+    style = str(direct.get("style")).strip().capitalize()
     if style not in ("Conveying", "Convincing", "Mixed"):
         style = "Mixed"
     first = dict(style=style, headline=_plain(direct.get("headline")) or {
@@ -272,7 +278,7 @@ def _plain(value) -> str:
     if not isinstance(value, str):
         return ""
     for sentence in re.split(r"(?<!\bSen)(?<!\bRep)(?<!\bDr)(?<!\bMr)(?<!\bMrs)(?<!\bMs)(?<!\bSt)(?<!\bNo)(?<!\bU\.S)(?<=[.!?])\s+", " ".join(value.split())):
-        if sentence and len(sentence) <= 180 and not _INTERNAL.search(sentence):
+        if sentence and len(sentence) <= 180 and "_" not in sentence and not _INTERNAL.search(sentence):
             return (sentence.replace("The speaker", "They") if sentence.startswith("The speaker may ")
                     else sentence).replace("subsequently", "then").replace("redirects his gaze", "looks back")
     return ""
@@ -326,7 +332,22 @@ def checked_receipt_audits(rows: list[dict], records: list[ReceiptItem]) -> list
     return enforce_steel_man_invariant(checked)
 
 
-def _record_read(clip, pred, read):
+def scan_clip_behavior(clip, pred, telemetry, artifacts_dir, *, crop_dir=None):
+    """Keep local file paths out of both the public read and the saved measurements."""
+    results = scan_behavioral_tells(
+        clip.get("video_path"), stimulus_windows_from_prediction(pred),
+        prosody_100hz=(telemetry or {}).get("prosody_100hz"), artifact_dir=crop_dir, qa_turns=pred.get("qa_turns"),
+    )
+    items = []
+    for result in results:
+        row = result.to_dict()
+        if result.crop_path:
+            row["crop_path"] = _crop(dict(verified=True, crop_path=result.crop_path), artifacts_dir)
+        items.append(row)
+    return items
+
+
+def _record_read(clip, pred, read, behavior):
     """Bind citations to attached records again, including for precomputed reports."""
     cid = clip.get("clip_id") or pred.get("clip_id")
     historical = _historical(clip)
@@ -374,10 +395,13 @@ def _record_read(clip, pred, read):
     public_id = cid if not cid or cid.startswith(("upload_", "sample-")) else sample_id(cid)
     card_clip = dict(clip_id=public_id, speaker=speaker, event_title=read["event_title"],
                      event_date=read["event_date"], transcript=clip.get("transcript") if historical else None)
-    card_pred = dict(known_receipts=records, receipt_audits=checked)
+    card_pred = dict(pred, known_receipts=records, receipt_audits=checked, claim_receipt_audits=checked)
+    read["tells_scan"] = behavior + [t.to_dict() for t in scan_wording_tells(card_pred)]
     read["receipt_card"] = build_receipt_card(
         card_clip, card_pred, read, is_historical_showcase=historical,
     ).model_dump()
+    read["deception_confidence"] = read["receipt_card"]["deception_confidence"]
+    read["tells_scan"] = read["deception_confidence"]["tells_summary"]["items"]
     return read
 
 
@@ -462,7 +486,14 @@ def translate_prediction_to_consumer_read(
         "holdback_reason": ("This clip is under 15 seconds. Add a little more of the conversation "
                             "or a clip of the same person talking normally so we can compare.") if short else None,
     }
-    return _record_read(clip_dict, pred, read)
+    behavior = (telemetry_dict or {}).get("behavioral_tells")
+    if behavior is None:
+        crop_dir = None
+        if (cid and clip_dict.get("video_path") and clip_dict.get("dataset") != "user_uploads"
+                and not cid.startswith("upload_")):
+            crop_dir = Path(artifacts_dir).resolve() / "tells" / sample_id(cid)
+        behavior = scan_clip_behavior(clip_dict, pred, telemetry_dict, artifacts_dir, crop_dir=crop_dir)
+    return _record_read(clip_dict, pred, read, behavior)
 
 
 def sample_id(clip_id: str) -> str:
@@ -481,7 +512,9 @@ def build_curated_samples(clips_map, predictions_map, artifacts_dir, *, reports_
             continue
         if clip.get("dataset") == "user_uploads" or not Path(clip["video_path"]).is_file():
             continue
-        read = translate_prediction_to_consumer_read(clip, pred, artifacts_dir=artifacts_dir, reports_dir=reports_dir)
+        # Rank the benchmark catalogue without decoding every video on the home page.
+        preview = clip if _historical(clip) else dict(clip, video_path=None)
+        read = translate_prediction_to_consumer_read(preview, pred, artifacts_dir=artifacts_dir, reports_dir=reports_dir)
         if _historical(clip):
             public_id = sample_id(cid)
             card_url = f"/api/clips/{public_id}/receipt-card"
@@ -522,6 +555,9 @@ def build_curated_samples(clips_map, predictions_map, artifacts_dir, *, reports_
         best = max(pool, key=rank)
         pool.remove(best)
         cid, clip, read, _, _ = best
+        read = translate_prediction_to_consumer_read(
+            clip, predictions_map[cid], artifacts_dir=artifacts_dir, reports_dir=reports_dir,
+        )
         speakers.add(clip.get("speaker_id"))
         datasets.add(clip.get("dataset"))
         if key and read["verdict_key"] != key:

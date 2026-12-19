@@ -27,7 +27,7 @@ TEMPLATES = ("vercel.json", "requirements.txt", "api/index.py")
 # A checkout may use a virtualenv installed from another worktree.
 sys.path.insert(0, str(ROOT / "src"))
 from veritas.receipts import ReceiptCard, render_receipt_card_png
-from veritas.workbench.consumer import sample_id, translate_prediction_to_consumer_read
+from veritas.workbench.consumer import sample_id, scan_clip_behavior, translate_prediction_to_consumer_read
 
 
 def _json(data: object) -> str:
@@ -83,16 +83,30 @@ def _copy_media(source: Path, media: Path, clips: list[dict], predictions: dict,
         print("Warning:", message, file=sys.stderr)
 
 
+def _static_crop(url: str) -> str:
+    path = parse_qs(urlsplit(url).query)["path"][0]
+    if path.startswith("~"):  # The local workbench masks internal filenames.
+        path = bytes.fromhex(path[1:]).decode()
+    return "/media/artifacts/" + quote(path)
+
+
 def _static_read(clip: dict, prediction: dict, media: Path) -> dict:
-    # The local gallery excludes absent videos. Reuse its evidence and card
-    # translator directly so a media-free CI build retains all four readings.
-    read = translate_prediction_to_consumer_read(clip, prediction, artifacts_dir=media / "artifacts")
+    # Scan only the actual file staged for publication, even when cwd or the
+    # checkout providing the media differs from the source checkout.
+    staged = dict(clip, video_path=media / SHOWCASE / Path(clip["video_path"]).name)
+    artifacts = media / "artifacts"
+    behavior = scan_clip_behavior(staged, prediction, None, artifacts,
+                                  crop_dir=artifacts / SHOWCASE / clip["clip_id"] / "tells")
+    # Resolve the final public crop URLs before hashing the card evidence.
+    for row in behavior:
+        if url := row["crop_path"]:
+            row["crop_path"] = _static_crop(url)
+    read = translate_prediction_to_consumer_read(
+        staged, prediction, {"behavioral_tells": behavior}, artifacts_dir=artifacts,
+    )
     for cue in read["moments"] + read["five_second_clusters"]:
         if url := cue.get("crop_url"):
-            path = parse_qs(urlsplit(url).query)["path"][0]
-            if path.startswith("~"):  # The local workbench masks internal filenames.
-                path = bytes.fromhex(path[1:]).decode()
-            cue["crop_url"] = "/media/artifacts/" + quote(path)
+            cue["crop_url"] = _static_crop(url)
     return read
 
 
@@ -266,6 +280,8 @@ def build_vercel_bundle(
         package.mkdir()
         for name in ("__init__", "models", "parser", "edgar", "usaspending", "congress", "sue_engine"):
             shutil.copyfile(ROOT / f"src/veritas/receipts/{name}.py", package / f"{name}.py")
+        for name in ("microexpression_scan", "wording_scan"):
+            shutil.copyfile(ROOT / f"src/veritas/features/{name}.py", package / f"{name}.py")
         samples = _showcase(stage / "public", data, source, require_media)
         _public_site(stage / "public", samples)
         _research(stage / "public")

@@ -303,6 +303,8 @@ def reading(review: Review, known: list[ReceiptItem], clip_id: str, speaker: str
     )
     return {
         "speaker": speaker, "receipt_card": card.model_dump(),
+        "deception_confidence": card.deception_confidence,
+        "tells_scan": card.deception_confidence["tells_summary"]["items"],
         "receipt_audits": [{
             "claim_text": row.claim_text, "verdict": row.verdict, "verdict_label": LABELS[row.verdict],
             "explanation": row.explanation, "benign_reading": row.benign_reading,

@@ -91,5 +91,7 @@ class ReceiptCard(_Record):
     cluster_summary: str
     benign_counter_read: str
     sharpest_follow_up: str
+    # Cards saved before the score was introduced still render without a badge.
+    deception_confidence: dict[str, Any] | None = None
     is_historical_showcase: bool = False
     repro_hash: str

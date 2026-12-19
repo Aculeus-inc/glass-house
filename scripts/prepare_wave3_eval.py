@@ -1,7 +1,7 @@
 """Prepare the Wave 3 strictly post-May 18, 2026 Political & Corporate Q->A 4-way blinded ablation.
 
 Stages opaque blind_id MP4s and 4 strictly isolated contender payloads under
-C:\\Users\\jerem\\.agent-scratch\\wave3_blind\\ with ZERO ground-truth labels,
+~/.agent-scratch/wave3_blind/ with ZERO ground-truth labels,
 ZERO party tags, ZERO original filenames, and ZERO rationales exposed to workers:
   1. b0_wave3_transcript       — Transcript + question context ONLY (no video, no receipts)
   2. c5_wave3_direct_av        — Full Q->A video+audio directly (no TBA rubric, no receipts)
