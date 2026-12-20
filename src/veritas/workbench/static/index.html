@@ -29,7 +29,7 @@
         <a class="mobile-search-link" href="/#explorer" aria-label="Search records"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg><span class="search-label">Search</span></a>
         <a class="desk-action" href="/#library">My videos</a>
         <a class="desk-action" href="/#account"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg>Sign in</a>
-        <a class="solid" href="/#upload"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V3m-6 6 6-6 6 6M3 15v6h18v-6"/></svg><span class="upload-full">Upload video</span><span class="upload-short" aria-hidden="true">Upload</span></a>
+        <a class="solid" href="/#upload"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V3m-6 6 6-6 6 6M3 15v6h18v-6"/></svg><span class="upload-full">Check a video</span><span class="upload-short" aria-hidden="true">Check</span></a>
         <button type="button" class="compact-menu" id="open-nav" aria-label="Open menu"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M1 8h22M1 16h22"/></svg></button>
       </div>
       <span id="status" class="sr" role="status">Open Benchmark · MIT</span>
@@ -49,7 +49,7 @@
     <nav class="subtabs" aria-label="Workspace">
       <button data-view="benchmark" aria-current="page">Benchmark</button>
       <button data-view="inspector">Inspector</button>
-      <button data-view="analyze">Analyze</button>
+      <button data-view="analyze">Check a video</button>
     </nav>
   </div>
   <noscript>Enable JavaScript to view clips and run analyses.</noscript>
@@ -58,7 +58,7 @@
       <button id="browse" aria-controls="rail" aria-expanded="false">Browse clips</button>
       <aside id="rail" aria-label="Clip selection">
         <div class="filters">
-          <label>Contender<select id="contender"></select></label>
+          <label>Model<select id="contender"></select></label>
           <div class="pair">
             <label>Dataset<select id="dataset"><option value="">All datasets</option></select></label>
             <label>Tier<select id="tier"><option value="">All tiers</option></select></label>

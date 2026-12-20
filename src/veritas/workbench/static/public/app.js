@@ -487,17 +487,24 @@
   }
 
   function openLinkedCase() {
-    const params = new URLSearchParams(location.hash.slice(1));
-    const item = samples.find(sample => sample.clip_id === params.get("case"));
+    const hashParams = new URLSearchParams(location.hash.slice(1));
+    const searchParams = new URLSearchParams(location.search);
+    const pathSlug = location.pathname.match(/^\/case\/([a-z0-9-]+)\/?$/i)?.[1] || initial("case");
+    const targetKey = hashParams.get("case") || searchParams.get("case") || pathSlug;
+    if (!targetKey) return false;
+    const item = samples.find(sample => sample.slug === targetKey || sample.clip_id === targetKey);
     if (!item) return false;
     transition?.skipTransition();
     transition = null;
     delete document.documentElement.dataset.swap;
     select(item);
-    const seconds = Number(params.get("t"));
+    const seconds = Number(hashParams.get("t") || searchParams.get("t"));
+    const shouldScroll = Boolean(hashParams.get("case") || (Number.isFinite(seconds) && seconds > 0));
     if (Number.isFinite(seconds) && seconds > 0) seek(seconds);
-    $("work").scrollIntoView({ behavior: reduced.matches ? "instant" : "smooth", block: "start" });
-    $("case-title").focus({ preventScroll: true });
+    if (shouldScroll) {
+      $("work").scrollIntoView({ behavior: reduced.matches ? "instant" : "smooth", block: "start" });
+      $("case-title").focus({ preventScroll: true });
+    }
     return true;
   }
   window.addEventListener("hashchange", openLinkedCase);
@@ -683,7 +690,10 @@
 
   $("copy-link").onclick = async () => {
     if (!samples.includes(selected)) return;
-    const link = location.origin + "/#case=" + encodeURIComponent(selected.clip_id) + "&t=" + tape.currentTime.toFixed(2);
+    const t = tape.currentTime > 0.5 ? "?t=" + tape.currentTime.toFixed(2) : "";
+    const link = selected.slug
+      ? location.origin + "/case/" + encodeURIComponent(selected.slug) + t
+      : location.origin + "/#case=" + encodeURIComponent(selected.clip_id) + "&t=" + tape.currentTime.toFixed(2);
     const { signal } = clipRequest;
     const status = $("link-state");
     clearTimeout(linkTimer);
@@ -700,10 +710,14 @@
   function select(item) {
     stopPreview(true);
     $("crop-viewer").close();
-    const linked = new URLSearchParams(location.hash.slice(1)).get("case");
-    if (linked && linked === selected?.clip_id && linked !== item.clip_id) {
-      const next = samples.includes(item) ? "#case=" + encodeURIComponent(item.clip_id) + "&t=0.00" : "";
-      history.replaceState(null, "", location.pathname + location.search + next);
+    if (/^\/case\/[a-z0-9-]+\/?$/i.test(location.pathname) && item.slug && selected && selected !== item) {
+      history.replaceState(null, "", "/case/" + encodeURIComponent(item.slug));
+    } else {
+      const linked = new URLSearchParams(location.hash.slice(1)).get("case");
+      if (linked && linked === selected?.clip_id && linked !== item.clip_id) {
+        const next = samples.includes(item) ? "#case=" + encodeURIComponent(item.clip_id) + "&t=0.00" : "";
+        history.replaceState(null, "", location.pathname + location.search + next);
+      }
     }
     clipRequest?.abort();
     clipRequest = new AbortController();
@@ -718,12 +732,22 @@
     const poster = mediaUrl(read.moments?.find(m => m.crop_url)?.crop_url, "image");
     if (poster) tape.poster = poster;
     tape.preload = tabVideos.has(item) || !poster ? "metadata" : "none";
-    tape.src = videoPath(item);
-    tape.playbackRate = 1;
-    setTransport();
-    updateControls();
+    const noStream = tabVideos.has(item) && !tabVideos.get(item);
+    if (noStream) {
+      tape.removeAttribute("src");
+      tape.load();
+      setTransport(false);
+      $("media-error").textContent = "YouTube video analyzed directly with Google Gemini. Open Original post below to watch.";
+      show("media-error", true);
+    } else {
+      tape.src = videoPath(item);
+      tape.playbackRate = 1;
+      setTransport();
+      updateControls();
+      $("media-error").textContent = "This video can’t play here. You can still read the evidence.";
+      show("media-error", false);
+    }
     ledger();
-    show("media-error", false);
     const previous = mediaUrl(item.prior_video_url, "video");
     if (previous) prior.src = previous;
     else if (item.prior_filename) prior.src = videoPath(item) + "_prior";
@@ -1173,11 +1197,11 @@
     const { tell, crop } = entry;
     const stamp = tell.start_s != null ? time(tell.start_s, true) : "";
     $("crop-title").textContent = tell.plain_label;
-    $("crop-time").textContent = stamp ? stamp + " \u00b7 30fps face frame" : "30fps face frame";
+    $("crop-time").textContent = stamp ? stamp + " \u00b7 Video frame" : "Video frame";
     $("crop-photo").src = crop;
     $("crop-photo").alt = "Close-up of " + (read.speaker || "the speaker");
     $("crop-detail").textContent = tell.plain_detail;
-    $("crop-alternative").textContent = tell.benign_alternative ? "Another reading: " + tell.benign_alternative : "";
+    $("crop-alternative").textContent = tell.benign_alternative ? "Could also be: " + tell.benign_alternative : "";
     const hasStart = Number.isFinite(tell.start_s);
     show("crop-play", hasStart);
     if (hasStart) $("crop-play-label").textContent = "Play at " + stamp;
@@ -1409,7 +1433,26 @@
   }
 
 
-  const methodNames = { api_key: "OpenAI API key", chatgpt_oauth: "ChatGPT", local_codex: "Local desktop" };
+  const methodNames = { api_key: "OpenAI API key", gemini_api_key: "Google Gemini", chatgpt_oauth: "ChatGPT", local_codex: "Local desktop" };
+  let keyProvider = "gemini";
+  function setKeyProvider(next) {
+    keyProvider = next === "openai" ? "openai" : "gemini";
+    const isGemini = keyProvider === "gemini" && cloudMode();
+    $("prov-gemini").setAttribute("aria-selected", String(isGemini));
+    $("prov-openai").setAttribute("aria-selected", String(!isGemini));
+    $("key-label").textContent = isGemini ? "Google Gemini API key" : "OpenAI API key";
+    $("key").placeholder = isGemini ? "AIza…" : "sk-…";
+    show("key-hint-gemini", isGemini);
+    show("key-hint-openai", !isGemini);
+    $("key-submit").textContent = isGemini ? "Use Gemini key" : "Use OpenAI key";
+  }
+  $("prov-gemini").onclick = () => setKeyProvider("gemini");
+  $("prov-openai").onclick = () => setKeyProvider("openai");
+  $("key").oninput = () => {
+    const v = $("key").value.trim();
+    if (cloudMode() && v.startsWith("AIza")) setKeyProvider("gemini");
+    else if (cloudMode() && v.startsWith("sk-")) setKeyProvider("openai");
+  };
   const cloudMode = () => auth?.codex_available === false;
   const accountChanges = "BroadcastChannel" in window ? new BroadcastChannel("glass-house-account") : null;
   accountChanges?.addEventListener("message", () => {
@@ -1420,12 +1463,12 @@
   });
 
   function connected() {
-    return auth?.mode === "api_key" || auth?.mode === "local_codex"
+    return auth?.mode === "api_key" || auth?.mode === "gemini_api_key" || auth?.mode === "local_codex"
       || (auth?.mode === "chatgpt_oauth" && auth.plan_sharing_enabled && !auth.first_sign_in_confirmation_needed);
   }
 
   function accountChanged(next) {
-    return ["mode", "api_key_masked", "email", "plan_sharing_enabled", "codex_available"].some(key => next?.[key] !== auth?.[key]);
+    return ["mode", "provider", "api_key_masked", "email", "plan_sharing_enabled", "codex_available"].some(key => next?.[key] !== auth?.[key]);
   }
 
   function updateAuth(next, message = "", reset = false) {
@@ -1458,13 +1501,14 @@
       : limited ? "You’re signed in, but your plan isn’t connected. Allow plan access in ChatGPT or use an API key." : message;
     $("account-method").textContent = connected() ? "Using " + method : "";
     show("account-method", connected());
-    $("submit").textContent = connected() ? "Analyze video" : (cloud ? "Connect OpenAI key to analyze" : "Sign in to analyze");
+    $("submit").textContent = connected() ? "Analyze video" : (cloud ? "Connect Gemini or OpenAI key" : "Sign in to analyze");
+    setKeyProvider(cloud ? (keyProvider || "gemini") : "openai");
     show("confirm", welcome);
     show("methods", auth && !welcome);
     show("local", !cloud && auth?.local_codex_available && auth.mode !== "local_codex");
     show("oauth", !cloud && auth?.openai_oauth_available && (!method || limited || auth.mode !== "chatgpt_oauth"));
     show("oauth-note", !cloud && !auth?.openai_oauth_available && auth?.mode !== "chatgpt_oauth");
-    show("key-form", auth?.mode !== "api_key");
+    show("key-form", auth?.mode !== "api_key" && auth?.mode !== "gemini_api_key");
     show("logout", method);
     const usage = url(auth?.manage_usage_url);
     show("usage", auth?.mode === "chatgpt_oauth" && usage);
@@ -1518,7 +1562,10 @@
       if ($("studio").open && connected()) $("account").close();
       if ($("library").open || connected()) loadJobs();
     } catch {
-      $("auth-note").textContent = action === "api-key" ? "Check that you entered a complete OpenAI API key and try again."
+      $("auth-note").textContent = action === "api-key"
+        ? (cloudMode() && keyProvider === "gemini"
+            ? "Check that you entered a complete Google Gemini API key (starts with AIza)."
+            : "Check that you entered a complete OpenAI API key (starts with sk-).")
         : "The account change couldn’t be confirmed. Check your connection and try again.";
       show("refresh-auth", true);
     } finally {
@@ -1532,7 +1579,10 @@
     event.preventDefault();
     const api_key = $("key").value.trim();
     $("key").value = "";
-    authenticate("api-key", { api_key });
+    const provider = cloudMode()
+      ? (api_key.startsWith("AIza") ? "gemini" : api_key.startsWith("sk-") ? "openai" : keyProvider)
+      : "openai";
+    authenticate("api-key", { api_key, provider });
   };
   $("local").onclick = () => authenticate("use-local-codex");
   $("oauth").onclick = () => authenticate("openai/start");
@@ -1759,7 +1809,9 @@
         body: JSON.stringify({ url: raw })
       });
       if (signal.aborted) return;
-      state.textContent = "";
+      state.textContent = info.requires_gemini && cloudMode() && auth?.mode !== "gemini_api_key"
+        ? "YouTube links analyze directly with a free Google Gemini API key (connect in Account)."
+        : "";
       $("link-provider").textContent = info.provider_label || "Video";
       $("link-duration").textContent = info.duration_seconds ? time(info.duration_seconds) : "";
       $("link-speaker").textContent = info.speaker || info.title || "Video ready";
@@ -1780,7 +1832,7 @@
   fields.video_url.oninput = () => {
     clearLinkPreview();
     const val = fields.video_url.value.trim();
-    if (/^(?:https:\/\/)?(?:www\.|mobile\.)?(?:x\.com|twitter\.com|bsky\.app)\//i.test(val) && val.length > 24) {
+    if (/^(?:https:\/\/)?(?:www\.|mobile\.|m\.)?(?:x\.com|twitter\.com|bsky\.app|youtube\.com|youtu\.be)\//i.test(val) && val.length > 20) {
       resolveTimer = setTimeout(previewVideoLink, 450);
     }
   };
@@ -1903,6 +1955,7 @@
     }
     if (!fields.speaker_label.value.trim()) data.delete("speaker_label");
     data.set("enable_public_records", String(automatic));
+    if (cloud && fields.auto_find_records) data.set("auto_find_records", String(Boolean(fields.auto_find_records.checked)));
     if (!automatic) data.delete("public_record_query");
     const activeLines = new Set(receipts.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean));
     const chosenVerified = [...verifiedLookups.entries()]
@@ -1940,7 +1993,7 @@
         }
         if (usingLink) {
           const remote = url(job.video_url);
-          if (remote) tabVideos.set(job, remote.href);
+          tabVideos.set(job, remote ? remote.href : "");
         } else {
           tabVideos.set(job, URL.createObjectURL(data.get("video")));
         }

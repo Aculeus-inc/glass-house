@@ -52,6 +52,14 @@ _SHOWCASE = {
     "hist_boeing_2019_737max": ("congressional_hearing", "Dennis Muilenburg"),
     "hist_buffett_2010_fcic": ("congressional_hearing", "Warren Buffett"),
 }
+CASE_SLUGS = {
+    "hist_clapper_2013_nsa": "james-clapper",
+    "hist_tobacco_1994_nicotine": "tobacco-executives",
+    "hist_holmes_2015_theranos": "elizabeth-holmes",
+    "hist_sbf_2022_ftx": "sam-bankman-fried",
+    "hist_boeing_2019_737max": "dennis-muilenburg",
+    "hist_buffett_2010_fcic": "warren-buffett",
+}
 _CHANNELS = {"visual": "Expression", "facial": "Expression", "acoustic": "Voice",
              "audio": "Voice", "verbal": "Wording", "language": "Wording",
              "expression": "Expression", "voice": "Voice", "wording": "Wording"}
@@ -561,7 +569,8 @@ def build_curated_samples(clips_map, predictions_map, artifacts_dir, *, reports_
             public_id = sample_id(cid)
             card_url = f"/api/clips/{public_id}/receipt-card"
             historical[cid] = {
-                "clip_id": public_id, "title": read["event_title"] or read["speaker"],
+                "clip_id": public_id, "slug": CASE_SLUGS.get(cid),
+                "title": read["event_title"] or read["speaker"],
                 "subtitle": _plain(clip.get("notes")) or read["speaker"], "consumer_read": read,
                 "duration_seconds": clip["duration_seconds"], "video_url": f"/api/video/{public_id}",
                 "receipt_card_url": card_url, "receipt_card_png_url": card_url + ".png",

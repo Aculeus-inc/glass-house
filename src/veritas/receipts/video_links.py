@@ -41,8 +41,10 @@ _X_STATUS_RE = re.compile(r"^/(?:i/web/|[^/]+/)?status(?:es)?/(\d{1,25})(?:/.*)?
 _BSKY_HOSTS = frozenset({"bsky.app", "www.bsky.app"})
 _BSKY_POST_RE = re.compile(r"^/profile/([A-Za-z0-9.:_-]{2,253})/post/([A-Za-z0-9_-]{4,64})(?:/.*)?$")
 
+_YT_HOSTS = frozenset({"youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"})
+_YT_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
+
 _STREAMING_PAGE_HOSTS = frozenset({
-    "youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be",
     "tiktok.com", "www.tiktok.com", "vm.tiktok.com",
     "instagram.com", "www.instagram.com",
     "facebook.com", "www.facebook.com", "fb.watch",
@@ -134,7 +136,7 @@ def validate_public_https_url(raw_url: str) -> str:
     candidate = raw_url.strip()
     if not candidate or len(candidate) > 2048 or any(ch.isspace() for ch in candidate):
         raise VideoLinkError("Paste a valid video link starting with https://.")
-    if candidate.startswith(("x.com/", "twitter.com/", "bsky.app/", "www.")):
+    if candidate.startswith(("x.com/", "twitter.com/", "bsky.app/", "youtube.com/", "youtu.be/", "www.")):
         candidate = "https://" + candidate
     parsed = urlsplit(candidate)
     if parsed.scheme.lower() != "https" or not parsed.hostname:
@@ -418,14 +420,65 @@ def _resolve_bluesky(
     )
 
 
+def _extract_youtube_id(parsed) -> str | None:
+    host = (parsed.hostname or "").lower()
+    parts = [p for p in parsed.path.split("/") if p]
+    if host == "youtu.be" and parts and _YT_ID_RE.fullmatch(parts[0]):
+        return parts[0]
+    if host in _YT_HOSTS:
+        if parts and parts[0] in {"shorts", "embed", "live"} and len(parts) >= 2 and _YT_ID_RE.fullmatch(parts[1]):
+            return parts[1]
+        from urllib.parse import parse_qs
+        vid = (parse_qs(parsed.query).get("v") or [""])[0]
+        if _YT_ID_RE.fullmatch(vid):
+            return vid
+    return None
+
+
+def _resolve_youtube(
+    video_id: str,
+    *,
+    transport: httpx.BaseTransport | None = None,
+) -> ResolvedVideoLink:
+    canonical = f"https://www.youtube.com/watch?v={video_id}"
+    speaker, title, thumb_url = "", f"YouTube video {video_id}", None
+    try:
+        meta = _fetch_json(
+            f"https://www.youtube.com/oembed?url={quote(canonical, safe='')}&format=json",
+            transport=transport,
+        )
+        speaker = _clean_text(meta.get("author_name"), 120)
+        title = _clean_text(meta.get("title"), 130) or title
+        thumb = meta.get("thumbnail_url")
+        if isinstance(thumb, str) and thumb.startswith("https://"):
+            thumb_url = validate_public_https_url(thumb)
+    except VideoLinkError:
+        pass
+    return ResolvedVideoLink(
+        provider="youtube",
+        provider_label="YouTube",
+        source_url=canonical,
+        media_url=canonical,
+        fallback_media_urls=(),
+        extension=".mp4",
+        filename=f"youtube-{video_id}.mp4",
+        speaker=speaker,
+        title=title,
+        caption_text=title,
+        duration_seconds=None,
+        thumbnail_url=thumb_url,
+    )
+
+
 def resolve_video_link(
     raw_url: str,
     *,
     max_bytes: int = CLOUD_MAX_LINK_BYTES,
     allow_ytdlp: bool = False,
+    allow_youtube_direct: bool = False,
     transport: httpx.BaseTransport | None = None,
 ) -> ResolvedVideoLink:
-    """Resolve a public X, Bluesky, or direct MP4/WebM link into normalized media metadata."""
+    """Resolve a public X, Bluesky, YouTube (Gemini/local), or direct MP4/WebM link."""
     clean_url = validate_public_https_url(raw_url)
     parsed = urlsplit(clean_url)
     host = (parsed.hostname or "").lower()
@@ -441,6 +494,33 @@ def resolve_video_link(
         if not match:
             raise VideoLinkError("Paste a direct Bluesky post link (like https://bsky.app/profile/…/post/…).")
         return _resolve_bluesky(match.group(1), match.group(2), transport=transport)
+
+    if host in _YT_HOSTS:
+        vid = _extract_youtube_id(parsed)
+        if not vid:
+            raise VideoLinkError("Paste a direct YouTube video link (like https://www.youtube.com/watch?v=…).")
+        if allow_youtube_direct:
+            return _resolve_youtube(vid, transport=transport)
+        if allow_ytdlp:
+            return ResolvedVideoLink(
+                provider="ytdlp",
+                provider_label="YouTube",
+                source_url=f"https://www.youtube.com/watch?v={vid}",
+                media_url=f"https://www.youtube.com/watch?v={vid}",
+                fallback_media_urls=(),
+                extension=".mp4",
+                filename=f"youtube-{vid}.mp4",
+                speaker="",
+                title=f"YouTube video {vid}",
+                caption_text="",
+                duration_seconds=None,
+                thumbnail_url=None,
+            )
+        raise VideoLinkError(
+            "YouTube links analyze directly with a free Google Gemini API key (connect in Account), "
+            "or run the free local app.",
+            422,
+        )
 
     suffix = Path(parsed.path).suffix.lower()
     if host in _STREAMING_PAGE_HOSTS and suffix not in {".mp4", ".webm"}:
@@ -546,10 +626,12 @@ def download_video_link(
     max_bytes: int = CLOUD_MAX_LINK_BYTES,
     allow_ytdlp: bool = False,
     include_thumbnail: bool = True,
+    resolved: ResolvedVideoLink | None = None,
     transport: httpx.BaseTransport | None = None,
 ) -> DownloadedVideo:
     """Resolve and download a video link with strict SSRF checks, byte limits, and magic-byte verification."""
-    resolved = resolve_video_link(raw_url, max_bytes=max_bytes, allow_ytdlp=allow_ytdlp, transport=transport)
+    if resolved is None:
+        resolved = resolve_video_link(raw_url, max_bytes=max_bytes, allow_ytdlp=allow_ytdlp, transport=transport)
     if resolved.provider == "ytdlp":
         data, ext, fname = _download_with_ytdlp(resolved.source_url, max_bytes)
         if not valid_video_magic(data[:16], ext):

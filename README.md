@@ -110,10 +110,10 @@ curl -H "Content-Type: application/json" -d '{"source":"federal_register","query
 | `GET /api/clips/{clip_id}/receipt-card` or `…/receipt-card.png` | Card data or rendered image |
 | `POST /api/receipts/lookup` | Send `source`, `query` and optional `limit` (1–20 on hosted Vercel, 1–100 local, default 6). Returns `receipts` and `diagnostic`. |
 | `GET /api/auth/status`, `POST /api/auth/api-key`, `POST /api/auth/logout` | Inspect, connect or clear the session. Use Account for credentials. |
-| `POST /api/media/resolve` | Resolve and preview a public X (Twitter), Bluesky, or direct MP4/WebM video link without downloading it locally (rate-limited, no API key required). |
-| `POST /api/analyze/upload` | Multipart `video` file OR `video_url` link (X, Bluesky, direct MP4/WebM; plus YouTube/C-SPAN via `yt-dlp` locally) with optional `question_context` and `receipts_text`. Requires a connected account. |
+| `POST /api/media/resolve` | Resolve and preview a public X (Twitter), Bluesky, YouTube, or direct MP4/WebM video link without downloading it locally (rate-limited, no API key required). |
+| `POST /api/analyze/upload` | Multipart `video` file OR `video_url` link (X, Bluesky, direct MP4/WebM, plus native YouTube with a free-tier Google Gemini API key or `yt-dlp` locally) with optional `question_context`, `auto_find_records`, and `receipts_text`. Requires a connected Google Gemini or OpenAI key. |
 
-**Local** runs background jobs, accepts files or video links up to 150 MiB and supports `baseline_video` and `prior_video`. Poll `GET /api/analyze/jobs/{job_id}` for progress. **Vercel** accepts a public video link (X, Bluesky, or direct MP4/WebM up to 20 MB) or an uploaded MP4/WebM up to 4 MiB, transcribes it and reviews text with stills. It returns the result directly. The hosted upload path does not run the native 30fps benchmark scan. Provider usage may incur charges.
+**Local** runs background jobs, accepts files or video links up to 150 MiB and supports `baseline_video` and `prior_video`. Poll `GET /api/analyze/jobs/{job_id}` for progress. **Vercel** accepts a public video link (X, Bluesky, or direct MP4/WebM up to 20 MB, plus public YouTube URLs natively with Google Gemini) or an uploaded MP4/WebM up to 4 MiB, extracts segment timestamps for live captions and clickable quotes, can automatically query SEC EDGAR / Federal Register / USAspending records, and returns the verdict and receipt card directly. The hosted upload path does not run the native 30fps benchmark scan. Provider usage may incur charges (Google Gemini offers a free tier with no credit card required).
 
 ### Optional environment variables
 

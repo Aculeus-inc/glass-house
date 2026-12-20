@@ -409,12 +409,12 @@ def test_badge_is_rendered_next_to_verdict_and_old_cards_remain_readable(monkeyp
 
     monkeypatch.setattr(ImageDraw.ImageDraw, "text", draw_text)
     render_receipt_card_png(card)
-    badge = positions[f"{card.deception_confidence['score_pct']}% CONFIDENCE"]
+    badge = positions[f"{card.deception_confidence['score_pct']}% RISK"]
     assert 500 < badge[0] < positions["MATCHES RECORD"][0] and badge[1] < 75
     positions.clear()
     legacy = ReceiptCard.model_validate(card.model_dump(exclude={"deception_confidence"}))
     render_receipt_card_png(legacy)
-    assert not any("CONFIDENCE" in text for text in positions)
+    assert not any("RISK" in text for text in positions)
 
 
 def test_public_copy_rejects_model_terms_but_allows_confidence():

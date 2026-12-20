@@ -201,7 +201,7 @@
     <p>Official records carry 55% of the score. Wording (20%), face (15%), and voice (10%) are capped at 62% without a public record, and capped under 28% when records match.</p>
     <h3>Check your own clip</h3>
     <p data-local>Paste an X, Bluesky, YouTube, or direct MP4 link — or upload a file — and check it with your connected account.</p>
-    <p data-cloud hidden>Paste an X, Bluesky, or direct MP4/WebM link (up to 20 MB) or upload a short clip (up to 4 MB) using your own OpenAI API key. For YouTube links or two-video comparisons, run the free open-source desktop app.</p>
+    <p data-cloud hidden>Paste an X, Bluesky, YouTube, or direct MP4/WebM link (or upload a short clip) using a free-tier Google Gemini API key or an OpenAI API key. For two-video comparisons, run the free desktop app.</p>
     <div class="row"><button class="solid" data-open="studio">Check a video</button><a class="text-link" href="/research">See the research</a><a href="https://github.com/Aculeus-inc/glass-house" target="_blank" rel="noopener noreferrer">GitHub (MIT)</a></div>
   </dialog>
   <dialog id="crop-viewer" aria-labelledby="crop-title">
@@ -255,16 +255,21 @@
     <p id="auth-note" class="notice" role="status"></p>
     <p id="identity"></p>
     <p data-local>Watching public cases is free. Your own videos use your ChatGPT plan or your OpenAI API balance.</p>
-    <p data-cloud hidden>Watching public cases is free. Use your own OpenAI API key to check a video here. Your browser keeps the key in a secure cookie for this session.</p>
+    <p data-cloud hidden>Watching public cases and searching .gov records is free. Connect a free-tier Google Gemini API key (supports YouTube, X, Bluesky &amp; clips) or an OpenAI API key to check your own videos. Keys stay in a secure cookie for this session only.</p>
     <button class="solid" id="confirm">I understand</button>
     <div id="methods">
       <button class="solid" id="oauth">Continue with ChatGPT</button>
       <p id="oauth-note">ChatGPT sign-in is unavailable on this server.</p>
       <p data-cloud hidden>Prefer to sign in with ChatGPT? Run the <a href="https://github.com/Aculeus-inc/glass-house#quickstart" target="_blank" rel="noopener noreferrer">free open-source app on your computer</a> and choose “Continue with ChatGPT”.</p>
       <form id="key-form">
-        <label>OpenAI API key<input type="password" id="key" required autocomplete="off" spellcheck="false" placeholder="sk-…" maxlength="515"></label>
-        <p class="hint">Used for this session only (separate from a ChatGPT subscription). A short clip typically costs a few cents. <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">Get an API key ↗</a></p>
-        <button class="outline">Use API key</button>
+        <div class="source-tabs provider-tabs" data-cloud role="tablist" aria-label="API provider" hidden>
+          <button type="button" id="prov-gemini" role="tab" aria-selected="true">Google Gemini (Free tier)</button>
+          <button type="button" id="prov-openai" role="tab" aria-selected="false">OpenAI</button>
+        </div>
+        <label><span id="key-label">OpenAI API key</span><input type="password" id="key" required autocomplete="off" spellcheck="false" placeholder="sk-…" maxlength="515"></label>
+        <p class="hint" id="key-hint-openai">Used for this session only (separate from ChatGPT). A short clip typically costs a few cents. <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">Get an OpenAI key ↗</a></p>
+        <p class="hint" id="key-hint-gemini" hidden>Free tier available with no credit card — analyzes YouTube, X, Bluesky, and MP4/WebM natively. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get a free Gemini key ↗</a></p>
+        <button class="solid" id="key-submit">Connect key</button>
       </form>
       <button class="outline" id="local">Use local desktop</button>
     </div>
@@ -290,7 +295,7 @@
             <button type="button" id="preview-link" class="outline">Preview</button>
           </div>
           <p class="hint" data-local>Works with X (Twitter), Bluesky, direct MP4/WebM links — plus YouTube &amp; C-SPAN via yt-dlp.</p>
-          <p class="hint" data-cloud hidden>Works with X (Twitter), Bluesky, and direct MP4/WebM links (up to 20 MB, no download needed).</p>
+          <p class="hint" data-cloud hidden>Works with X (Twitter), Bluesky, and direct MP4/WebM links (up to 20 MB) — plus YouTube with a free Gemini key.</p>
           <p id="link-preview-state" class="hint" role="status"></p>
           <div id="link-preview" class="link-preview" hidden>
             <img id="link-thumb" alt="" hidden>
@@ -312,6 +317,7 @@
           </div>
         </div>
         <label>What was asked?<textarea name="question_context" rows="2" placeholder="Optional — paste the question asked on camera."></textarea></label>
+        <label class="check auto-records" data-cloud hidden><input name="auto_find_records" type="checkbox" checked>Automatically check SEC filings &amp; federal records</label>
         <details>
           <summary>Public records &amp; filings (optional)</summary>
           <p>Search official .gov databases and attach records to compare against the video.</p>
@@ -357,7 +363,7 @@
           </select></label>
         </details>
         <p class="hint" data-local>Uses your connected account. Uploads stay on your computer until you delete them.</p>
-        <p class="hint" data-cloud hidden>Uses your OpenAI API key for this session only. Save your receipt before closing this tab.</p>
+        <p class="hint" data-cloud hidden>Uses your Google Gemini or OpenAI API key for this session only. Save your receipt before closing this tab.</p>
         <p id="upload-state" role="alert"></p>
         <div class="row"><button class="solid" id="submit">Analyze video</button><button type="button" data-open="account" id="account-method" class="text-link"></button></div>
       </fieldset>

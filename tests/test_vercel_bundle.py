@@ -210,7 +210,11 @@ def test_site_and_research_assets(bundle):
     assert _json(public / "site.webmanifest")["name"] == "Glass House"
     assert SITE + "/sitemap.xml" in (public / "robots.txt").read_text(encoding="utf-8")
     urls = {loc.text for loc in ElementTree.parse(public / "sitemap.xml").iterfind(".//{*}loc")}
-    assert {SITE + "/", SITE + "/research"} <= urls
+    assert {SITE + "/", SITE + "/research", SITE + "/case/warren-buffett", SITE + "/case/elizabeth-holmes"} <= urls
+    buffett_html = (public / "case/warren-buffett/index.html").read_text(encoding="utf-8")
+    assert f'<link rel="canonical" href="{SITE}/case/warren-buffett">' in buffett_html
+    assert "Warren Buffett" in buffett_html and 'id="initial-case"' in buffett_html
+    assert f'property="og:image" content="{SITE}/media/cards/' in buffett_html
     research = (public / "research/index.html").read_text(encoding="utf-8")
     assert "/static/" not in research
     for asset in ("app.js", "styles.css"):
@@ -566,3 +570,97 @@ def test_media_resolve_and_x_link_upload(client, video, upstream, monkeypatch):
     payload = json.loads(calls[RESPONSES].content)
     imgs = [p["image_url"] for p in payload["input"][0]["content"] if p["type"] == "input_image"]
     assert len(imgs) == 1 and imgs[0].startswith("data:image/jpeg;base64,")
+
+
+def test_openai_segment_timestamps_and_live_captions(client, video, upstream):
+    _connect(client)
+    responses, _ = upstream
+    responses[TRANSCRIBE] = httpx.Response(200, json={
+        "text": "Good morning. We voted in May. Thank you.",
+        "segments": [
+            {"start": 0.0, "end": 1.4, "text": "Good morning."},
+            {"start": 4.2, "end": 6.8, "text": "We voted in May."},
+            {"start": 7.0, "end": 8.5, "text": "Thank you."},
+        ],
+    })
+    responses[RESPONSES] = httpx.Response(200, json={
+        "status": "completed",
+        "output": [{"type": "message", "role": "assistant", "content": [{
+            "type": "output_text",
+            "text": json.dumps({"audits": [AUDIT], "follow_up_question": QUESTION}),
+        }]}],
+    })
+    res = client.post(UPLOAD, files={"video": ("clip.mp4", video)}, data={
+        "receipts_text": "Minutes from April https://example.org/vote",
+    })
+    assert res.status_code == 200
+    job = res.json()
+    read = job["consumer_read"]
+    assert read["receipt_audits"][0]["video_start_s"] == 4.2
+    assert read["receipt_card"]["quote_timestamp_label"] == "0:04"
+    assert len(read["qa_turns"]) == 3 and read["qa_turns"][1]["text_summary"] == "We voted in May."
+
+
+def test_gemini_byok_youtube_and_auto_gov_records(client, records, monkeypatch):
+    import veritas_receipts.video_links as vlinks
+
+    monkeypatch.setattr(vlinks, "_resolve_host_ips", lambda host: ["93.184.216.34"])
+    gemini_key = "AIzaSyTestVisitorSessionOnlyKey1234567890"
+    auth = client.post("/api/auth/api-key", json={"api_key": gemini_key, "provider": "gemini"})
+    assert auth.status_code == 200 and auth.json()["mode"] == "gemini_api_key"
+    assert gemini_key not in auth.text
+    assert client.get("/api/auth/status").json()["mode"] == "gemini_api_key"
+
+    responses, calls = records
+    yt_url = "https://www.youtube.com/watch?v=9hE5-98ZeCg"
+    oembed = "https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D9hE5-98ZeCg&format=json"
+    responses[oembed] = httpx.Response(200, json={"title": "ABC Corp Hearing", "author_name": "C-SPAN"})
+
+    # Gemini Interactions API is called twice: pass 1 (transcribe + auto-queries), pass 2 (audit).
+    gemini_endpoint = "https://generativelanguage.googleapis.com/v1beta/interactions"
+    gemini_turns = [
+        httpx.Response(200, json={
+            "status": "completed",
+            "steps": [{"type": "model_output", "content": [{"type": "text", "text": json.dumps({
+                "segments": [{"start_s": 12.5, "end_s": 16.0, "text": "We voted in May."}],
+                "queries": [{"source": "sec_edgar", "query": "ABC"}],
+            })}]}],
+        }),
+        httpx.Response(200, json={
+            "status": "completed",
+            "steps": [{"type": "model_output", "content": [{"type": "text", "text": json.dumps({
+                "audits": [{
+                    "claim_text": "We voted in May.", "receipt_id": "sec_12_0001226001",
+                    "verdict": "contradicts", "explanation": "The 10-K lists June.",
+                    "benign_reading": "They may have misspoken about the month.",
+                }],
+                "follow_up_question": QUESTION,
+            })}]}],
+        }),
+    ]
+    orig_send = httpx.HTTPTransport.handle_request
+    gemini_seen = []
+
+    def multi_send(transport, request):
+        if str(request.url) == gemini_endpoint:
+            request.read()
+            gemini_seen.append(request)
+            assert request.headers["x-goog-api-key"] == gemini_key
+            return gemini_turns.pop(0)
+        return orig_send(transport, request)
+
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", multi_send)
+    res = client.post(UPLOAD, data={"video_url": yt_url, "auto_find_records": "true"})
+    assert res.status_code == 200 and gemini_key not in res.text
+    assert len(gemini_seen) == 2
+    first_body = json.loads(gemini_seen[0].content)
+    assert first_body["model"] == "gemini-4-hydrogen"
+    assert {"type": "video", "uri": yt_url} in first_body["input"]
+    job = res.json()
+    assert job["source_url"] == yt_url and "video_url" not in job
+    read = job["consumer_read"]
+    assert read["speaker"] == "C-SPAN"
+    assert read["receipt_card"]["verdict_stamp"] == "CONFLICTS WITH RECORD"
+    assert read["receipt_card"]["quote_timestamp_label"] == "0:12"
+    assert read["receipt_audits"][0]["citation_verified"] is True
+    assert client.post("/api/auth/logout").json()["mode"] == "none"

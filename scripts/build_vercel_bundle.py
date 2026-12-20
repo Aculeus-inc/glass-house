@@ -8,7 +8,9 @@ contracts from tracked reports alone, with a warning about missing footage.
 from __future__ import annotations
 
 import argparse
+from html import escape as html_escape
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -27,7 +29,7 @@ TEMPLATES = ("vercel.json", "requirements.txt", "api/index.py")
 # A checkout may use a virtualenv installed from another worktree.
 sys.path.insert(0, str(ROOT / "src"))
 from veritas.receipts import ReceiptCard, render_receipt_card_png
-from veritas.workbench.consumer import sample_id, scan_clip_behavior, translate_prediction_to_consumer_read
+from veritas.workbench.consumer import CASE_SLUGS, sample_id, scan_clip_behavior, translate_prediction_to_consumer_read
 
 
 def _json(data: object) -> str:
@@ -133,7 +135,8 @@ def _showcase(public: Path, data: Path, source: Path, strict: bool) -> list[dict
         if cid == LEAD:
             (public / "og-card.png").write_bytes(png)
         samples.append({
-            "clip_id": public_id, "title": read["event_title"] or read["speaker"],
+            "clip_id": public_id, "slug": CASE_SLUGS.get(cid),
+            "title": read["event_title"] or read["speaker"],
             "subtitle": clip.get("notes") or read["speaker"], "duration_seconds": clip["duration_seconds"],
             "video_url": video, "consumer_read": read,
             "receipt_card_url": f"/api/clips/{public_id}/receipt-card",
@@ -179,11 +182,62 @@ def _public_site(public: Path, samples: list[dict]) -> None:
     payload = _json(samples).replace("<", "\\u003c")
     script = f'<script id="initial-samples" type="application/json">{payload}</script>'
     _write(public / "index.html", html.replace("</head>", script + "\n</head>"))
+
+    # Generate clean, edge-cached /case/<slug>/ pages with per-case Open Graph social cards.
+    case_urls: list[str] = []
+    for sample in samples:
+        slug = sample.get("slug")
+        if not slug:
+            continue
+        cr = sample["consumer_read"]
+        card = cr.get("receipt_card") or {}
+        dc = cr.get("deception_confidence") or {}
+        speaker = sample.get("speaker") or "Public record"
+        stamp = (card.get("verdict_stamp") or "Public record").title()
+        score = dc.get("score_pct")
+        score_part = f"{score}% misleading risk" if isinstance(score, int) else ""
+        quote_part = card.get("quote_on_tape") or ""
+        title_str = f"{speaker} — {stamp} · Glass House"
+        desc_parts = [p for p in [f"“{quote_part}”" if quote_part else "", stamp, score_part, dc.get("plain_why")] if p]
+        desc_str = " · ".join(desc_parts)[:220]
+        canonical = f"{ORIGIN}/case/{slug}"
+        og_img = f"{ORIGIN}{sample['receipt_card_png_url']}"
+        og_alt = f"Glass House receipt card comparing {speaker}’s recorded statement with the public record."
+        page_html = html
+        page_html = re.sub(r"<title>.*?</title>", f"<title>{html_escape(title_str)}</title>", page_html, count=1)
+        page_html = re.sub(
+            r'<link rel="canonical" href="[^"]*">',
+            f'<link rel="canonical" href="{html_escape(canonical, quote=True)}">',
+            page_html, count=1,
+        )
+        for attr, val in (
+            ('name="description"', desc_str),
+            ('property="og:title"', title_str),
+            ('property="og:description"', desc_str),
+            ('property="og:url"', canonical),
+            ('property="og:image"', og_img),
+            ('property="og:image:alt"', og_alt),
+        ):
+            page_html = re.sub(
+                rf'<meta {re.escape(attr)} content="[^"]*">',
+                f'<meta {attr} content="{html_escape(val, quote=True)}">',
+                page_html, count=1,
+            )
+        slug_script = f'<script id="initial-case" type="application/json">{_json(slug)}</script>'
+        case_dir = public / "case" / slug
+        case_dir.mkdir(parents=True, exist_ok=True)
+        _write(case_dir / "index.html", page_html.replace("</head>", f"{script}\n{slug_script}\n</head>"))
+        case_urls.append(f"  <url><loc>{canonical}</loc></url>")
+
     _write(public / "robots.txt", f"User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: {ORIGIN}/sitemap.xml\n")
+    url_lines = "\n".join([
+        f"  <url><loc>{ORIGIN}/</loc></url>",
+        f"  <url><loc>{ORIGIN}/research</loc></url>",
+        *case_urls,
+    ])
     _write(public / "sitemap.xml", f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>{ORIGIN}/</loc></url>
-  <url><loc>{ORIGIN}/research</loc></url>
+{url_lines}
 </urlset>
 """)
 

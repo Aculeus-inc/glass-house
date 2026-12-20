@@ -1001,7 +1001,7 @@ function wave3CivicV5(data) {
     if (id === 'c7_wave3_glasshouse_v5_sue') return 'v5 · Glass House (records + 8-K/FCF + 5s cues)';
     return row.display_name || id;
   };
-  const wave3Headers = ['Contender', 'Raw AUROC', 'Cal AUROC', 'Political raw', 'Corporate raw', 'ECE ↓', 'Brier ↑', 'Cue grounding', 'Hostile FPR', 'Partisan gap', 'Parity gate'];
+  const wave3Headers = ['Model', 'Raw AUROC', 'Cal AUROC', 'Political raw', 'Corporate raw', 'ECE ↓', 'Brier ↑', 'Cue grounding', 'Hostile FPR', 'Partisan gap', 'Parity gate'];
   const ordered = [...data.contenders].sort((a, b) => Number(b.contender_id === 'c7_wave3_glasshouse_v5_sue') - Number(a.contender_id === 'c7_wave3_glasshouse_v5_sue'));
   const wave3Rows = ordered.map(r => {
     const isV5 = r.contender_id === 'c7_wave3_glasshouse_v5_sue';
@@ -1018,7 +1018,7 @@ function wave3CivicV5(data) {
   return `<section class="wave3">
     <div class="sheet-head">
       <div class="sheet-intro">
-        <h1>Wave 3 — Political and corporate Q&amp;A</h1>
+        <h1>Public &amp; corporate Q&amp;A benchmark</h1>
         <p class="finding">Four blinded models on ${mono(c.n_clips)} post-May 2026 clips. Adding public records + 5-second cues cut calibration error by 45% (ECE ${mono('0.1632')} → ${mono('0.0898')}) and lifted Brier skill from ${mono('+0.4612')} to ${mono('+0.7582')} while tying transcript-only on calibrated AUROC (${mono('0.9514')}). Below, the shipping bounded 4-channel engine adds hard safety caps to reach ${mono('0.972')} AUROC with ${mono('0.0%')} hostile false alarms.</p>
         <p class="meta">${escapeHTML(data.date_range?.join(' to '))} · ${mono(c.n_political_clips)} political · ${mono(c.n_corporate_clips)} corporate · ${mono(c.n_hostile_hard_negatives)} truthful answers under hostile questioning</p>
       </div>

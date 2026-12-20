@@ -369,10 +369,13 @@ def build_receipt_card(
 
 
 _COLORS = {
-    "CONFLICTS WITH RECORD": "#DC2626", "DODGED QUESTION": "#D97706",
-    "MATCHES RECORD": "#10B981", "NEEDS RECEIPT": "#64748B",
+    "CONFLICTS WITH RECORD": "#D9381E", "DODGED QUESTION": "#C97512",
+    "MATCHES RECORD": "#1B874B", "NEEDS RECEIPT": "#5A5A52",
 }
-_IVORY, _SILVER = "#F6F3EB", "#B6C3D1"
+_INK_BG = "#141411"
+_CARD_BG = "#1E1E1A"
+_CARD_BORDER = "#32322B"
+_IVORY, _STONE = "#FAF9F4", "#B8B7AF"
 
 
 def _font(size: int, bold: bool):
@@ -389,26 +392,25 @@ def _font(size: int, bold: bool):
 
 
 def render_receipt_card_png(card: ReceiptCard) -> bytes:
-    """Render a fixed-size card with measured line breaks and bounded text regions."""
-    image = Image.new("RGB", (1200, 675), "#0B0E13")
+    """Render a 1200x675 editorial receipt card matching Glass House's obsidian system."""
+    image = Image.new("RGB", (1200, 675), _INK_BG)
     draw = ImageDraw.Draw(image)
-    for x in range(24, 1200, 48):
-        draw.line((x, 0, x, 675), fill="#151B23")
-    for y in range(24, 675, 48):
-        draw.line((0, y, 1200, y), fill="#151B23")
+    accent = _COLORS[card.verdict_stamp]
+    # Crisp 5px editorial top rule in verdict color
+    draw.rectangle((0, 0, 1200, 5), fill=accent)
     fonts = {}
 
-    def write(x, y, value, width, size, lines=1, *, bold=False, color=_IVORY):
+    def write(x, y, value, width, size, lines=1, *, bold=False, color=_IVORY, line_gap=8):
         if (size, bold) not in fonts:
             fonts[size, bold] = _font(size, bold)
         face = fonts[size, bold]
         text = _strip_controls(value)
         if not isinstance(face, ImageFont.FreeTypeFont):
             text = text.encode("latin-1", "replace").decode("latin-1")
+        ellipsis = "…" if isinstance(face, ImageFont.FreeTypeFont) else "..."
         for row in range(lines):
             if not text:
                 break
-            # Bound work even when the first token is an unbroken URL.
             low, high = 0, min(len(text), width)
             while low < high:
                 mid = (low + high + 1) // 2
@@ -423,55 +425,79 @@ def render_receipt_card_png(card: ReceiptCard) -> bytes:
                     take = boundary
             line, text = text[:take].rstrip(), text[take:].lstrip()
             if row == lines - 1 and text:
-                while line and draw.textlength(line + "...", font=face) > width:
+                while line and draw.textlength(line + ellipsis, font=face) > width:
                     line = line[:-1]
-                line += "..."
-            draw.text((x, y + row * (size + 8)), line, font=face, fill=color)
+                line += ellipsis
+            draw.text((x, y + row * (size + line_gap)), line, font=face, fill=color)
 
     def panel(left, top, right, bottom):
-        draw.rounded_rectangle((left, top, right, bottom), radius=16, fill="#161E29", outline="#354150")
-        draw.line((left + 16, top, right - 16, top), fill="#536171")
+        draw.rounded_rectangle((left, top, right, bottom), radius=12, fill=_CARD_BG, outline=_CARD_BORDER, width=1)
 
-    accent = _COLORS[card.verdict_stamp]
-    write(48, 29, card.brand_name, 216 if card.is_historical_showcase else 450, 24, bold=True)
+    # Three-pane Glass House emblem mark
+    draw.polygon([(48, 36), (56, 32), (56, 56), (48, 60)], fill=_IVORY)
+    draw.polygon([(59, 31), (67, 35), (67, 60), (59, 56)], fill=_IVORY)
+    draw.polygon([(70, 35), (78, 31), (78, 56), (70, 60)], fill=_IVORY)
+    write(90, 33, card.brand_name, 196 if card.is_historical_showcase else 410, 23, bold=True)
+
+    if card.is_historical_showcase:
+        draw.rounded_rectangle((290, 33, 514, 62), radius=14, outline=_CARD_BORDER, fill=_CARD_BG)
+        write(306, 39, "HISTORICAL RECORD", 192, 13, bold=True, color=_STONE)
+
     if isinstance(card.deception_confidence, dict) and "score_pct" in card.deception_confidence:
         score = card.deception_confidence["score_pct"]
-        draw.rounded_rectangle((550, 21, 770, 74), radius=8, fill="#161E29", outline=accent, width=2)
-        write(566, 28, f"{score}% CONFIDENCE", 188, 17, bold=True)
-        write(566, 50, "MISLEADING-ANSWER SCORE", 188, 12, bold=True, color=_SILVER)
-    if card.is_historical_showcase:
-        draw.rounded_rectangle((278, 30, 533, 63), radius=16, outline="#758398", fill="#202B39")
-        write(295, 36, "HISTORICAL PUBLIC RECORD", 225, 13, bold=True, color=_SILVER)
-    draw.rounded_rectangle((787, 21, 1152, 74), radius=8, fill=accent)
-    write(809, 32, card.verdict_stamp, 323, 21, bold=True)
-    write(48, 89, card.speaker, 1100, 34, bold=True)
-    event = "   /   ".join(filter(None, [card.event_title, card.event_date]))
-    write(49, 138, event, 1100, 19, color=_SILVER)
+        draw.rounded_rectangle((534, 24, 772, 74), radius=8, fill=_CARD_BG, outline=_CARD_BORDER, width=1)
+        draw.rectangle((534, 24, 540, 74), fill=accent)
+        write(554, 30, f"{score}% RISK", 206, 18, bold=True)
+        write(554, 53, "MISLEADING SCORE", 206, 11, bold=True, color=_STONE)
 
-    panel(48, 186, 704, 424)
-    panel(724, 186, 1152, 424)
-    draw.line((49, 211, 49, 399), fill=accent, width=4)
-    write(74, 206, f"ON TAPE    /    {card.quote_timestamp_label}", 604, 15, bold=True, color=_SILVER)
-    write(74, 242, card.quote_on_tape, 604, 29, 4, bold=True)
+    draw.rounded_rectangle((788, 24, 1152, 74), radius=8, fill=accent)
+    write(810, 36, card.verdict_stamp, 322, 20, bold=True, color=_IVORY)
+
+    write(48, 92, card.speaker, 1100, 36, bold=True)
+    event = "  ·  ".join(filter(None, [card.event_title, card.event_date]))
+    write(49, 140, event, 1100, 18, color=_STONE)
+
+    # Main comparison row: On Tape (left) + Official Record (right)
+    panel(48, 184, 688, 422)
+    panel(708, 184, 1152, 422)
+    draw.rectangle((48, 184, 53, 422), fill=accent)
+    write(76, 204, f"ON TAPE   ·   {card.quote_timestamp_label.upper()}", 586, 13, bold=True, color=_STONE)
+    quote_str = f"“{card.quote_on_tape}”"
+    q_len = len(card.quote_on_tape)
+    if q_len <= 28:
+        q_size, q_lines, q_y = 48, 2, 258
+    elif q_len <= 72:
+        q_size, q_lines, q_y = 34, 3, 246
+    else:
+        q_size, q_lines, q_y = 26, 5, 238
+    write(76, q_y, quote_str, 586, q_size, q_lines, bold=True, line_gap=10)
+
     record_channels = (card.deception_confidence or {}).get("channels") or []
     record_label = (
         "ATTACHED EXCERPT"
         if record_channels and record_channels[0].get("status") == "unavailable"
         and card.primary_citation != "No verified citation available."
-        else "PRIMARY RECORD"
+        else "OFFICIAL RECORD"
     )
-    write(748, 206, record_label, 380, 15, bold=True, color=_SILVER)
-    write(748, 240, card.primary_citation, 380, 20, 3, bold=True)
-    write(748, 331, card.cluster_summary, 380, 16, 3, color=_SILVER)
+    write(732, 204, record_label, 396, 13, bold=True, color=_STONE)
+    write(732, 236, card.primary_citation, 396, 19, 3, bold=True, line_gap=6)
+    write(732, 326, card.cluster_summary, 396, 16, 3, color=_STONE, line_gap=6)
 
-    panel(48, 445, 1152, 603)
-    draw.line((598, 466, 598, 582), fill="#394859")
-    write(74, 464, "ANOTHER READING", 494, 15, bold=True, color=_SILVER)
-    write(74, 496, card.benign_counter_read, 494, 19, 3)
-    write(622, 464, "FOLLOW-UP QUESTION", 502, 15, bold=True, color=_SILVER)
-    write(622, 496, card.sharpest_follow_up, 502, 20, 3, bold=True)
-    write(48, 620, f"SHA-256  /  {card.repro_hash[:24]}…{card.repro_hash[-8:]}   ·   VERIFY PRIMARY SOURCE — CANNOT ESTABLISH INTENT", 974, 14, color=_SILVER)
-    write(1030, 620, f"CARD   {card.card_version}", 122, 14, bold=True, color=_SILVER)
+    # Bottom row: Fair Counter-Reading (left) + Follow-Up Question (right)
+    panel(48, 442, 1152, 606)
+    draw.line((600, 464, 600, 584), fill=_CARD_BORDER)
+    write(74, 462, "FAIR COUNTER-READING", 500, 13, bold=True, color=_STONE)
+    write(74, 492, card.benign_counter_read, 500, 18, 3, color=_IVORY, line_gap=7)
+    write(626, 462, "FOLLOW-UP QUESTION", 500, 13, bold=True, color=_STONE)
+    write(626, 492, card.sharpest_follow_up, 500, 19, 3, bold=True, color=_IVORY, line_gap=7)
+
+    # Footer bar
+    write(
+        48, 626,
+        f"RECEIPT ID  {card.repro_hash[:12]}…{card.repro_hash[-6:]}   ·   EVIDENCE SCORE ONLY — CANNOT PROVE INTENT",
+        930, 13, color=_STONE,
+    )
+    write(996, 626, "GLASS-HOUSE.APP", 156, 13, bold=True, color=_STONE)
     output = BytesIO()
     image.save(output, format="PNG")
     return output.getvalue()

@@ -313,7 +313,8 @@ def create_app(
         return _samples_cache
 
     @app.get("/", response_class=HTMLResponse)
-    def index(request: Request) -> HTMLResponse:
+    @app.get("/case/{slug}", response_class=HTMLResponse)
+    def index(request: Request, slug: str | None = None) -> HTMLResponse:
         public = STATIC_DIR / "public" / "index.html"
         if not public.is_file():
             return research()
@@ -327,6 +328,9 @@ def create_app(
             f'<script id="initial-samples" type="application/json">{safe_samples}</script>\n'
             f'<script id="initial-auth" type="application/json">{safe_auth}</script>'
         )
+        if slug:
+            safe_slug = json.dumps(slug, ensure_ascii=False).replace("</", "<\\/")
+            hydration += f'\n<script id="initial-case" type="application/json">{safe_slug}</script>'
         return HTMLResponse(html.replace("</head>", f"{alternate}\n{hydration}\n</head>", 1))
 
     @app.get("/site.webmanifest", include_in_schema=False)

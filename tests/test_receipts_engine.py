@@ -410,11 +410,11 @@ def test_card_only_pairs_the_claim_with_a_replay_from_its_interval():
 
 
 @pytest.mark.parametrize(("verdict", "stamp", "color"), [
-    ("contradicts", "CONFLICTS WITH RECORD", (220, 38, 38)),
-    ("matches", "MATCHES RECORD", (16, 185, 129)),
-    ("dodged", "DODGED QUESTION", (217, 119, 6)),
-    ("unverifiable", "NEEDS RECEIPT", (100, 116, 139)),
-    ("qualified_or_omitted", "CONFLICTS WITH RECORD", (220, 38, 38)),
+    ("contradicts", "CONFLICTS WITH RECORD", (217, 56, 30)),
+    ("matches", "MATCHES RECORD", (27, 135, 75)),
+    ("dodged", "DODGED QUESTION", (201, 117, 18)),
+    ("unverifiable", "NEEDS RECEIPT", (90, 90, 82)),
+    ("qualified_or_omitted", "CONFLICTS WITH RECORD", (217, 56, 30)),
 ])
 def test_png_dimensions_stamp_background_and_historical_pill(verdict, stamp, color):
     card = build_receipt_card(CLIP, {"receipt_audits": [audit(verdict=verdict)], "receipts": [receipt()]}, READ)
@@ -424,12 +424,13 @@ def test_png_dimensions_stamp_background_and_historical_pill(verdict, stamp, col
     with Image.open(BytesIO(data)) as image:
         image.load()
         assert image.size == (1200, 675) and image.format == "PNG"
-        assert image.getpixel((0, 0)) == (11, 14, 19)
+        assert image.getpixel((0, 0)) == color
+        assert image.getpixel((0, 12)) == (20, 20, 17)
         assert image.getpixel((800, 40)) == color
-        assert image.getpixel((520, 48)) != (32, 43, 57)
+        assert image.getpixel((500, 48)) != (30, 30, 26)
     historical = card.model_copy(update={"is_historical_showcase": True})
     with Image.open(BytesIO(render_receipt_card_png(historical))) as image:
-        assert image.getpixel((520, 48)) == (32, 43, 57)
+        assert image.getpixel((500, 48)) == (30, 30, 26)
 
 
 @pytest.mark.parametrize("bitmap", [False, True])

@@ -622,6 +622,10 @@ input::placeholder, textarea::placeholder { color: var(--mute); opacity: 1; }
 textarea { resize: vertical; display: block; }
 .check { display: flex; align-items: center; font-weight: 500; gap: 8px; }
 .check input { margin: 0; accent-color: var(--ink); flex: none; width: 44px; height: 44px; }
+dialog p a { display: inline; min-width: 0; min-height: 0; padding-block: 3px; }
+.check.auto-records { margin: -4px 0 14px; font-size: var(--caption); color: var(--ink); gap: 10px; }
+.check.auto-records input { width: 20px; height: 20px; min-height: 20px; }
+.provider-tabs { margin-bottom: 14px; }
 .source-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -795,7 +799,8 @@ details:last-of-type { margin-bottom: 12px; }
   #archive { padding-block: 24px 40px; }
   #work { padding-block: 40px; }
   .export { margin-top: 40px; padding: 24px; }
-  .cover-content { width: 48%; max-width: 340px; }
+  .cover-content { width: 52%; max-width: 390px; }
+  h1 { max-width: 9.5em; }
   #cover-verdict .verdict-meta { flex-basis: 100%; border-left: 0; padding-left: 0; }
   .byline { display: flex; align-items: start; flex-direction: column; }
   .byline span::before { display: none; }
