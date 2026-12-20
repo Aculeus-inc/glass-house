@@ -242,7 +242,7 @@
     return api(path, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body)
+      body: JSON.stringify(body ?? {})
     });
   }
 
@@ -1433,8 +1433,31 @@
   }
 
 
-  const methodNames = { api_key: "OpenAI API key", gemini_api_key: "Google Gemini", chatgpt_oauth: "ChatGPT", local_codex: "Local desktop" };
+  const methodNames = { api_key: "OpenAI API key", gemini_api_key: "Google Gemini", chatgpt_oauth: "ChatGPT plan", local_codex: "Local desktop" };
   let keyProvider = "gemini";
+  let loadedModelsKey = "";
+  async function loadOAuthModels() {
+    const select = $("oauth-model");
+    if (!select) return;
+    if (auth?.mode !== "chatgpt_oauth" || !auth?.plan_sharing_enabled) {
+      loadedModelsKey = "";
+      select.replaceChildren(new Option("Automatic (recommended)", "auto"));
+      return;
+    }
+    const key = [auth.mode, auth.email || "", auth.plan_sharing_enabled].join(":");
+    if (key === loadedModelsKey) return;
+    loadedModelsKey = key;
+    try {
+      const data = await api(authPath + "models");
+      const list = Array.isArray(data?.models) ? data.models : [];
+      select.replaceChildren(new Option("Automatic (recommended)", "auto"));
+      for (const item of list) {
+        if (item?.slug) select.append(new Option(item.display_name || item.slug, item.slug));
+      }
+    } catch {
+      loadedModelsKey = "";
+    }
+  }
   function setKeyProvider(next) {
     keyProvider = next === "openai" ? "openai" : "gemini";
     const isGemini = keyProvider === "gemini" && cloudMode();
@@ -1493,26 +1516,41 @@
       fields.public_record_query.maxLength = $("query").maxLength = 200;
     }
     const method = methodNames[auth?.mode];
-    const welcome = auth?.first_sign_in_confirmation_needed;
+    const welcome = Boolean(auth?.first_sign_in_confirmation_needed);
     const limited = auth?.mode === "chatgpt_oauth" && !auth.plan_sharing_enabled;
+    const oauthReady = Boolean(auth?.openai_oauth_available);
+    const usingChatGPT = auth?.mode === "chatgpt_oauth" && connected();
     for (const name of all(".account-name")) name.textContent = method ? "Account" : "Sign in";
     $("identity").textContent = [method || "No account connected", auth?.email || auth?.api_key_masked].filter(Boolean).join(" · ");
-    $("auth-note").textContent = welcome ? "Your ChatGPT plan will cover new video reviews. Each review counts toward your plan limits."
-      : limited ? "You’re signed in, but your plan isn’t connected. Allow plan access in ChatGPT or use an API key." : message;
+    $("auth-note").textContent = welcome ? ""
+      : limited ? "You’re signed in, but your ChatGPT plan isn’t connected. Click Continue with ChatGPT to allow plan usage, or use an API key." : message;
     $("account-method").textContent = connected() ? "Using " + method : "";
     show("account-method", connected());
-    $("submit").textContent = connected() ? "Analyze video" : (cloud ? "Connect Gemini or OpenAI key" : "Sign in to analyze");
+    $("submit").textContent = connected() ? "Analyze video"
+      : oauthReady ? "Sign in with ChatGPT or API key"
+      : (cloud ? "Connect Gemini or OpenAI key" : "Sign in to analyze");
     setKeyProvider(cloud ? (keyProvider || "gemini") : "openai");
-    show("confirm", welcome);
+    show("confirm-card", welcome);
     show("methods", auth && !welcome);
     show("local", !cloud && auth?.local_codex_available && auth.mode !== "local_codex");
-    show("oauth", !cloud && auth?.openai_oauth_available && (!method || limited || auth.mode !== "chatgpt_oauth"));
-    show("oauth-note", !cloud && !auth?.openai_oauth_available && auth?.mode !== "chatgpt_oauth");
+    const showOAuth = oauthReady && (!method || limited || auth.mode !== "chatgpt_oauth");
+    show("oauth-wrap", showOAuth);
+    if (auth?.oauth_client_id) $("oauth").setAttribute("data-oai-siwc-button-client", auth.oauth_client_id);
+    else $("oauth").removeAttribute("data-oai-siwc-button-client");
+    show("oauth-note", !cloud && !oauthReady && auth?.mode !== "chatgpt_oauth");
+    show("chatgpt-local-card", cloud && !oauthReady && auth?.mode !== "chatgpt_oauth");
     show("key-form", auth?.mode !== "api_key" && auth?.mode !== "gemini_api_key");
     show("logout", method);
     const usage = url(auth?.manage_usage_url);
     show("usage", auth?.mode === "chatgpt_oauth" && usage);
-    if (usage) $("usage").href = usage.href;
+    if (usage) {
+      $("usage").href = usage.href;
+      if ($("studio-usage")) $("studio-usage").href = usage.href;
+    }
+    show("plan-bar", usingChatGPT);
+    show("oauth-transcript-box", cloud && usingChatGPT);
+    if ($("oauth-model")) $("oauth-model").disabled = !usingChatGPT;
+    if (usingChatGPT) loadOAuthModels();
     show("refresh-auth", !auth);
   }
 
@@ -1585,7 +1623,7 @@
     authenticate("api-key", { api_key, provider });
   };
   $("local").onclick = () => authenticate("use-local-codex");
-  $("oauth").onclick = () => authenticate("openai/start");
+  $("oauth").onclick = () => authenticate("openai/start", auth?.mode === "chatgpt_oauth" && !auth.plan_sharing_enabled ? { reconsent: true } : undefined);
   $("confirm").onclick = () => authenticate("confirm-welcome");
   $("logout").onclick = () => authenticate("logout");
   $("refresh-auth").onclick = async () => {
@@ -1809,9 +1847,14 @@
         body: JSON.stringify({ url: raw })
       });
       if (signal.aborted) return;
-      state.textContent = info.requires_gemini && cloudMode() && auth?.mode !== "gemini_api_key"
-        ? "YouTube links analyze directly with a free Google Gemini API key (connect in Account)."
-        : "";
+      state.textContent = info.requires_gemini && cloudMode() && !["gemini_api_key", "chatgpt_oauth"].includes(auth?.mode)
+        ? "YouTube links analyze directly with a free Google Gemini key (or ChatGPT plan + pasted transcript)."
+        : (info.requires_gemini && cloudMode() && auth?.mode === "chatgpt_oauth"
+          ? "Paste the video’s transcript or captions below to analyze this YouTube link on your ChatGPT plan."
+          : "");
+      if ($("transcript-text") && !$("transcript-text").value.trim() && info.caption_text && info.provider !== "youtube") {
+        $("transcript-text").value = info.caption_text;
+      }
       $("link-provider").textContent = info.provider_label || "Video";
       $("link-duration").textContent = info.duration_seconds ? time(info.duration_seconds) : "";
       $("link-speaker").textContent = info.speaker || info.title || "Video ready";
@@ -2021,10 +2064,23 @@
           : "Reconnect your account or use an API key.");
         if ($("studio").open) dialogOpen("account");
       } else if (cloud) {
-        status.textContent = failure.detail || (failure.status === 413 ? trimVideo
+        const msg = failure.detail || (failure.status === 413 ? trimVideo
           : failure.status === 400 || failure.status === 422 ? "Check that your clip or link is public, playable, and within the size limit."
-          : failure.status === 429 ? "OpenAI’s usage limit was reached. Check your API balance or try again later."
-          : "The review didn’t finish. Check your OpenAI usage before trying again.");
+          : failure.status === 429 ? (auth?.mode === "chatgpt_oauth"
+            ? "Your ChatGPT plan usage limit was reached. Check ChatGPT settings → Usage before trying again."
+            : "OpenAI’s usage limit was reached. Check your API balance or try again later.")
+          : "The review didn’t finish. Check your account usage before trying again.");
+        status.replaceChildren(msg);
+        if (failure.status === 429 && auth?.mode === "chatgpt_oauth") {
+          const manage = url(auth?.manage_usage_url);
+          if (manage) {
+            const link = el("a", "Manage usage ↗", "text-link");
+            link.href = manage.href;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            status.append(" ", link);
+          }
+        }
       } else {
         status.textContent = failure.detail || (failure.status === 400 || failure.status === 422
           ? "Check that each video or link plays and meets the size limits."
@@ -2162,8 +2218,23 @@
     remove.setAttribute("aria-label", remove.textContent + " " + name.textContent);
     progress.hidden = !active(job);
     if (job.status === "failed") {
-      info.textContent = job.error_code === "usage_limit_reached" ? "Account usage limit reached. Check your plan or API balance."
-        : "The review failed. Check your video and account before uploading again.";
+      info.replaceChildren(job.error_code === "usage_limit_reached"
+        ? "Account usage limit reached. Check your plan or API balance."
+        : job.error_code === "plan_not_eligible"
+        ? "ChatGPT plan usage isn’t available for this account or workspace. Switch accounts or use an API key."
+        : job.error_code === "plan_usage_unavailable"
+        ? "ChatGPT plan usage is temporarily unavailable. Your sign-in is saved; try again shortly."
+        : "The review failed. Check your video and account before uploading again.");
+      if (job.error_code === "usage_limit_reached" && auth?.mode === "chatgpt_oauth") {
+        const manage = url(auth?.manage_usage_url);
+        if (manage) {
+          const link = el("a", "Manage usage ↗", "text-link");
+          link.href = manage.href;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          info.append(" ", link);
+        }
+      }
     }
     clearTimeout(polling.get(id));
     polling.delete(id);

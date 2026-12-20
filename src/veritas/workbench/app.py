@@ -19,7 +19,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
 from veritas.astra.codex_live_runner import find_codex_binary
-from veritas.astra.openai_user_runner import _media, openai_user_runner
+from veritas.astra.openai_user_runner import _media, list_eligible_models, openai_user_runner
 from veritas.auth.openai_oauth import COOKIE, AuthError, OpenAIOAuth, Session
 from veritas.config import (
     ARTIFACTS_DIR,
@@ -61,15 +61,16 @@ RECORD_SOURCES = {
 class _PriorVideoTransport(httpx.BaseTransport):
     """Extend the two-video account runner with a separate, timestamped prior recording."""
 
-    def __init__(self, transport: httpx.BaseTransport | None):
+    def __init__(self, transport: httpx.BaseTransport | None, *, include_audio: bool = True):
         self.transport = transport
         self._default: httpx.HTTPTransport | None = None
         self.prior: Path | None = None
+        self.include_audio = include_audio
 
     def handle_request(self, request: httpx.Request) -> httpx.Response:
         if self.prior and request.method == "POST" and request.url.path.endswith("/responses"):
             payload = json.loads(request.content)
-            payload["input"][0]["content"].extend(_media(self.prior, 6))
+            payload["input"][0]["content"].extend(_media(self.prior, 6, include_audio=self.include_audio))
             headers = request.headers.copy()
             headers.pop("content-length", None)
             request = httpx.Request(request.method, request.url, headers=headers, json=payload,
@@ -89,7 +90,7 @@ class _PriorVideoTransport(httpx.BaseTransport):
 def _account_runner(bearer, *, api_key, model, transport, has_prior):
     if not has_prior:
         return openai_user_runner(bearer, api_key=api_key, model=model, transport=transport)
-    media = _PriorVideoTransport(transport)
+    media = _PriorVideoTransport(transport, include_audio=bool(api_key))
     run = openai_user_runner(bearer, api_key=api_key, model=model, transport=media)
 
     def with_prior(stage, prompt, schema):
@@ -173,13 +174,46 @@ def create_app(
     @app.get("/api/auth/status")
     def auth_status(request: Request) -> dict:
         loopback = _loopback(request)
-        return session(request).status(loopback and find_codex_binary() is not None, auth.available(loopback))
+        return session(request).status(
+            loopback and find_codex_binary() is not None,
+            auth.available(loopback),
+            client_id=auth.client_id,
+        )
+
+    @app.get("/api/auth/models")
+    def auth_models(request: Request) -> dict:
+        current = session(request)
+        with current.lock:
+            mode = auth_status(request)["mode"]
+            generation = current.generation
+            if mode not in ("chatgpt_oauth", "api_key"):
+                return {"models": []}
+            if mode == "chatgpt_oauth" and not current.plan_sharing_enabled:
+                return {"models": []}
+            try:
+                token = auth.bearer(current, generation)
+            except AUTH_ERRORS:
+                return {"models": []}
+        try:
+            models = list_eligible_models(token, api_key=mode == "api_key", transport=openai_transport)
+        except Exception:
+            return {"models": []}
+        return {"models": models}
 
     @app.post("/api/auth/openai/start")
-    def start(request: Request) -> dict:
+    async def start(request: Request) -> dict:
+        reconsent = False
         try:
-            url = auth.start(session(request), _loopback(request), request.url.port or 80,
-                             request.url.hostname == "localhost")
+            body = await request.json()
+            if isinstance(body, dict):
+                reconsent = bool(body.get("reconsent"))
+        except ValueError:
+            pass
+        try:
+            url = auth.start(
+                session(request), _loopback(request), request.url.port or 80,
+                request.url.hostname == "localhost", reconsent=reconsent,
+            )
         except AUTH_ERRORS:
             raise HTTPException(503, "ChatGPT sign-in is unavailable here.") from None
         return {"authorize_url": url}
@@ -299,9 +333,30 @@ def create_app(
 
     _samples_cache: list[dict] | None = None
 
+    def _samples_fingerprint() -> str:
+        import hashlib as _hashlib
+
+        h = _hashlib.sha256()
+        for folder in (manifests_dir, reports_dir / "predictions"):
+            if folder.is_dir():
+                for f in sorted(folder.glob("*.json")):
+                    st = f.stat()
+                    h.update(f"{f.name}:{st.st_size}:{st.st_mtime_ns}\n".encode())
+        return h.hexdigest()[:24]
+
     def _curated_samples() -> list[dict]:
         nonlocal _samples_cache
         if _samples_cache is None:
+            cache_file = cache_dir / "curated_samples_v1.json"
+            fp = _samples_fingerprint()
+            try:
+                if cache_file.is_file():
+                    cached = json.loads(cache_file.read_text(encoding="utf-8"))
+                    if isinstance(cached, dict) and cached.get("fingerprint") == fp and isinstance(cached.get("samples"), list):
+                        _samples_cache = cached["samples"]
+                        return _samples_cache
+            except (OSError, ValueError):
+                pass
             predictions = {}
             for name in _sample_reports():
                 for cid, pred in _load_predictions(name).items():
@@ -310,6 +365,14 @@ def create_app(
             _samples_cache = build_curated_samples(
                 _load_clips_map({}), predictions, artifacts_dir, reports_dir=reports_dir
             )
+            try:
+                cache_dir.mkdir(parents=True, exist_ok=True)
+                cache_file.write_text(
+                    json.dumps({"fingerprint": fp, "samples": _samples_cache}, ensure_ascii=False),
+                    encoding="utf-8",
+                )
+            except OSError:
+                pass
         return _samples_cache
 
     @app.get("/", response_class=HTMLResponse)
@@ -435,7 +498,7 @@ def create_app(
         notes: str = Form(""),
         question_context: str = Form(""),
         analysis_mode: str = Form("auto"),
-        model: str = Form(ASTRA_MODEL_ID),
+        model: str = Form("auto"),
         receipts_text: str = Form(""),
         prior_video: Optional[UploadFile] = None,
         enable_public_records: bool = Form(False),

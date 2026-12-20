@@ -551,21 +551,18 @@ def sample_id(clip_id: str) -> str:
 
 
 def build_curated_samples(clips_map, predictions_map, artifacts_dir, *, reports_dir=REPORTS_DIR) -> list[dict]:
-    pool = []
-    historical = {}
+    historical_candidates: list[tuple[str, dict, dict]] = []
     for cid, record in clips_map.items():
         pred = predictions_map.get(cid)
         if not pred or pred.get("error") or pred.get("refused"):
             continue
         clip = record.model_dump() if hasattr(record, "model_dump") else record
-        if not _historical(clip) and pred.get("decision") not in _VERDICTS:
-            continue
-        if clip.get("dataset") == "user_uploads" or not Path(clip["video_path"]).is_file():
-            continue
-        # Rank the benchmark catalogue without decoding every video on the home page.
-        preview = clip if _historical(clip) else dict(clip, video_path=None)
-        read = translate_prediction_to_consumer_read(preview, pred, artifacts_dir=artifacts_dir, reports_dir=reports_dir)
-        if _historical(clip):
+        if _historical(clip) and clip.get("dataset") != "user_uploads" and Path(clip["video_path"]).is_file():
+            historical_candidates.append((cid, clip, pred))
+    if historical_candidates:
+        historical = {}
+        for cid, clip, pred in historical_candidates:
+            read = translate_prediction_to_consumer_read(clip, pred, artifacts_dir=artifacts_dir, reports_dir=reports_dir)
             public_id = sample_id(cid)
             card_url = f"/api/clips/{public_id}/receipt-card"
             historical[cid] = {
@@ -577,14 +574,25 @@ def build_curated_samples(clips_map, predictions_map, artifacts_dir, *, reports_
                 **{k: read[k] for k in ("is_historical_showcase", "arena", "speaker", "speaker_role",
                                         "event_title", "event_date")},
             }
+        order = [*_SHOWCASE, *sorted(historical.keys() - _SHOWCASE.keys())]
+        return [historical[cid] for cid in order if cid in historical][:6]
+
+    pool = []
+    for cid, record in clips_map.items():
+        pred = predictions_map.get(cid)
+        if not pred or pred.get("error") or pred.get("refused"):
             continue
+        clip = record.model_dump() if hasattr(record, "model_dump") else record
+        if pred.get("decision") not in _VERDICTS:
+            continue
+        if clip.get("dataset") == "user_uploads" or not Path(clip["video_path"]).is_file():
+            continue
+        # Rank the benchmark catalogue without decoding every video on the home page.
+        preview = dict(clip, video_path=None)
+        read = translate_prediction_to_consumer_read(preview, pred, artifacts_dir=artifacts_dir, reports_dir=reports_dir)
         has_crop = any(m["crop_url"] for m in read["moments"])
         paired = bool(pred.get("reference_clip_ids")) or "interview" in clip.get("domain", "")
         pool.append((cid, clip, read, has_crop, paired))
-
-    if historical:
-        order = [*_SHOWCASE, *sorted(historical.keys() - _SHOWCASE.keys())]
-        return [historical[cid] for cid in order if cid in historical][:6]
 
     result, speakers, datasets = [], set(), set()
     for key, title, subtitle in [

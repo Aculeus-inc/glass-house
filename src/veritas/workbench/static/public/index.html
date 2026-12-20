@@ -39,6 +39,7 @@
     <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></symbol>
     <symbol id="menu" viewBox="0 0 24 24"><path d="M1 8h22M1 16h22"/></symbol>
     <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></symbol>
+    <symbol id="chatgpt" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M22.28 9.82a5.98 5.98 0 0 0-.52-4.91 6.05 6.05 0 0 0-6.51-2.9A6.07 6.07 0 0 0 4.98 4.18a5.98 5.98 0 0 0-4 2.9 6.05 6.05 0 0 0 .74 7.1 5.98 5.98 0 0 0 .51 4.91 6.05 6.05 0 0 0 6.51 2.9 5.98 5.98 0 0 0 4.51 2.01 6.06 6.06 0 0 0 5.77-4.21 5.99 5.99 0 0 0 4-2.9 6.06 6.06 0 0 0-.74-7.07zm-9.02 12.61a4.48 4.48 0 0 1-2.88-1.04l.14-.08 4.78-2.76a.79.79 0 0 0 .39-.68v-6.74l2.02 1.17a.07.07 0 0 1 .04.05v5.58a4.5 4.5 0 0 1-4.49 4.5zm-9.66-4.13a4.47 4.47 0 0 1-.53-3.01l.14.09 4.78 2.76a.77.77 0 0 0 .78 0l5.84-3.37v2.33a.08.08 0 0 1-.03.06L9.74 19.95a4.5 4.5 0 0 1-6.14-1.65zM2.34 7.9a4.49 4.49 0 0 1 2.37-1.97V11.6a.77.77 0 0 0 .39.68l5.81 3.35-2.02 1.17a.08.08 0 0 1-.07 0L4 14.04A4.5 4.5 0 0 1 2.34 7.9zm16.6 3.86L13.1 8.36l2.02-1.16a.08.08 0 0 1 .07 0l4.83 2.79a4.49 4.49 0 0 1-.68 8.1v-5.68a.79.79 0 0 0-.4-.65zm2.01-3.02-.14-.09-4.77-2.78a.78.78 0 0 0-.79 0L9.41 9.23V6.9a.07.07 0 0 1 .03-.06l4.83-2.79a4.5 4.5 0 0 1 6.68 4.66zM8.31 12.86l-2.02-1.16a.08.08 0 0 1-.04-.06V6.07a4.5 4.5 0 0 1 7.38-3.45l-.14.08L8.7 5.46a.79.79 0 0 0-.39.68zm1.1-2.37 2.6-1.5 2.6 1.5v3l-2.6 1.5-2.6-1.5z"/></symbol>
   </svg>
   <a class="skip" href="#work">Skip to evidence</a>
   <header id="top" class="mast wrap" tabindex="-1">
@@ -254,13 +255,25 @@
     <h2 id="account-title">Your account</h2>
     <p id="auth-note" class="notice" role="status"></p>
     <p id="identity"></p>
-    <p data-local>Watching public cases is free. Your own videos use your ChatGPT plan or your OpenAI API balance.</p>
-    <p data-cloud hidden>Watching public cases and searching .gov records is free. Connect a free-tier Google Gemini API key (supports YouTube, X, Bluesky &amp; clips) or an OpenAI API key to check your own videos. Keys stay in a secure cookie for this session only.</p>
-    <button class="solid" id="confirm">I understand</button>
+    <p data-local>Watching public cases is free. Sign in with your ChatGPT Plus or Pro plan, or use an OpenAI API key.</p>
+    <p data-cloud hidden>Watching public cases and searching .gov records is free. Sign in with ChatGPT (when enabled), a free-tier Google Gemini key, or an OpenAI API key to check your own videos.</p>
+    <div id="confirm-card" class="plan-card" hidden>
+      <p class="plan-card-title"><svg aria-hidden="true"><use href="#chatgpt"/></svg>You’re using your ChatGPT plan</p>
+      <p class="hint">Eligible video reviews in Glass House count toward your ChatGPT plan limits. You can adjust limits or disconnect anytime in ChatGPT settings.</p>
+      <button class="solid" id="confirm">Got it</button>
+    </div>
     <div id="methods">
-      <button class="solid" id="oauth">Continue with ChatGPT</button>
-      <p id="oauth-note">ChatGPT sign-in is unavailable on this server.</p>
-      <p data-cloud hidden>Prefer to sign in with ChatGPT? Run the <a href="https://github.com/Aculeus-inc/glass-house#quickstart" target="_blank" rel="noopener noreferrer">free open-source app on your computer</a> and choose “Continue with ChatGPT”.</p>
+      <div id="oauth-wrap" hidden>
+        <button class="solid siwc-btn" id="oauth" data-oai-siwc-button><svg aria-hidden="true"><use href="#chatgpt"/></svg>Continue with ChatGPT</button>
+        <p class="hint" id="oauth-sub">Use your ChatGPT Plus or Pro plan — no API key needed.</p>
+      </div>
+      <p id="oauth-note" hidden>ChatGPT sign-in is unavailable on this server.</p>
+      <div id="chatgpt-local-card" class="plan-card" hidden>
+        <p class="plan-card-title"><svg aria-hidden="true"><use href="#chatgpt"/></svg>Use your ChatGPT Plus or Pro plan</p>
+        <p class="hint">OpenAI limits instant ChatGPT plan sign-in to apps running on your own computer while web partner approval is pending. Run the free open-source app locally in one command to sign in with ChatGPT today:</p>
+        <code class="cmd-snippet">uv run glass-house --account</code>
+        <p class="hint"><a href="https://github.com/Aculeus-inc/glass-house#quickstart" target="_blank" rel="noopener noreferrer">Setup instructions on GitHub ↗</a> · Direct web sign-in activates here automatically once approved.</p>
+      </div>
       <form id="key-form">
         <div class="source-tabs provider-tabs" data-cloud role="tablist" aria-label="API provider" hidden>
           <button type="button" id="prov-gemini" role="tab" aria-selected="true">Google Gemini (Free tier)</button>
@@ -317,6 +330,15 @@
           </div>
         </div>
         <label>What was asked?<textarea name="question_context" rows="2" placeholder="Optional — paste the question asked on camera."></textarea></label>
+        <div id="oauth-transcript-box" hidden>
+          <label>Transcript or captions<textarea name="transcript_text" id="transcript-text" rows="3" placeholder="Paste the clip’s spoken transcript or SRT/VTT timestamps (auto-filled for X/Bluesky posts with text)."></textarea></label>
+          <p class="hint">ChatGPT plan sessions analyze text and video stills directly (OpenAI doesn’t enable raw audio upload on plan tokens yet).</p>
+        </div>
+        <div id="plan-bar" class="plan-bar" hidden>
+          <span class="plan-badge"><svg aria-hidden="true"><use href="#chatgpt"/></svg>Using ChatGPT plan</span>
+          <label class="model-pick"><span>Model</span><select name="model" id="oauth-model"><option value="auto">Automatic (recommended)</option></select></label>
+          <a id="studio-usage" class="text-link" href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener noreferrer">Manage usage ↗</a>
+        </div>
         <label class="check auto-records" data-cloud hidden><input name="auto_find_records" type="checkbox" checked>Automatically check SEC filings &amp; federal records</label>
         <details>
           <summary>Public records &amp; filings (optional)</summary>

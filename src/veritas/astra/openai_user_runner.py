@@ -20,14 +20,53 @@ from veritas.config import ASTRA_MODEL_ID
 class OpenAIUsageLimitError(RuntimeError):
     error_code = "usage_limit_reached"
 
+    def __init__(self, message: str = "You've reached your OpenAI usage limit."):
+        super().__init__(message)
+
+
+class OpenAIPlanEligibilityError(RuntimeError):
+    error_code = "plan_not_eligible"
+
     def __init__(self):
-        super().__init__("You've reached your OpenAI usage limit.")
+        super().__init__("ChatGPT plan usage isn't available for this account or workspace.")
+
+
+class OpenAIPlanUnavailableError(RuntimeError):
+    error_code = "plan_usage_unavailable"
+
+    def __init__(self):
+        super().__init__("ChatGPT plan usage is temporarily unavailable. Try again shortly.")
+
+
+class OpenAIUnsupportedCapabilityError(RuntimeError):
+    error_code = "unsupported_capability"
+
+    def __init__(self, param: str = ""):
+        self.param = param
+        super().__init__("This request used an input unsupported by ChatGPT plan usage.")
+
+
+PREFERRED_MODELS = (
+    ASTRA_MODEL_ID,
+    "gpt-6.2-sol",
+    "gpt-6.1-sol",
+    "gpt-5.4",
+    "gpt-5.4-mini",
+    "gpt-4.1",
+    "gpt-4o",
+)
 
 
 def _failure(error: dict) -> None:
     code = str(error.get("code") or error.get("type", "")).lower()
     if any(word in code for word in ("usage_limit", "rate_limit", "insufficient_quota")):
         raise OpenAIUsageLimitError
+    if "user_not_eligible" in code:
+        raise OpenAIPlanEligibilityError
+    if "usage_unavailable" in code or "user_unavailable" in code:
+        raise OpenAIPlanUnavailableError
+    if "unsupported_capability" in code:
+        raise OpenAIUnsupportedCapabilityError(str(error.get("param") or ""))
     raise RuntimeError("OpenAI could not complete this request.")
 
 
@@ -43,7 +82,7 @@ def _check(response: httpx.Response) -> None:
         _failure(body.get("error") or {})
 
 
-def _media(path: Path, limit: int) -> list[dict]:
+def _media(path: Path, limit: int, *, include_audio: bool = True) -> list[dict]:
     meta = probe_video_metadata(path)
     parts = []
     # Decode only once and keep just the selected, resized frames in memory.
@@ -72,14 +111,15 @@ def _media(path: Path, limit: int) -> list[dict]:
                 break
     if not parts:
         raise RuntimeError("No video frames could be read.")
-    audio, _ = extract_audio_wav_slice(path, meta, 0, 45, sample_rate=16000)
-    if audio:
-        parts.extend([
-            {"type": "input_text", "text": f"{path.name} audio from 0s to {min(45, meta.duration_seconds):g}s"},
-            {"type": "input_audio", "audio_url": audio["audio_url"]},
-        ])
-    elif meta.has_audio:
-        raise RuntimeError("The audio track could not be read.")
+    if include_audio:
+        audio, _ = extract_audio_wav_slice(path, meta, 0, 45, sample_rate=16000)
+        if audio:
+            parts.extend([
+                {"type": "input_text", "text": f"{path.name} audio from 0s to {min(45, meta.duration_seconds):g}s"},
+                {"type": "input_audio", "audio_url": audio["audio_url"]},
+            ])
+        elif meta.has_audio:
+            raise RuntimeError("The audio track could not be read.")
     return parts
 
 
@@ -122,12 +162,76 @@ def _read_result(response: httpx.Response) -> dict:
     raise RuntimeError("The OpenAI stream ended before completion.")
 
 
+def parse_model_catalog(catalog: dict, *, api_key: bool = False) -> list[dict[str, str]]:
+    """Return ordered list of eligible models ({slug, display_name}) from /v1/models."""
+    rows = catalog.get("models")
+    if isinstance(rows, list):
+        return [
+            {
+                "slug": str(row.get("slug") or row.get("id")),
+                "display_name": str(row.get("display_name") or row.get("slug") or row.get("id")),
+            }
+            for row in rows
+            if isinstance(row, dict)
+            and row.get("visibility") == "list"
+            and (row.get("slug") or row.get("id"))
+        ]
+    if api_key and isinstance(catalog.get("data"), list):
+        return [
+            {
+                "slug": str(row.get("id")),
+                "display_name": str(row.get("display_name") or row.get("id")),
+            }
+            for row in catalog["data"]
+            if isinstance(row, dict)
+            and row.get("visibility", "list") == "list"
+            and row.get("id")
+        ]
+    return []
+
+
+def list_eligible_models(
+    bearer: str | Callable[[], str],
+    *,
+    api_key: bool = False,
+    transport: httpx.BaseTransport | None = None,
+) -> list[dict[str, str]]:
+    token = bearer() if callable(bearer) else bearer
+    with httpx.Client(
+        base_url=RESOURCE,
+        headers={"Authorization": f"Bearer {token}"},
+        transport=transport,
+        timeout=20,
+    ) as client:
+        response = client.get("models")
+        _check(response)
+        return parse_model_catalog(response.json(), api_key=api_key)
+
+
+def _select_model(listed: list[dict[str, str]], requested: str | None) -> str:
+    slugs = [row["slug"] for row in listed]
+    eligible = set(slugs)
+    if requested and requested != "auto":
+        if requested not in eligible:
+            raise RuntimeError("The selected model is unavailable for this account.")
+        return requested
+    for candidate in PREFERRED_MODELS:
+        if candidate in eligible:
+            return candidate
+    if slugs:
+        return slugs[0]
+    raise RuntimeError("No eligible models are available for this account.")
+
+
 def openai_user_runner(
-    bearer: str | Callable[[], str], *, api_key: bool = False, model: str = ASTRA_MODEL_ID,
+    bearer: str | Callable[[], str], *, api_key: bool = False, model: str | None = ASTRA_MODEL_ID,
     transport: httpx.BaseTransport | None = None,
 ) -> Callable:
     """Make one runner per job. Resolve credentials again at each stage for rotation."""
     selected = None
+    # OpenAI's Sign in with ChatGPT preview-limitations route supports text and images,
+    # not raw audio/video input. Only attach inline WAV audio for direct API-key runs.
+    send_audio = bool(api_key)
 
     def run(stage: Path, prompt: str, output_schema: dict) -> dict:
         nonlocal selected
@@ -137,15 +241,8 @@ def openai_user_runner(
             if selected is None:
                 response = client.get("models")
                 _check(response)
-                catalog = response.json()
-                eligible = {row.get("slug") or row.get("id") for row in catalog.get("models", [])
-                            if row.get("visibility") == "list"}
-                if api_key and "models" not in catalog:
-                    eligible = {row.get("id") for row in catalog.get("data", [])
-                                if row.get("visibility", "list") == "list"}
-                if model not in eligible:
-                    raise RuntimeError("The selected model is unavailable for this account.")
-                selected = model
+                listed = parse_model_catalog(response.json(), api_key=api_key)
+                selected = _select_model(listed, model)
 
             examiner = (stage / "target.mp4").is_file()
             marker = "\nUse only this directory."
@@ -160,14 +257,21 @@ def openai_user_runner(
                 evidence_text = prompt
             content = [{"type": "input_text", "text": evidence_text}]
             if examiner:
-                content.append({"type": "input_text", "text": (
+                media_note = (
                     "The file and tool references above refer to the attached timestamped frames "
                     "and audio. Use just these samples and the inline evidence. "
                     "Do not infer events between frames or beyond the audio provided."
-                )})
+                    if send_audio
+                    else (
+                        "The file and tool references above refer to the attached timestamped frames "
+                        "and inline acoustic/facial telemetry. Raw audio upload is omitted on ChatGPT plan "
+                        "sessions; use the attached timestamped frames, telemetry digest, and inline context only."
+                    )
+                )
+                content.append({"type": "input_text", "text": media_note})
                 for name, limit in (("reference.mp4", 6), ("target.mp4", 12)):
                     if (stage / name).is_file():
-                        content.extend(_media(stage / name, limit))
+                        content.extend(_media(stage / name, limit, include_audio=send_audio))
             payload = {
                 "model": selected, "store": False, "stream": True,
                 "instructions": instructions_text.strip(),

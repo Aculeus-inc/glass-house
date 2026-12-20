@@ -16,9 +16,10 @@ from unicodedata import category
 from uuid import uuid4
 
 import httpx
+import jwt
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import FormData, UploadFile
@@ -35,25 +36,40 @@ from veritas_receipts import (
 from veritas_receipts.edgar import fetch_sec_receipts
 from veritas_receipts.evidence import evidence_download
 from veritas_receipts.federal_register import fetch_federal_register_receipts
+from veritas_receipts.hosted_oauth import (
+    ACCESS_COOKIE, MANAGE_USAGE_URL, PENDING_COOKIE, REFRESH_COOKIE, RESOURCE,
+    HostedOAuthError, HostedOAuthSession, HostedOpenAIOAuth,
+)
 from veritas_receipts.usaspending import fetch_agency_budget_receipts, fetch_award_receipts
 from veritas_receipts.video_links import (
     CLOUD_MAX_LINK_BYTES, VideoLinkError, download_video_link, fetch_thumbnail_data_url, resolve_video_link,
 )
 
 app = FastAPI(title="Glass House", docs_url=None, redoc_url=None, openapi_url=None)
+OAUTH = HostedOpenAIOAuth()
 MAX_VIDEO = 4 * 1024 * 1024
 TRIM = "Trim your clip to 4 MB or less, or run the free local version of Glass House on your computer."
-CONNECT = "Connect an OpenAI or free Google Gemini API key in Account before analyzing a video."
+CONNECT = "Connect your ChatGPT account, a free Google Gemini key, or an OpenAI API key in Account before analyzing a video."
 COOKIE = "__Secure-glass-house-key"
 GEMINI_COOKIE = "__Secure-glass-house-gemini-key"
 KEY = re.compile(r"sk-[A-Za-z0-9_-]{12,512}")
 GEMINI_KEY = re.compile(r"AIza[A-Za-z0-9_-]{20,128}")
 COOKIE_SETTINGS = dict(path="/api", secure=True, httponly=True, samesite="strict")
 _REVIEW_MODEL = "gpt-5.4-mini-2026-03-17"
+_PREFERRED_OAUTH_MODELS = (
+    "gpt-6.3-astra",
+    "gpt-6.2-sol",
+    "gpt-6.1-sol",
+    "gpt-5.4",
+    "gpt-5.4-mini",
+    "gpt-4.1",
+    "gpt-4o",
+)
 _GEMINI_MODEL = "gemini-4-hydrogen"
 _GEMINI_API_REVISION = "2026-05-20"
 _GEMINI_INLINE_MAX = 14 * 1024 * 1024
 _MAX_EVIDENCE_CHARS = 48_000
+_OAUTH_ERRORS = (HostedOAuthError, httpx.HTTPError, jwt.PyJWTError, ValueError, KeyError, TypeError)
 
 
 def _contains_secret(text: str) -> bool:
@@ -192,7 +208,29 @@ def card_png(clip_id: str):
     return Response(render_receipt_card_png(card(clip_id)), media_type="image/png")
 
 
+def _oauth_session(request: Request) -> HostedOAuthSession | None:
+    return OAUTH.read_session(request.cookies.get(ACCESS_COOKIE), request.cookies.get(REFRESH_COOKIE))
+
+
+def _set_oauth_cookies(response: Response, session: HostedOAuthSession) -> None:
+    acc_val, ref_val = OAUTH.seal_session(session)
+    opts = OAUTH.cookie_settings(max_age=30 * 24 * 3600, samesite="lax")
+    response.set_cookie(ACCESS_COOKIE, acc_val, **opts)
+    if ref_val:
+        response.set_cookie(REFRESH_COOKIE, ref_val, **opts)
+
+
+def _clear_oauth_cookies(request: Request, response: Response) -> None:
+    opts = OAUTH.cookie_settings(samesite="lax")
+    for name in (ACCESS_COOKIE, REFRESH_COOKIE, PENDING_COOKIE):
+        if name in request.cookies:
+            response.delete_cookie(name, **opts)
+
+
 def visitor_auth(request: Request) -> tuple[str, str]:
+    oauth = _oauth_session(request)
+    if oauth is not None:
+        return "chatgpt_oauth", oauth.access_token
     openai_key = request.cookies.get(COOKIE, "")
     if KEY.fullmatch(openai_key):
         return "openai", openai_key
@@ -209,6 +247,13 @@ def visitor_key(request: Request) -> str:
 
 def require_auth(request: Request) -> tuple[str, str]:
     provider, key = visitor_auth(request)
+    if provider == "chatgpt_oauth":
+        oauth = _oauth_session(request)
+        if oauth is None or not oauth.plan_sharing_enabled:
+            raise HTTPException(403, "Reconnect ChatGPT and allow plan usage, or connect an API key in Account.")
+        if not oauth.confirmed:
+            raise HTTPException(403, "Confirm ChatGPT plan usage in Account before analyzing a video.")
+        return provider, key
     if not key:
         raise HTTPException(401, CONNECT)
     return provider, key
@@ -219,19 +264,168 @@ def require_key(request: Request) -> str:
     return key
 
 
-def account(provider: str = "") -> dict:
-    mode = "api_key" if provider == "openai" else "gemini_api_key" if provider == "gemini" else "none"
-    return {
-        "mode": mode, "provider": provider or None, "codex_available": False,
-        "local_codex_available": False, "openai_oauth_available": False,
+def account(provider: str = "", *, oauth: HostedOAuthSession | None = None) -> dict:
+    oauth_ready = OAUTH.available()
+    mode = (
+        "chatgpt_oauth" if provider == "chatgpt_oauth" and oauth is not None
+        else "api_key" if provider == "openai"
+        else "gemini_api_key" if provider == "gemini"
+        else "none"
+    )
+    payload: dict[str, object] = {
+        "mode": mode,
+        "provider": provider or None,
+        "codex_available": False,
+        "local_codex_available": False,
+        "openai_oauth_available": oauth_ready,
         "gemini_available": True,
+        "plan_sharing_enabled": bool(oauth.plan_sharing_enabled) if oauth else False,
+        "first_sign_in_confirmation_needed": bool(oauth and oauth.plan_sharing_enabled and not oauth.confirmed),
+        "email": (oauth.email or None) if oauth else None,
+        "manage_usage_url": MANAGE_USAGE_URL,
     }
+    if oauth_ready:
+        payload["oauth_client_id"] = OAUTH.client_id
+    return payload
 
 
 @app.get("/api/auth/status")
 def auth_status(request: Request):
+    oauth = _oauth_session(request)
+    if oauth is not None:
+        return account("chatgpt_oauth", oauth=oauth)
     provider, _ = visitor_auth(request)
     return account(provider)
+
+
+@app.post("/api/auth/openai/start")
+async def openai_start(request: Request, response: Response):
+    if not OAUTH.available():
+        raise HTTPException(503, "ChatGPT sign-in is not yet enabled on this server.")
+    reconsent = False
+    try:
+        body = await request.json()
+        if isinstance(body, dict):
+            reconsent = bool(body.get("reconsent"))
+    except ValueError:
+        pass
+    try:
+        authorize_url, pending_val = OAUTH.start(
+            str(request.base_url),
+            existing=_oauth_session(request),
+            reconsent=reconsent,
+        )
+    except _OAUTH_ERRORS:
+        raise HTTPException(503, "ChatGPT sign-in is unavailable here.") from None
+    response.set_cookie(PENDING_COOKIE, pending_val, **OAUTH.cookie_settings(max_age=600, samesite="lax"))
+    return {"authorize_url": authorize_url}
+
+
+@app.get("/api/auth/openai/callback")
+def openai_callback(request: Request):
+    if not OAUTH.available():
+        raise HTTPException(503, "ChatGPT sign-in is unavailable here.")
+    params = request.query_params
+    if len(params.multi_items()) != len(params):
+        raise HTTPException(400, "Invalid sign-in response.")
+    existing = _oauth_session(request)
+    prev_sub = existing.subject if existing and existing.confirmed else ""
+    try:
+        connected, new_session = OAUTH.complete_callback(
+            request.cookies.get(PENDING_COOKIE),
+            dict(params),
+            previously_confirmed_sub=prev_sub,
+        )
+    except _OAUTH_ERRORS:
+        err_resp = JSONResponse(
+            {"detail": "Sign-in could not be verified. Please try again."},
+            status_code=400,
+            headers={"Referrer-Policy": "no-referrer"},
+        )
+        if PENDING_COOKIE in request.cookies:
+            err_resp.delete_cookie(PENDING_COOKIE, **OAUTH.cookie_settings(samesite="lax"))
+        return err_resp
+    if not connected or new_session is None:
+        denied = RedirectResponse("/?error=access_denied", status_code=303, headers={"Referrer-Policy": "no-referrer"})
+        if PENDING_COOKIE in request.cookies:
+            denied.delete_cookie(PENDING_COOKIE, **OAUTH.cookie_settings(samesite="lax"))
+        return denied
+    result = "connected" if new_session.plan_sharing_enabled else "identity_only"
+    redirect = RedirectResponse(f"/?auth={result}", status_code=303, headers={"Referrer-Policy": "no-referrer"})
+    if PENDING_COOKIE in request.cookies:
+        redirect.delete_cookie(PENDING_COOKIE, **OAUTH.cookie_settings(samesite="lax"))
+    if COOKIE in request.cookies:
+        redirect.delete_cookie(COOKIE, **COOKIE_SETTINGS)
+    if GEMINI_COOKIE in request.cookies:
+        redirect.delete_cookie(GEMINI_COOKIE, **COOKIE_SETTINGS)
+    _set_oauth_cookies(redirect, new_session)
+    return redirect
+
+
+@app.post("/api/auth/confirm-welcome")
+def confirm_welcome(request: Request, response: Response):
+    oauth = _oauth_session(request)
+    if oauth is None:
+        return auth_status(request)
+    if oauth.plan_sharing_enabled and not oauth.confirmed:
+        oauth = HostedOAuthSession(
+            client_id=oauth.client_id,
+            subject=oauth.subject,
+            email=oauth.email,
+            access_token=oauth.access_token,
+            refresh_token=oauth.refresh_token,
+            expires_at=oauth.expires_at,
+            plan_sharing_enabled=oauth.plan_sharing_enabled,
+            confirmed=True,
+        )
+        _set_oauth_cookies(response, oauth)
+    return account("chatgpt_oauth", oauth=oauth)
+
+
+def _list_oauth_models(access_token: str) -> list[dict[str, str]]:
+    with httpx.Client(
+        base_url=RESOURCE + "/",
+        trust_env=False,
+        transport=OAUTH.transport,
+        headers={"Authorization": f"Bearer {access_token}"},
+        timeout=httpx.Timeout(15, connect=6),
+    ) as client:
+        res = client.get("models")
+        res.raise_for_status()
+        catalog = res.json()
+    rows = catalog.get("models") if isinstance(catalog, dict) else None
+    if not isinstance(rows, list):
+        return []
+    return [
+        {
+            "slug": str(row.get("slug") or row.get("id")),
+            "display_name": str(row.get("display_name") or row.get("slug") or row.get("id")),
+        }
+        for row in rows
+        if isinstance(row, dict)
+        and row.get("visibility") == "list"
+        and (row.get("slug") or row.get("id"))
+    ]
+
+
+@app.get("/api/auth/models")
+def auth_models(request: Request, response: Response):
+    oauth = _oauth_session(request)
+    if oauth is None or not oauth.plan_sharing_enabled:
+        return {"models": []}
+    try:
+        oauth, changed, revoked = OAUTH.ensure_fresh_access(oauth)
+    except _OAUTH_ERRORS:
+        return {"models": []}
+    if revoked:
+        _clear_oauth_cookies(request, response)
+        return {"models": []}
+    if changed:
+        _set_oauth_cookies(response, oauth)
+    try:
+        return {"models": _list_oauth_models(oauth.access_token)}
+    except Exception:
+        return {"models": []}
 
 
 @app.post("/api/auth/api-key")
@@ -244,12 +438,14 @@ def connect(request: Request, body: dict, response: Response):
     if hint == "gemini" or (not hint and GEMINI_KEY.fullmatch(cleaned)):
         if not GEMINI_KEY.fullmatch(cleaned):
             raise HTTPException(400, "Enter a complete Google Gemini API key (starts with AIza).")
+        _clear_oauth_cookies(request, response)
         if COOKIE in request.cookies:
             response.delete_cookie(COOKIE, **COOKIE_SETTINGS)
         response.set_cookie(GEMINI_COOKIE, cleaned, **COOKIE_SETTINGS)
         return account("gemini")
     if not KEY.fullmatch(cleaned):
         raise HTTPException(400, "Enter a complete OpenAI API key (starts with sk-).")
+    _clear_oauth_cookies(request, response)
     if GEMINI_COOKIE in request.cookies:
         response.delete_cookie(GEMINI_COOKIE, **COOKIE_SETTINGS)
     response.set_cookie(COOKIE, cleaned, **COOKIE_SETTINGS)
@@ -258,11 +454,18 @@ def connect(request: Request, body: dict, response: Response):
 
 @app.post("/api/auth/logout")
 def logout(request: Request, response: Response):
-    if COOKIE in request.cookies or GEMINI_COOKIE not in request.cookies:
+    oauth = _oauth_session(request)
+    warning = OAUTH.revoke(oauth) if oauth is not None else None
+    _clear_oauth_cookies(request, response)
+    has_other = any(c in request.cookies for c in (GEMINI_COOKIE, ACCESS_COOKIE, REFRESH_COOKIE, PENDING_COOKIE))
+    if COOKIE in request.cookies or not has_other:
         response.delete_cookie(COOKIE, **COOKIE_SETTINGS)
     if GEMINI_COOKIE in request.cookies:
         response.delete_cookie(GEMINI_COOKIE, **COOKIE_SETTINGS)
-    return account("")
+    out = account("")
+    if warning:
+        out["warning"] = warning
+    return out
 
 
 SOURCES = {
@@ -702,6 +905,264 @@ def review_clip_gemini(
         raise HTTPException(502, "We couldn’t verify this Gemini review. Please try again.") from None
 
 
+_VTT_CUE_RE = re.compile(
+    r"^(?:(\d+):)?(\d{1,2}):(\d{2})(?:[.,](\d{1,3}))?\s*-->\s*(?:(\d+):)?(\d{1,2}):(\d{2})(?:[.,](\d{1,3}))?"
+)
+_INLINE_TS_RE = re.compile(r"^\[?(?:(\d+):)?(\d{1,2}):(\d{2})\]?(?:\s*[-–:]\s*|\s+)(.+)$")
+
+
+def _hms_to_s(h: str | None, m: str, s: str, ms: str | None = None) -> float:
+    total = int(h or 0) * 3600 + int(m) * 60 + int(s)
+    if ms:
+        total += int(ms.ljust(3, "0")[:3]) / 1000.0
+    return round(float(total), 2)
+
+
+def _parse_user_transcript_segments(raw_text: str) -> tuple[str, list[dict]]:
+    """Parse plain text, SRT/WebVTT blocks, or [MM:SS] lines into clean transcript + optional segments."""
+    cleaned = _strip_controls(raw_text).strip()
+    if not cleaned:
+        return "", []
+    lines = [ln.strip() for ln in cleaned.splitlines()]
+    segments: list[dict] = []
+    i = 0
+    while i < len(lines) and len(segments) < 120:
+        line = lines[i]
+        m = _VTT_CUE_RE.match(line)
+        if m:
+            start_s = _hms_to_s(m.group(1), m.group(2), m.group(3), m.group(4))
+            end_s = max(start_s, _hms_to_s(m.group(5), m.group(6), m.group(7), m.group(8)))
+            i += 1
+            cue_lines = []
+            while i < len(lines) and lines[i] and not _VTT_CUE_RE.match(lines[i]):
+                if not lines[i].isdigit():
+                    cue_lines.append(re.sub(r"<[^>]+>", "", lines[i]))
+                i += 1
+            text = " ".join(" ".join(cue_lines).split())
+            if text:
+                segments.append({"start_s": start_s, "end_s": end_s, "text": text})
+            continue
+        i += 1
+    if segments:
+        return " ".join(s["text"] for s in segments), segments
+
+    inline_hits: list[tuple[float, str]] = []
+    for line in lines:
+        if not line or line.upper() == "WEBVTT":
+            continue
+        m2 = _INLINE_TS_RE.match(line)
+        if m2:
+            t_s = _hms_to_s(m2.group(1), m2.group(2), m2.group(3))
+            txt = " ".join(m2.group(4).split())
+            if txt:
+                inline_hits.append((t_s, txt))
+    if inline_hits:
+        for idx, (start_s, txt) in enumerate(inline_hits[:120]):
+            end_s = inline_hits[idx + 1][0] if idx + 1 < len(inline_hits) and inline_hits[idx + 1][0] >= start_s else start_s + 4.0
+            segments.append({"start_s": start_s, "end_s": round(end_s, 2), "text": txt})
+        return " ".join(s["text"] for s in segments), segments
+
+    plain = " ".join(ln for ln in lines if ln and ln.upper() != "WEBVTT")
+    return " ".join(plain.split()), []
+
+
+def _raise_oauth_api_error(status_code: int, error_obj: dict | None = None) -> None:
+    err = error_obj if isinstance(error_obj, dict) else {}
+    code = str(err.get("code") or err.get("type") or "").lower()
+    if status_code == 429 or any(w in code for w in ("usage_limit", "rate_limit", "insufficient_quota")):
+        raise HTTPException(
+            429,
+            "Your ChatGPT plan usage limit was reached. Check ChatGPT settings → Usage before trying again.",
+        )
+    if "user_not_eligible" in code:
+        raise HTTPException(
+            403,
+            "ChatGPT plan usage isn’t available for this account or workspace. Switch accounts or use an API key.",
+        )
+    if status_code == 503 or "usage_unavailable" in code or "user_unavailable" in code:
+        raise HTTPException(
+            503,
+            "ChatGPT plan usage is temporarily unavailable. Your sign-in is saved; try again shortly.",
+        )
+    if "unsupported_capability" in code or status_code == 400:
+        raise HTTPException(
+            422,
+            "This model couldn’t process that request on ChatGPT plan mode. Try another model or clip.",
+        )
+    if status_code in (401, 403) or "invalid_user" in code or "scope_not_authorized" in code or "authorization_context" in code:
+        raise HTTPException(401, "Reconnect your ChatGPT account in Account and try again.")
+    raise HTTPException(502, "ChatGPT couldn’t complete this review. Check your usage before retrying.")
+
+
+def _stream_oauth_json(client: httpx.Client, payload: dict) -> str:
+    """POST /v1/responses with store=False, stream=True and collect the completed text output."""
+    with client.stream("POST", "responses", json=payload) as response:
+        if not response.is_success:
+            response.read()
+            try:
+                body = response.json()
+            except ValueError:
+                body = {}
+            _raise_oauth_api_error(response.status_code, body.get("error") if isinstance(body, dict) else None)
+        chunks: list[str] = []
+        data_lines: list[str] = []
+
+        def _events():
+            for line in response.iter_lines():
+                if line.startswith("data:"):
+                    data_lines.append(line[5:].lstrip())
+                elif line == "" and data_lines:
+                    if data_lines == ["[DONE]"]:
+                        return
+                    yield json.loads("\n".join(data_lines))
+                    data_lines.clear()
+            if data_lines and data_lines != ["[DONE]"]:
+                yield json.loads("\n".join(data_lines))
+
+        for event in _events():
+            kind = event.get("type")
+            res = event.get("response") or {}
+            if kind == "response.output_text.delta":
+                chunks.append(str(event.get("delta") or ""))
+            elif kind in ("response.failed", "response.incomplete", "error"):
+                err = res.get("error") or event.get("error") or event
+                _raise_oauth_api_error(502, err if isinstance(err, dict) else None)
+            elif kind == "response.completed":
+                if res.get("error") or res.get("status", "completed") != "completed":
+                    _raise_oauth_api_error(502, res.get("error") if isinstance(res.get("error"), dict) else None)
+                output_parts = [
+                    part for item in res.get("output") or []
+                    for part in item.get("content") or []
+                    if isinstance(part, dict)
+                ]
+                if any(part.get("type") == "refusal" for part in output_parts):
+                    raise HTTPException(422, "The reviewer declined to analyze this clip.")
+                text = "".join(chunks) or str(res.get("output_text") or "") or "".join(
+                    str(part.get("text") or "") for part in output_parts if part.get("type") == "output_text"
+                )
+                fenced = re.fullmatch(r"\s*`{3}(?:json)?\s*(.*?)\s*`{3}\s*", text, re.I | re.S)
+                return fenced.group(1) if fenced else text
+        raise HTTPException(502, "ChatGPT’s response ended before completing. Try again.")
+
+
+def _select_oauth_model(listed: list[dict[str, str]], requested: str) -> str:
+    slugs = [row["slug"] for row in listed]
+    eligible = set(slugs)
+    req = (requested or "").strip()
+    if req and req != "auto":
+        if req not in eligible:
+            raise HTTPException(422, "The selected model isn’t available on your ChatGPT plan.")
+        return req
+    for candidate in _PREFERRED_OAUTH_MODELS:
+        if candidate in eligible:
+            return candidate
+    if slugs:
+        return slugs[0]
+    raise HTTPException(403, "No eligible models are available for your ChatGPT plan.")
+
+
+def review_clip_chatgpt_oauth(
+    access_token: str,
+    *,
+    transcript: str,
+    segments: list[dict],
+    frames: list[str],
+    evidence: dict,
+    requested_model: str,
+    auto_find_records: bool,
+    known: list[ReceiptItem],
+    seen_ids: set[str],
+    notices: list[str],
+) -> tuple[Review, list[dict]]:
+    """Review transcript + stills + .gov records on the user's ChatGPT plan via streaming Responses API.
+
+    Strictly follows OpenAI preview-limitations: store=False, stream=True, no max_output_tokens,
+    no audio/transcriptions, and no input_audio.
+    """
+    if not transcript or len(transcript) < 6:
+        raise HTTPException(
+            422,
+            "OpenAI’s ChatGPT plan mode supports text and video stills only (not raw audio transcription yet). "
+            "Paste the clip’s transcript or captions below, paste an X/Bluesky clip with text, or use a free Google Gemini or OpenAI API key in Account.",
+        )
+    try:
+        with httpx.Client(
+            base_url=RESOURCE + "/",
+            trust_env=False,
+            transport=OAUTH.transport,
+            headers={"Authorization": f"Bearer {access_token}"},
+            timeout=httpx.Timeout(90, connect=8),
+        ) as client:
+            models_res = client.get("models")
+            if not models_res.is_success:
+                try:
+                    m_body = models_res.json()
+                except ValueError:
+                    m_body = {}
+                _raise_oauth_api_error(
+                    models_res.status_code, m_body.get("error") if isinstance(m_body, dict) else None
+                )
+            catalog = models_res.json()
+            rows = catalog.get("models") if isinstance(catalog, dict) else []
+            listed = [
+                {
+                    "slug": str(r.get("slug") or r.get("id")),
+                    "display_name": str(r.get("display_name") or r.get("slug") or r.get("id")),
+                }
+                for r in (rows if isinstance(rows, list) else [])
+                if isinstance(r, dict) and r.get("visibility") == "list" and (r.get("slug") or r.get("id"))
+            ]
+            selected_model = _select_oauth_model(listed, requested_model)
+
+            if auto_find_records and not known:
+                try:
+                    q_req = {
+                        "model": selected_model,
+                        "store": False,
+                        "stream": True,
+                        "instructions": QUERY_INSTRUCTIONS,
+                        "input": [{"role": "user", "content": [{"type": "input_text", "text": json.dumps(
+                            {"context": evidence.get("context"), "transcript": transcript[:6000]}, ensure_ascii=False,
+                        )}]}],
+                        "text": {"format": {
+                            "type": "json_schema", "name": "glass_house_queries",
+                            "strict": True, "schema": AutoQueries.model_json_schema(),
+                        }},
+                    }
+                    q_text = _stream_oauth_json(client, q_req)
+                    auto_q = AutoQueries.model_validate_json(q_text)
+                    if _run_auto_queries(auto_q.queries, known, seen_ids, notices):
+                        evidence["records"] = [
+                            r.model_dump(include={"receipt_id", "citation", "excerpt", "period_or_date"})
+                            for r in known
+                        ]
+                except HTTPException:
+                    raise
+                except Exception:
+                    pass
+
+            payload_json = _trim_evidence_json(transcript, evidence)
+            content: list[dict] = [{"type": "input_text", "text": payload_json}]
+            content.extend({"type": "input_image", "image_url": frame, "detail": "low"} for frame in frames)
+            req_body = {
+                "model": selected_model,
+                "store": False,
+                "stream": True,
+                "instructions": INSTRUCTIONS,
+                "input": [{"role": "user", "content": content}],
+                "text": {"format": {
+                    "type": "json_schema", "name": "glass_house_review",
+                    "strict": True, "schema": Review.model_json_schema(),
+                }},
+            }
+            text = _stream_oauth_json(client, req_body)
+            return _validate_review(Review.model_validate_json(text), access_token, transcript), segments
+    except HTTPException:
+        raise
+    except (httpx.HTTPError, ValueError, TypeError, KeyError, AttributeError):
+        raise HTTPException(502, "We couldn’t verify this ChatGPT review. Check your usage before retrying.") from None
+
+
 LABELS = {
     "matches": "Matches record", "contradicts": "Conflicts with record",
     "qualified_or_omitted": "Qualified or omitted", "dodged": "Dodged the question",
@@ -785,6 +1246,9 @@ def analyze(form: FormData, provider: str, key: str) -> dict:
     video = form.get("video")
     raw_video_url = form.get("video_url", "")
     video_url = raw_video_url.strip() if isinstance(raw_video_url, str) else ""
+    raw_transcript = form.get("transcript_text", "")
+    transcript_input = raw_transcript if isinstance(raw_transcript, str) else ""
+    requested_model = str(form.get("model") or "auto").strip()[:80]
     has_file = isinstance(video, UploadFile) and bool(video.filename) and bool(video.size)
     if not has_file and not video_url:
         raise HTTPException(400, "Paste a video link or choose a video file to review.")
@@ -793,6 +1257,8 @@ def analyze(form: FormData, provider: str, key: str) -> dict:
     if ((has_file and _contains_secret(video.filename))
             or any(_contains_secret(value) for _, value in form.multi_items() if isinstance(value, str))):
         raise HTTPException(400, "Only enter your API key in Account.")
+    if len(transcript_input) > 20_000:
+        raise HTTPException(400, "Keep the pasted transcript to 20,000 characters or fewer.")
     frames = form.getlist("frame")
     if len(frames) > 3 or not all(map(valid_frame, frames)):
         raise HTTPException(400, "The video stills couldn’t be read. Try selecting the video again.")
@@ -810,6 +1276,7 @@ def analyze(form: FormData, provider: str, key: str) -> dict:
     duration_seconds = None
     video_bytes: bytes | None = None
     media_file = None
+    caption_fallback = ""
     if has_file:
         if video.size > MAX_VIDEO:
             raise HTTPException(413, TRIM)
@@ -826,7 +1293,7 @@ def analyze(form: FormData, provider: str, key: str) -> dict:
             resolved = resolve_video_link(
                 video_url,
                 max_bytes=_GEMINI_INLINE_MAX if provider == "gemini" else CLOUD_MAX_LINK_BYTES,
-                allow_youtube_direct=(provider == "gemini"),
+                allow_youtube_direct=(provider in ("gemini", "chatgpt_oauth")),
             )
             if resolved.provider == "youtube":
                 youtube_url = resolved.source_url
@@ -837,6 +1304,25 @@ def analyze(form: FormData, provider: str, key: str) -> dict:
                     context["speaker_label"] = resolved.speaker[:160]
                 if not context["notes"] and resolved.caption_text:
                     context["notes"] = resolved.caption_text[:4000]
+                if provider == "chatgpt_oauth" and not frames and resolved.thumbnail_url:
+                    thumb = fetch_thumbnail_data_url(resolved.thumbnail_url)
+                    if thumb and valid_frame(thumb):
+                        frames = [thumb]
+            elif provider == "chatgpt_oauth":
+                extension = resolved.extension
+                filename = resolved.filename
+                source_url = resolved.source_url
+                playable_url = resolved.media_url
+                duration_seconds = resolved.duration_seconds
+                caption_fallback = resolved.caption_text or ""
+                if not context["speaker_label"] and resolved.speaker:
+                    context["speaker_label"] = resolved.speaker[:160]
+                if not context["notes"] and resolved.caption_text:
+                    context["notes"] = resolved.caption_text[:4000]
+                if not frames and resolved.thumbnail_url:
+                    thumb = fetch_thumbnail_data_url(resolved.thumbnail_url)
+                    if thumb and valid_frame(thumb):
+                        frames = [thumb]
             else:
                 downloaded = download_video_link(
                     video_url,
@@ -905,7 +1391,21 @@ def analyze(form: FormData, provider: str, key: str) -> dict:
     evidence = {"context": context, "records": [
         r.model_dump(include={"receipt_id", "citation", "excerpt", "period_or_date"}) for r in known
     ]}
-    if provider == "gemini":
+    if provider == "chatgpt_oauth":
+        parsed_transcript, parsed_segments = _parse_user_transcript_segments(transcript_input or caption_fallback)
+        review, segments = review_clip_chatgpt_oauth(
+            key,
+            transcript=parsed_transcript,
+            segments=parsed_segments,
+            frames=frames,
+            evidence=evidence,
+            requested_model=requested_model,
+            auto_find_records=auto_find,
+            known=known,
+            seen_ids=seen_ids,
+            notices=notices,
+        )
+    elif provider == "gemini":
         review, segments = review_clip_gemini(
             key, video_bytes=video_bytes, extension=extension, youtube_url=youtube_url,
             evidence=evidence, auto_find_records=auto_find, known=known, seen_ids=seen_ids, notices=notices,
@@ -937,8 +1437,27 @@ def analyze(form: FormData, provider: str, key: str) -> dict:
 
 
 @app.post("/api/analyze/upload")
-async def upload(request: Request):
+async def upload(request: Request, response: Response):
     provider, key = require_auth(request)
+    refreshed_session: HostedOAuthSession | None = None
+    if provider == "chatgpt_oauth":
+        oauth = _oauth_session(request)
+        if oauth is None:
+            raise HTTPException(401, "Reconnect your ChatGPT account in Account and try again.")
+        try:
+            oauth, changed, revoked = await run_in_threadpool(OAUTH.ensure_fresh_access, oauth)
+        except _OAUTH_ERRORS:
+            raise HTTPException(401, "Reconnect your ChatGPT account in Account and try again.") from None
+        if revoked:
+            err_resp = JSONResponse(
+                {"detail": "Your ChatGPT sign-in expired or was disconnected. Sign in again in Account."},
+                status_code=401,
+            )
+            _clear_oauth_cookies(request, err_resp)
+            return err_resp
+        if changed:
+            refreshed_session = oauth
+        key = oauth.access_token
     raw_len = request.headers.get("content-length")
     if raw_len is not None:
         try:
@@ -949,8 +1468,11 @@ async def upload(request: Request):
             raise HTTPException(400, "Invalid upload size header.")
         if content_len > 4_500_000:
             raise HTTPException(413, TRIM)
-    async with request.form(max_files=1, max_fields=20, max_part_size=128 * 1024) as form:
-        return await run_in_threadpool(analyze, form, provider, key)
+    async with request.form(max_files=1, max_fields=24, max_part_size=128 * 1024) as form:
+        result = await run_in_threadpool(analyze, form, provider, key)
+    if refreshed_session is not None:
+        _set_oauth_cookies(response, refreshed_session)
+    return result
 
 
 @app.get("/api/analyze/jobs")

@@ -78,11 +78,10 @@ Use Python 3.12 and [uv](https://docs.astral.sh/uv/). Browsing the benchmark req
 git clone https://github.com/Aculeus-inc/glass-house.git
 cd glass-house
 uv sync
-uv run pytest
-uv run uvicorn veritas.workbench.app:app --host 127.0.0.1 --port 8765
+uv run glass-house --account
 ```
 
-Open the [local app](http://127.0.0.1:8765/) or [research benchmark](http://127.0.0.1:8765/research). The repository includes manifests, predictions and reports. Source videos, frame artifacts and model weights are separate. For native face checks, place the [MediaPipe face landmarker](https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task) at `models/face_landmarker.task`. Only supply media you have permission to use.
+This starts Glass House locally at `http://127.0.0.1:8123/` and opens the Account menu so you can click **Continue with ChatGPT** and analyze videos using your ChatGPT Plus or Pro plan (no API key required). You can also run the full test suite (`uv run pytest`) or open the [research benchmark](http://127.0.0.1:8123/research). The repository includes manifests, predictions and reports. Source videos, frame artifacts and model weights are separate. For native face checks, place the [MediaPipe face landmarker](https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task) at `models/face_landmarker.task`. Only supply media you have permission to use.
 
 ### Build the Vercel bundle
 
@@ -121,7 +120,7 @@ curl -H "Content-Type: application/json" -d '{"source":"federal_register","query
 | --- | --- |
 | `SEC_USER_AGENT` | Descriptive service name and contact for record requests |
 | `CONGRESS_API_KEY`, `OPENFEC_API_KEY` | Local `congress` and `fec` lookups. Both can fall back to `DATA_GOV_API_KEY`. |
-| `OPENAI_OAUTH_CLIENT_ID`, `OPENAI_OAUTH_REDIRECT_URI`, `OPENAI_OAUTH_CLIENT_SECRET` | OAuth configuration for the full workbench when using a registered client. Keep any secret server-side. |
+| `OPENAI_OAUTH_CLIENT_ID`, `OPENAI_OAUTH_REDIRECT_URI`, `OPENAI_OAUTH_CLIENT_SECRET`, `GLASS_HOUSE_SESSION_SECRET` | Enable **Continue with ChatGPT** on hosted web deployments (`https://glass-house.app/api/auth/openai/callback`) once your registered `oaiapp_...` OAuth client is issued by OpenAI. `GLASS_HOUSE_SESSION_SECRET` must be at least 32 random characters for AES-256-GCM cookie encryption. Keep secrets server-side. |
 
 ## Responsible use
 

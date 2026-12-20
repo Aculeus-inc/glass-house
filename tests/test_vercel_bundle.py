@@ -148,7 +148,7 @@ def test_deployment_boundary_and_routing(bundle):
     requirements = (bundle / "requirements.txt").read_text(encoding="utf-8")
     packages = {re.split(r"[<>=!~\s]", line)[0].lower()
                 for line in requirements.splitlines() if line and not line.startswith("#")}
-    assert packages == {"fastapi", "httpx", "pillow", "pydantic", "python-multipart"}
+    assert packages == {"fastapi", "httpx", "pillow", "pydantic", "pyjwt[crypto]", "python-multipart"}
     for path in (ROOT / "src/veritas/receipts").glob("*.py"):
         assert (bundle / "api/veritas_receipts" / path.name).read_bytes() == path.read_bytes()
     # Loading from the full development environment can conceal accidental research imports.
@@ -664,3 +664,248 @@ def test_gemini_byok_youtube_and_auto_gov_records(client, records, monkeypatch):
     assert read["receipt_card"]["quote_timestamp_label"] == "0:12"
     assert read["receipt_audits"][0]["citation_verified"] is True
     assert client.post("/api/auth/logout").json()["mode"] == "none"
+
+
+def test_hosted_chatgpt_oauth_full_lifecycle_and_security(bundle, video, monkeypatch, caplog):
+    import importlib
+    import time
+    from urllib.parse import parse_qsl, urlsplit
+
+    import jwt
+    from cryptography.hazmat.primitives.asymmetric import rsa
+
+    sys.path.insert(0, str(bundle / "api"))
+    index_mod = importlib.import_module("api.index")
+
+    # 1. Fail-closed when OAuth client ID or session secret is absent or weak.
+    for var in ("OPENAI_OAUTH_CLIENT_ID", "OPENAI_OAUTH_CLIENT_SECRET", "OPENAI_OAUTH_REDIRECT_URI", "GLASS_HOUSE_SESSION_SECRET"):
+        monkeypatch.delenv(var, raising=False)
+    with TestClient(index_mod.app, base_url=SITE) as c:
+        st = c.get("/api/auth/status").json()
+        assert st["openai_oauth_available"] is False and st["mode"] == "none"
+        assert c.post("/api/auth/openai/start").status_code == 503
+        monkeypatch.setenv("OPENAI_OAUTH_CLIENT_ID", "oaiapp_hosted_test")
+        monkeypatch.setenv("GLASS_HOUSE_SESSION_SECRET", "too-short")
+        assert c.get("/api/auth/status").json()["openai_oauth_available"] is False
+        monkeypatch.setenv("OPENAI_OAUTH_CLIENT_ID", "dynamic_agent_client")
+        monkeypatch.setenv("GLASS_HOUSE_SESSION_SECRET", "x" * 40)
+        assert c.get("/api/auth/status").json()["openai_oauth_available"] is False
+
+    # 2. Configure valid hosted OAuth credentials + mock OpenAI IdP and Responses API.
+    monkeypatch.setenv("OPENAI_OAUTH_CLIENT_ID", "oaiapp_hosted_test")
+    monkeypatch.setenv("OPENAI_OAUTH_CLIENT_SECRET", "hosted-secret-999")
+    monkeypatch.setenv("OPENAI_OAUTH_REDIRECT_URI", SITE + "/api/auth/openai/callback")
+    monkeypatch.setenv("GLASS_HOUSE_SESSION_SECRET", "s" * 48)
+
+    rsa_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    state_box = {
+        "scope": "openid profile email offline_access resource.invoke chatgpt.tokens.use.direct",
+        "nonce": "",
+        "bad_sig": False,
+        "claims_override": {},
+        "access": "oauth-access-token-1",
+        "refresh": "oauth-refresh-token-1",
+        "expires_in": 3600,
+        "revoked": False,
+        "grants": [],
+        "response_payloads": [],
+        "failure": None,
+    }
+
+    def _sse(*events):
+        return httpx.Response(
+            200,
+            headers={"Content-Type": "text/event-stream"},
+            content="".join("data: " + json.dumps(e) + "\n\n" for e in events),
+        )
+
+    def mock_idp(request: httpx.Request) -> httpx.Response:
+        url = str(request.url)
+        if url == "https://auth.openai.com/.well-known/openid-configuration":
+            return httpx.Response(200, json={
+                "issuer": "https://auth.openai.com",
+                "authorization_endpoint": "https://auth.openai.com/api/accounts/authorize",
+                "token_endpoint": "https://auth.openai.com/api/accounts/oauth/token",
+                "jwks_uri": "https://auth.openai.com/.well-known/jwks.json",
+                "revocation_endpoint": "https://auth.openai.com/api/accounts/oauth/revoke",
+            })
+        if url == "https://auth.openai.com/.well-known/jwks.json":
+            pub = jwt.algorithms.RSAAlgorithm.to_jwk(rsa_key.public_key(), as_dict=True)
+            return httpx.Response(200, json={"keys": [dict(pub, kid="k1", use="sig", alg="RS256")]})
+        if url == "https://auth.openai.com/api/accounts/oauth/revoke":
+            form = dict(parse_qsl(request.content.decode()))
+            assert form["client_secret"] == "hosted-secret-999"
+            assert form["token"].startswith("oauth-refresh-token-")
+            state_box["revoked"] = True
+            return httpx.Response(200)
+        if url == "https://auth.openai.com/api/accounts/oauth/token":
+            form = dict(parse_qsl(request.content.decode()))
+            state_box["grants"].append(form)
+            assert form["client_id"] == "oaiapp_hosted_test"
+            assert form["client_secret"] == "hosted-secret-999"
+            assert form["resource"] == "https://api.openai.com/v1"
+            if form["grant_type"] == "refresh_token":
+                assert "scope" not in form
+                state_box["access"] = "oauth-access-token-2"
+                state_box["refresh"] = "oauth-refresh-token-2"
+                return httpx.Response(200, json={
+                    "access_token": state_box["access"],
+                    "refresh_token": state_box["refresh"],
+                    "expires_in": 3600,
+                })
+            signing_key = rsa.generate_private_key(public_exponent=65537, key_size=2048) if state_box["bad_sig"] else rsa_key
+            claims = {
+                "iss": "https://auth.openai.com",
+                "aud": "oaiapp_hosted_test",
+                "sub": "user-sub-123",
+                "email": "citizen@glass-house.app",
+                "nonce": state_box["nonce"],
+                "exp": int(time.time()) + 600,
+                **state_box["claims_override"],
+            }
+            id_tok = jwt.encode(claims, signing_key, algorithm="RS256", headers={"kid": "k1"})
+            return httpx.Response(200, json={
+                "id_token": id_tok,
+                "access_token": state_box["access"],
+                "refresh_token": state_box["refresh"],
+                "scope": state_box["scope"],
+                "expires_in": state_box["expires_in"],
+            })
+        if url == "https://api.openai.com/v1/models":
+            assert request.headers["authorization"] == "Bearer " + state_box["access"]
+            return httpx.Response(200, json={"models": [
+                {"slug": "internal-hidden", "visibility": "hide"},
+                {"slug": "gpt-6.2-sol", "visibility": "list", "display_name": "GPT-6.2 Sol"},
+            ]})
+        if url == "https://api.openai.com/v1/responses":
+            assert request.headers["authorization"] == "Bearer " + state_box["access"]
+            body = json.loads(request.content)
+            state_box["response_payloads"].append(body)
+            if state_box["failure"] == "limit":
+                return _sse({"type": "response.failed", "response": {"error": {"code": "subscription_sharing_usage_limit_exceeded"}}})
+            text = json.dumps({"audits": [AUDIT], "follow_up_question": QUESTION})
+            return _sse(
+                {"type": "response.output_text.delta", "delta": text[:20]},
+                {"type": "response.output_text.delta", "delta": text[20:]},
+                {"type": "response.completed", "response": {"status": "completed"}},
+            )
+        raise AssertionError(f"Unexpected upstream URL: {url}")
+
+    monkeypatch.setattr(index_mod.OAUTH, "transport", httpx.MockTransport(mock_idp))
+    index_mod.OAUTH._discovery_cache = None
+    index_mod.OAUTH._jwks_cache = None
+    caplog.set_level("INFO")
+
+    with TestClient(index_mod.app, base_url=SITE) as c:
+        st = c.get("/api/auth/status").json()
+        assert st["openai_oauth_available"] is True and st["oauth_client_id"] == "oaiapp_hosted_test"
+
+        # Start flow and verify PKCE S256 + sealed pending cookie + state/signature defenses.
+        start = c.post("/api/auth/openai/start")
+        assert start.status_code == 200
+        auth_url = start.json()["authorize_url"]
+        assert auth_url.startswith("https://auth.openai.com/api/accounts/authorize?")
+        params = dict(parse_qsl(urlsplit(auth_url).query))
+        assert params["client_id"] == "oaiapp_hosted_test"
+        assert params["redirect_uri"] == SITE + "/api/auth/openai/callback"
+        assert params["code_challenge_method"] == "S256"
+        assert "chatgpt.tokens.use.direct" in params["scope"].split()
+        assert "hosted-secret-999" not in auth_url
+        state_box["nonce"] = params["nonce"]
+
+        # Wrong state rejected; denied redirects cleanly.
+        assert c.get("/api/auth/openai/callback", params={"state": "wrong", "code": "c1"}).status_code == 400
+        # Restart for access_denied test (pending cookie was cleared on failure).
+        params = dict(parse_qsl(urlsplit(c.post("/api/auth/openai/start").json()["authorize_url"]).query))
+        denied = c.get("/api/auth/openai/callback", params={"state": params["state"], "error": "access_denied"}, follow_redirects=False)
+        assert denied.status_code == 303 and denied.headers["location"] == "/?error=access_denied"
+
+        # Bad RS256 signature rejected cleanly.
+        params = dict(parse_qsl(urlsplit(c.post("/api/auth/openai/start").json()["authorize_url"]).query))
+        state_box["nonce"] = params["nonce"]
+        state_box["bad_sig"] = True
+        assert c.get("/api/auth/openai/callback", params={"state": params["state"], "code": "c2"}).status_code == 400
+        state_box["bad_sig"] = False
+
+        # Identity-only sign-in blocks analysis with 403 and triggers prompt=consent on reconnect.
+        state_box["scope"] = "openid profile email"
+        params = dict(parse_qsl(urlsplit(c.post("/api/auth/openai/start").json()["authorize_url"]).query))
+        state_box["nonce"] = params["nonce"]
+        cb = c.get("/api/auth/openai/callback", params={"state": params["state"], "code": "c3"}, follow_redirects=False)
+        assert cb.status_code == 303 and cb.headers["location"] == "/?auth=identity_only"
+        assert c.get("/api/auth/status").json()["plan_sharing_enabled"] is False
+        assert c.post(UPLOAD, files={"video": ("clip.mp4", video)}).status_code == 403
+
+        # Reconnect with full plan sharing (prompt=consent sent automatically).
+        state_box["scope"] = "openid profile email offline_access resource.invoke chatgpt.tokens.use.direct"
+        params = dict(parse_qsl(urlsplit(c.post("/api/auth/openai/start").json()["authorize_url"]).query))
+        assert params.get("prompt") == "consent" and params.get("login_hint") == "citizen@glass-house.app"
+        state_box["nonce"] = params["nonce"]
+        cb = c.get("/api/auth/openai/callback", params={"state": params["state"], "code": "c4"}, follow_redirects=False)
+        assert cb.status_code == 303 and cb.headers["location"] == "/?auth=connected"
+        assert cb.headers.get("referrer-policy") == "no-referrer"
+        status = c.get("/api/auth/status").json()
+        assert status["mode"] == "chatgpt_oauth" and status["plan_sharing_enabled"] is True
+        assert status["first_sign_in_confirmation_needed"] is True
+        assert status["email"] == "citizen@glass-house.app"
+        assert "oauth-access-token" not in json.dumps(status)
+
+        # Replay of callback rejected because pending cookie was cleared.
+        assert c.get("/api/auth/openai/callback", params={"state": params["state"], "code": "c4"}).status_code == 400
+
+        # Upload blocked until first-sign-in confirmation is acknowledged.
+        assert c.post(UPLOAD, files={"video": ("clip.mp4", video)}).status_code == 403
+        confirmed = c.post("/api/auth/confirm-welcome").json()
+        assert confirmed["first_sign_in_confirmation_needed"] is False
+
+        # /api/auth/models exposes only visibility=list models.
+        models = c.get("/api/auth/models").json()["models"]
+        assert [m["slug"] for m in models] == ["gpt-6.2-sol"]
+
+        # Uncaptioned MP4 without transcript returns clear 422 guidance (never calls audio/transcriptions).
+        no_tx = c.post(UPLOAD, files={"video": ("clip.mp4", video)})
+        assert no_tx.status_code == 422 and "transcript" in no_tx.json()["detail"].lower()
+
+        # Full ChatGPT plan review with VTT timestamps + video still obeys preview-limitations strictly.
+        still = io.BytesIO()
+        Image.new("RGB", (64, 36), "navy").save(still, "JPEG")
+        frame_b64 = "data:image/jpeg;base64," + base64.b64encode(still.getvalue()).decode("ascii")
+        vtt = "WEBVTT\n\n00:00:04.200 --> 00:00:06.800\nWe voted in May.\n\n00:00:07.000 --> 00:00:09.000\nWe voted twice.\n"
+        res = c.post(UPLOAD, files={"video": ("clip.mp4", video)}, data={
+            "frame": frame_b64,
+            "transcript_text": vtt,
+            "receipts_text": "Minutes from April https://example.org/vote",
+        })
+        assert res.status_code == 200
+        job = res.json()
+        assert job["consumer_read"]["receipt_card"]["verdict_stamp"] == "CONFLICTS WITH RECORD"
+        assert job["consumer_read"]["receipt_card"]["quote_timestamp_label"] == "0:04"
+        assert job["consumer_read"]["receipt_audits"][0]["video_start_s"] == 4.2
+        assert len(job["consumer_read"]["qa_turns"]) == 2
+        payload = state_box["response_payloads"][-1]
+        assert payload["model"] == "gpt-6.2-sol"
+        assert payload["store"] is False and payload["stream"] is True
+        assert "max_output_tokens" not in payload
+        assert not any(p.get("type") == "input_audio" for p in payload["input"][0]["content"])
+        assert any(p.get("type") == "input_image" for p in payload["input"][0]["content"])
+
+        # Expiring access token silently rotates via refresh_token and updates sealed cookies.
+        old_session = index_mod.OAUTH.read_session(c.cookies.get("__Secure-gh-oa"), c.cookies.get("__Secure-gh-or"))
+        expiring = index_mod.HostedOAuthSession(**{**old_session.__dict__, "expires_at": time.time() + 10})
+        acc_c, ref_c = index_mod.OAUTH.seal_session(expiring)
+        c.cookies.set("__Secure-gh-oa", acc_c)
+        c.cookies.set("__Secure-gh-or", ref_c)
+        models_after = c.get("/api/auth/models")
+        assert models_after.status_code == 200 and state_box["access"] == "oauth-access-token-2"
+        assert models_after.json()["models"][0]["slug"] == "gpt-6.2-sol"
+
+        # Usage limit stream error maps to HTTP 429 cleanly.
+        state_box["failure"] = "limit"
+        lim = c.post(UPLOAD, files={"video": ("clip.mp4", video)}, data={"transcript_text": vtt})
+        assert lim.status_code == 429 and "usage" in lim.json()["detail"].lower()
+
+        # Logout revokes refresh token and clears cookies cleanly; zero token leakage.
+        out = c.post("/api/auth/logout")
+        assert out.status_code == 200 and out.json()["mode"] == "none" and state_box["revoked"] is True
+        for secret in ("oauth-access-token-1", "oauth-access-token-2", "oauth-refresh-token-1", "oauth-refresh-token-2", "hosted-secret-999"):
+            assert secret not in res.text and secret not in out.text and secret not in caplog.text

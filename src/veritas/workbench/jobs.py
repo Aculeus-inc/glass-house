@@ -26,7 +26,12 @@ from fastapi import UploadFile
 from veritas.astra import codex_live_runner as live
 from veritas.astra.blind_staging import make_blind_id, sanitize_telemetry_digest
 from veritas.astra.codex_live_runner import upload_clip
-from veritas.astra.openai_user_runner import OpenAIUsageLimitError
+from veritas.astra.openai_user_runner import (
+    OpenAIPlanEligibilityError,
+    OpenAIPlanUnavailableError,
+    OpenAIUnsupportedCapabilityError,
+    OpenAIUsageLimitError,
+)
 from veritas.config import PROJECT_ROOT
 from veritas.contenders import c6_veritas_v4_tba as tba
 from veritas.contenders import c7_veritas_v5_sue as sue
@@ -498,15 +503,23 @@ class UploadJobManager:
                     )
                     self._index(job, analysis)
         except Exception as exc:
-            limit = isinstance(exc, OpenAIUsageLimitError)
+            known_plan_err = isinstance(
+                exc,
+                (
+                    OpenAIUsageLimitError,
+                    OpenAIPlanEligibilityError,
+                    OpenAIPlanUnavailableError,
+                    OpenAIUnsupportedCapabilityError,
+                ),
+            )
             # Provider exceptions may contain request headers or response bodies.
-            message = str(exc)[:2000] if runner_fn is None or limit else "Unable to finish this analysis."
+            message = str(exc)[:2000] if runner_fn is None or known_plan_err else "Unable to finish this analysis."
             with self._lock:
                 if jid in self._jobs:
                     self._update(
                         job, status="failed", stage="failed", stage_label="Analysis failed",
                         message="Analysis failed", error=message,
-                        error_code=exc.error_code if limit else None,
+                        error_code=exc.error_code if known_plan_err else None,
                     )
         finally:
             with self._lock:

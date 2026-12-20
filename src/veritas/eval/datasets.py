@@ -38,14 +38,24 @@ def save_manifest(clips: list[ClipRecord], path: Path) -> Path:
     return path
 
 
+_TIER_ALIASES = {
+    "tier_a_primary_record": "tier_b_post_cutoff",
+    "tier_b_corporate": "tier_b_post_cutoff",
+}
+
+
 def load_manifest(path: Path) -> list[ClipRecord]:
     raw = json.loads(path.read_text(encoding="utf-8"))
     clips: list[ClipRecord] = []
     for item in raw:
+        item = dict(item)
         vp = Path(item["video_path"])
         if not vp.is_absolute():
-            item = dict(item)
             item["video_path"] = str((PROJECT_ROOT / vp).resolve())
+        item.setdefault("dataset", path.stem)
+        item.setdefault("domain", item.get("source_type") or "interview_statement")
+        if item.get("tier") in _TIER_ALIASES:
+            item["tier"] = _TIER_ALIASES[item["tier"]]
         clips.append(ClipRecord.model_validate(item))
     validate_manifest_integrity(clips)
     return clips

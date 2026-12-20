@@ -78,12 +78,12 @@ class Session:
         if mode == "none":
             self.owner = secrets.token_hex(20)
 
-    def status(self, local: bool, oauth: bool) -> dict:
+    def status(self, local: bool, oauth: bool, client_id: str | None = None) -> dict:
         with self.lock:
             if not self.explicit:
                 self.mode = "local_codex" if local else "none"
             mode = self.mode if local or self.mode != "local_codex" else "none"
-            return {
+            out = {
                 "mode": mode,
                 "local_codex_available": local,
                 "openai_oauth_available": oauth,
@@ -93,6 +93,9 @@ class Session:
                 "email": self.email or None,
                 "manage_usage_url": MANAGE_USAGE_URL,
             }
+            if client_id and client_id != DYNAMIC:
+                out["oauth_client_id"] = client_id
+            return out
 
     def grant(self, tokens: dict, *, identity: tuple[str, dict] | None = None) -> None:
         token = tokens.get("access_token")
@@ -177,7 +180,15 @@ class OpenAIOAuth:
             return bool(self.client_id and self.redirect and self.client_id != DYNAMIC)
         return loopback
 
-    def start(self, session: Session, loopback: bool, port: int, localhost: bool = False) -> str:
+    def start(
+        self,
+        session: Session,
+        loopback: bool,
+        port: int,
+        localhost: bool = False,
+        *,
+        reconsent: bool = False,
+    ) -> str:
         if not self.available(loopback):
             raise AuthError
         extra = {}
@@ -194,6 +205,8 @@ class OpenAIOAuth:
             # Do not retain ID tokens or put them in the browser's start response.
             if client_id == session.client_id and session.email:
                 extra["login_hint"] = session.email
+            if reconsent or (session.mode == "chatgpt_oauth" and not session.plan_sharing_enabled):
+                extra["prompt"] = "consent"
             attempt = Pending(secrets.token_urlsafe(32), secrets.token_urlsafe(32),
                               secrets.token_urlsafe(64), redirect, client_id, time.monotonic() + 600)
             attempt.localhost = localhost and not self.client_id
@@ -300,10 +313,23 @@ class OpenAIOAuth:
             if session.expires <= time.time() + 60:
                 if not session.refresh_token:
                     raise AuthError
-                tokens = self._request(TOKEN_URL, {
-                    "grant_type": "refresh_token", "client_id": session.client_id,
-                    "refresh_token": session.refresh_token, "resource": RESOURCE,
-                })
+                try:
+                    tokens = self._request(TOKEN_URL, {
+                        "grant_type": "refresh_token", "client_id": session.client_id,
+                        "refresh_token": session.refresh_token, "resource": RESOURCE,
+                    })
+                except httpx.HTTPStatusError as exc:
+                    if exc.response.status_code in (400, 401):
+                        try:
+                            err_code = str((exc.response.json() or {}).get("error") or "").lower()
+                        except ValueError:
+                            err_code = ""
+                        if err_code in {
+                            "invalid_grant", "invalid_refresh_token", "token_expired",
+                            "refresh_token_expired", "refresh_token_invalidated", "refresh_token_reused",
+                        }:
+                            session.switch("none")
+                    raise AuthError from None
                 session.grant(tokens)
             if not session.plan_sharing_enabled or session.expires <= time.time():
                 raise AuthError

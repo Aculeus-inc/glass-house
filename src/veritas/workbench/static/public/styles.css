@@ -598,6 +598,68 @@ dialog p:empty, #source-status:empty { display: none; }
 #preview code { display: block; font-size: var(--caption); margin-bottom: 20px; user-select: all; }
 #account .row, #methods > *, #library .row { margin-top: 16px; }
 #identity { font-weight: 650; }
+.siwc-btn { width: 100%; justify-content: center; gap: 10px; background: #141411; color: #faf9f4; }
+.siwc-btn:hover { background: #262620; }
+.siwc-btn svg, .plan-card-title svg, .plan-badge svg { width: 18px; height: 18px; flex: none; }
+#oauth-sub { margin-top: 8px; }
+.plan-card {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  margin-bottom: 16px;
+}
+.plan-card p:last-child { margin-bottom: 0; }
+.plan-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+  margin-bottom: 8px;
+}
+.cmd-snippet {
+  display: block;
+  padding: 10px 12px;
+  margin: 10px 0;
+  border-radius: 4px;
+  background: #141411;
+  color: #faf9f4;
+  font-size: var(--caption);
+  user-select: all;
+}
+.plan-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.plan-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--caption);
+  font-weight: 650;
+}
+.plan-bar .model-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 auto 0 0;
+  font-size: var(--caption);
+}
+.plan-bar .model-pick select {
+  width: auto;
+  min-height: 36px;
+  padding: 6px 32px 6px 10px;
+  margin: 0;
+  font-size: var(--caption);
+}
+.plan-bar .text-link { font-size: var(--caption); min-height: 36px; }
 label { display: block; font-size: var(--body); font-weight: 600; margin-bottom: 16px; }
 input, textarea, select {
   background: white;

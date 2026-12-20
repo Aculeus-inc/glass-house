@@ -20,7 +20,9 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 from test_live_upload_api import JOBS, UPLOAD, _video, _wait
-from veritas.astra.openai_user_runner import OpenAIUsageLimitError, openai_user_runner
+from veritas.astra.openai_user_runner import (
+    OpenAIPlanEligibilityError, OpenAIPlanUnavailableError, OpenAIUsageLimitError, openai_user_runner,
+)
 from veritas.auth.openai_oauth import OpenAIOAuth, AuthError
 from veritas.config import REPORTS_DIR
 from veritas.contenders.c6_veritas_v4_tba import (
@@ -396,12 +398,16 @@ def test_user_compute_to_private_job_and_consumer_read(tmp_path, provider, by_ke
             with Image.open(io.BytesIO(base64.b64decode(url.split(",")[1]))) as picture:
                 assert max(picture.size) <= 640 and picture.format == "JPEG"
         audio = [item["audio_url"] for item in first if item["type"] == "input_audio"]
-        assert len(audio) == 2
-        for url in audio:
-            assert url.startswith("data:audio/wav;base64,")
-            with wave.open(io.BytesIO(base64.b64decode(url.split(",")[1]))) as wav:
-                assert wav.getframerate() == 16000 and wav.getnchannels() == 1
-                assert 0 < len(wav.readframes(46 * 16000)) <= 45 * 16000 * 2
+        if by_key:
+            assert len(audio) == 2
+            for url in audio:
+                assert url.startswith("data:audio/wav;base64,")
+                with wave.open(io.BytesIO(base64.b64decode(url.split(",")[1]))) as wav:
+                    assert wav.getframerate() == 16000 and wav.getnchannels() == 1
+                    assert 0 < len(wav.readframes(46 * 16000)) <= 45 * 16000 * 2
+        else:
+            # OpenAI ChatGPT plan tokens (preview-limitations) accept text + images only, not raw audio.
+            assert audio == []
         for path in tmp_path.rglob("*"):
             if path.is_file():
                 assert all(value not in path.read_bytes() for value in (KEY.encode(), b"access-private", b"refresh-private"))
@@ -488,8 +494,53 @@ def test_long_media_caps_selected_model_and_completed_output(tmp_path):
         part = {"type": "output_text", "text": '```json\n{"results": []}\n```'}
         return _sse({"type": "response.completed", "response": {"output": [{"content": [part]}]}})
 
-    run = openai_user_runner("access", model="selected", transport=httpx.MockTransport(transport))
+    run = openai_user_runner("access", api_key=True, model="selected", transport=httpx.MockTransport(transport))
     assert run(tmp_path, "Examine", {}) == {"results": []}
+
+
+def test_local_oauth_models_auto_fallback_reconsent_and_plan_errors(tmp_path, provider):
+    with TestClient(_app(tmp_path, provider), base_url=LOCAL) as client:
+        # Identity-only sign-in triggers prompt=consent on reconnect.
+        provider.scope = "openid profile email"
+        p = _start(client, provider)
+        assert "prompt" not in p
+        assert _callback(client, p).status_code == 303
+        assert client.get(AUTH + "models").json() == {"models": []}
+        re = _start(client, provider)
+        assert re.get("prompt") == "consent"
+
+        # Full plan sharing populates /api/auth/models and hides visibility != list.
+        provider.scope = SCOPES
+        assert _callback(client, re).status_code == 303
+        models = client.get(AUTH + "models").json()["models"]
+        assert [m["slug"] for m in models] == ["gpt-6.3-astra"]
+
+    # Auto model resolution falls back to the account's listed model when gpt-6.3-astra isn't present.
+    seen = []
+
+    def fallback_transport(request):
+        if request.method == "GET":
+            return httpx.Response(200, json={"models": [
+                {"slug": "hidden-m", "visibility": "hide"},
+                {"slug": "gpt-6.2-sol", "visibility": "list", "display_name": "GPT-6.2 Sol"},
+            ]})
+        seen.append(json.loads(request.content))
+        return _sse({"type": "response.completed", "response": {"output_text": '{"ok": true}'}})
+
+    run = openai_user_runner("access", model="auto", transport=httpx.MockTransport(fallback_transport))
+    assert run(tmp_path, "Judge", {}) == {"ok": True}
+    assert seen[0]["model"] == "gpt-6.2-sol"
+
+    # Structured OpenAI subscription-sharing errors map cleanly.
+    provider.failure = "subscription_sharing_user_not_eligible"
+    with pytest.raises(OpenAIPlanEligibilityError) as elig:
+        openai_user_runner(provider.bearer, transport=httpx.MockTransport(provider))(tmp_path, "Judge", {})
+    assert elig.value.error_code == "plan_not_eligible"
+
+    provider.failure = "subscription_sharing_usage_unavailable"
+    with pytest.raises(OpenAIPlanUnavailableError) as unavail:
+        openai_user_runner(provider.bearer, transport=httpx.MockTransport(provider))(tmp_path, "Judge", {})
+    assert unavail.value.error_code == "plan_usage_unavailable"
 
 
 def test_published_predictions_have_plain_reads():
