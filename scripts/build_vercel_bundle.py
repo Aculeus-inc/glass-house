@@ -286,7 +286,7 @@ def build_vercel_bundle(
         package = stage / "api/veritas_receipts"
         package.mkdir()
         for name in ("__init__", "models", "parser", "edgar", "federal_register", "usaspending",
-                     "congress", "sue_engine", "evidence"):
+                     "congress", "sue_engine", "evidence", "video_links"):
             shutil.copyfile(ROOT / f"src/veritas/receipts/{name}.py", package / f"{name}.py")
         for name in ("microexpression_scan", "wording_scan"):
             shutil.copyfile(ROOT / f"src/veritas/features/{name}.py", package / f"{name}.py")

@@ -241,7 +241,7 @@
         "cluster_id": "cluster-2",
         "stimulus_t0_s": 20.4,
         "window_end_s": 25.4,
-        "trigger_summary": "Wyden asks Clapper to confirm his categorical negative answer with the words \"It does not?\"",
+        "trigger_summary": "Wyden presses Clapper on his \"No, sir\" answer: \"It does not?\"",
         "indicator_count": 3,
         "indicators": [
           {
@@ -408,8 +408,8 @@
         "receipt_citation": "ODNI Letter to Chairwoman Dianne Feinstein · June 21, 2013 & NBC Interview · June 8, 2013",
         "receipt_url": "https://www.dni.gov/index.php/newsroom/press-releases/press-releases-2013",
         "verdict": "contradicts",
-        "explanation": "Clapper subsequently described his response to Wyden as clearly erroneous and apologized for it in his June 21 letter to Feinstein. This directly resolves the accuracy of the original answer.",
-        "benign_reading": "His letter explains that he was concentrating on Section 702 surveillance and overlooked Section 215. An erroneous answer can result from that distinction without an intention to mislead.",
+        "explanation": "In his June 21 letter to Sen. Feinstein, Clapper called this answer \"clearly erroneous\" and apologized.",
+        "benign_reading": "In his apology letter, Clapper said he was thinking of Section 702 foreign surveillance and forgot Section 215 domestic call records, calling it an honest oversight.",
         "citation_verified": true
       },
       {
@@ -420,7 +420,7 @@
         "receipt_citation": "Foreign Intelligence Surveillance Court · Docket BR 13-80 · April 25, 2013 (ODNI Declassified Release)",
         "receipt_url": "https://www.fisc.uscourts.gov/sites/default/files/BR%2013-109%20Order-1.pdf",
         "verdict": "contradicts",
-        "explanation": "The April 25 bulk metadata order documents a deliberate collection process involving telephone records. That conflicts with the ordinary interpretation that collection on this scale could occur only inadvertently. The order was issued after the hearing and does not independently establish Clapper's state of mind on March 12.",
+        "explanation": "The declassified April 25 FISC order documented ongoing bulk collection of U.S. phone records, conflicting with the claim that collection could only happen by accident.",
         "benign_reading": "He could have understood the question as asking about knowingly targeting individual Americans or acquiring their communications content.",
         "citation_verified": true
       }
@@ -655,7 +655,7 @@
         "cluster_id": "cluster-1",
         "stimulus_t0_s": 12.45,
         "window_end_s": 17.45,
-        "trigger_summary": "Wyden completes his explicit yes-or-no question about whether the first executive believes nicotine is not addictive.",
+        "trigger_summary": "Wyden finishes asking whether each executive believes nicotine is not addictive.",
         "indicator_count": 3,
         "indicators": [
           {
@@ -933,8 +933,8 @@
         "receipt_citation": "U.S. District Court for D.C. · 449 F. Supp. 2d 1 · August 17, 2006 (Federal RICO Final Opinion)",
         "receipt_url": "https://www.justice.gov/civil/case-4",
         "verdict": "contradicts",
-        "explanation": "The 2006 district court opinion, paragraph 1153, identifies Campbell and reproduces this testimony. The court's broader findings establish that the companies publicly denied addiction despite extensive contrary knowledge. The contradiction concerns the substantive proposition about nicotine.",
-        "benign_reading": "Campbell was asked for his personal belief. The corporate findings alone cannot establish everything he personally understood at the instant of testimony.",
+        "explanation": "The 2006 federal ruling cites this exact testimony (¶ 1153) and found tobacco companies publicly denied addiction while internal research proved nicotine was addictive.",
+        "benign_reading": "Campbell was asked for his personal belief; company-wide court findings alone cannot prove what he personally believed in that moment.",
         "citation_verified": true
       },
       {
@@ -945,7 +945,7 @@
         "receipt_citation": "U.S. District Court for D.C. · 449 F. Supp. 2d 1 · August 17, 2006 (Federal RICO Final Opinion)",
         "receipt_url": "https://www.justice.gov/civil/case-4",
         "verdict": "qualified_or_omitted",
-        "explanation": "Johnston limits the claim to classic definitions and immediately invokes intoxication. The court's findings on addiction, including paragraph 1148, document the industry's use of the absence of intoxication to deny addiction. His answer leaves dependence and withdrawal unresolved.",
+        "explanation": "Johnston narrows \"addiction\" to intoxication. The federal court (¶ 1148) documented this as a standard industry tactic that left chemical dependence and withdrawal unaddressed.",
         "benign_reading": "Johnston may have sincerely applied a narrower definition. Wyden interrupted his explanation before he could develop the distinction.",
         "citation_verified": true
       }
@@ -1111,7 +1111,7 @@
         "cluster_id": "cluster-1",
         "stimulus_t0_s": 6.98,
         "window_end_s": 11.98,
-        "trigger_summary": "Cramer completes the question about Edison's test capacity by stating the reported figure of 15 out of 240.",
+        "trigger_summary": "Cramer cites the Wall Street Journal report that Edison can only run 15 of 240 tests.",
         "indicator_count": 3,
         "indicators": [
           {
@@ -1255,7 +1255,7 @@
         "receipt_citation": "U.S. Securities and Exchange Commission · Press Release 2018-41 · Case No. 5:18-cv-01602 · March 14, 2018",
         "receipt_url": "https://www.sec.gov/news/press-release/2018-41",
         "verdict": "dodged",
-        "explanation": "Cramer requests a count of tests Edison can perform. Holmes gives a count of regulatory pre-submissions. The SEC complaint, paragraph 2, alleges that approximately 12 of more than 200 offered tests were performed on the proprietary analyzer. A pre-submission count cannot establish the clinical test count. This audit does not dispute the number of submissions itself.",
+        "explanation": "Cramer asks how many tests Edison actually runs. Holmes answers with FDA pre-submissions instead; the SEC complaint (¶ 2) alleges Theranos ran only about 12 of 200+ offered tests on its own analyzer.",
         "benign_reading": "The submissions may have been genuine and relevant to future assay development. Holmes may have intended to explain the difference between the current menu and a development pipeline.",
         "citation_verified": true
       },
@@ -1267,8 +1267,8 @@
         "receipt_citation": "U.S. Securities and Exchange Commission · Press Release 2018-41 · Case No. 5:18-cv-01602 · March 14, 2018",
         "receipt_url": "https://www.sec.gov/news/press-release/2018-41",
         "verdict": "qualified_or_omitted",
-        "explanation": "Holmes makes a universal capability claim across proprietary devices. The SEC complaint alleges that only approximately 12 menu tests were performed on the proprietary analyzer and that Theranos relied on third-party equipment. The answer omits this operational distinction. Actual use and potential capability are different propositions.",
-        "benign_reading": "She may have meant that the assays could eventually be configured across multiple proprietary platforms, subject to development and validation. That interpretation would require supporting test-specific evidence.",
+        "explanation": "Holmes claims every offered test can run on Theranos's own devices. The SEC complaint alleges Theranos ran only about 12 of 200+ tests in-house and relied on commercial machines for the rest.",
+        "benign_reading": "She may have meant tests could theoretically be ported to proprietary hardware over time, rather than claiming every test already ran on Edison.",
         "citation_verified": true
       }
     ],
@@ -1583,7 +1583,7 @@
         "cluster_id": "cluster-2",
         "stimulus_t0_s": 27.16,
         "window_end_s": 32.16,
-        "trigger_summary": "After asking Bankman-Fried to imagine answering under oath, Stephanopoulos finishes the repeated question with \"What is your answer?\"",
+        "trigger_summary": "Stephanopoulos asks how Bankman-Fried would answer under oath: \"What is your answer?\"",
         "indicator_count": 4,
         "indicators": [
           {
@@ -1816,8 +1816,8 @@
         "receipt_citation": "U.S. District Court S.D.N.Y. · Case No. 22-cr-00673-LAK · Verdict Nov 2, 2023",
         "receipt_url": "https://www.justice.gov/archives/opa/pr/samuel-bankman-fried-sentenced-25-years-his-orchestration-multiple-fraudulent-schemes",
         "verdict": "contradicts",
-        "explanation": "The subsequent seven-count conviction and the Justice Department's account of the trial evidence establish knowing participation in the diversion and misuse of FTX customer assets. That conflicts with the broad denial of knowledge of improper use.",
-        "benign_reading": "He may have been referring to a narrower period, transaction or understanding of what was improper. The answer does not identify such a limitation, and the later verdict substantially weakens that interpretation.",
+        "explanation": "Bankman-Fried was later convicted on all seven federal felony counts; DOJ trial evidence showed he knowingly directed FTX customer funds to Alameda, conflicting with this denial.",
+        "benign_reading": "He may have meant a narrower window or his own view of what counted as improper, though the trial jury rejected that defense.",
         "citation_verified": true
       },
       {
@@ -1828,7 +1828,7 @@
         "receipt_citation": "U.S. Securities and Exchange Commission · Lit. Rel. 25591 · Case No. 22-cv-10501 · Dec 13, 2022",
         "receipt_url": "https://www.sec.gov/news/press-release/2022-219",
         "verdict": "qualified_or_omitted",
-        "explanation": "The SEC complaint, paragraph 41, describes Alameda's special negative-balance privileges and credit arrangements. Acknowledging a margin position leaves unresolved whether Bankman-Fried knew customer assets were financing it. The receipt does not dispute that the position existed.",
+        "explanation": "Admitting to a margin position leaves out whether he knew customer funds were backing it. The SEC complaint (¶ 41) details Alameda's special negative-balance credit line on FTX.",
         "benign_reading": "He could have been distinguishing knowledge of the accounting position from knowledge of its funding source. The interviewer interrupts before that distinction is fully developed.",
         "citation_verified": true
       }
@@ -2194,7 +2194,7 @@
         "receipt_citation": "U.S. House Committee on Transportation and Infrastructure · Final Report · Sept 16, 2020",
         "receipt_url": "https://democrats-transportation.house.gov/imo/media/doc/2020.09.15%20FINAL%20737%20MAX%20Report%20for%20Public%20Release.pdf",
         "verdict": "dodged",
-        "explanation": "Asked how Boeing's chief executive only recently read Forkner's 2016 MCAS messages months after Boeing produced them to DOJ in February, Muilenburg pivots to saying he was made aware of the document's existence and relied on counsel—leaving the escalation failure unanswered. The House Transportation Committee final report documented a broader culture of concealment around MCAS disclosures.",
+        "explanation": "Asked why he only read Boeing's 2016 MCAS warning months after turning it over to DOJ, Muilenburg says he relied on counsel and never explains why no one escalated it.",
         "benign_reading": "Delegation to counsel may have been genuine and appropriate for document production. The delay could have arisen from a failure to escalate information to him, and Cruz interrupts before the explanation is complete.",
         "citation_verified": true
       }
@@ -2648,8 +2648,8 @@
         "receipt_citation": "SEC EDGAR · Berkshire Hathaway Inc. (CIK 0001067983) · Form 10-K · filed March 1, 2010",
         "receipt_url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312510043450/d10k.htm",
         "verdict": "matches",
-        "explanation": "Note 12 documents Berkshire's written credit default contracts covering high-yield corporate indexes, state and municipal debt and individual corporate issuers. It describes premiums received and payment obligations following defaults. These disclosures confirm Buffett's statement that Berkshire sold credit default protection.",
-        "benign_reading": "Buffett is describing the direction of Berkshire's disclosed credit exposure in ordinary language. The filing independently establishes sales of protection without resolving the lifetime scope of the separate statement about never buying a swap.",
+        "explanation": "Note 12 of Berkshire's 2009 Form 10-K confirms the company sold credit default insurance on corporate and municipal debt, matching Buffett's testimony.",
+        "benign_reading": "The 2009 10-K confirms Berkshire sold credit protection that year, though a single annual report can't check his separate claim of never buying a swap in company history.",
         "citation_verified": true
       },
       {
@@ -2660,8 +2660,8 @@
         "receipt_citation": "U.S. Financial Crisis Inquiry Commission · GPO-FCIC · Jan 2011 / Hearing June 2, 2010",
         "receipt_url": "https://fcic-static.law.stanford.edu/cdn_media/fcic-testimony/2010-0602-Transcript.pdf#page=265",
         "verdict": "matches",
-        "explanation": "The official hearing transcript records Wallison asking whether Buffett lays off the exposure, Buffett answering no and Wallison explicitly asking about hedging. The transcript prints \"write it off\" in the subsequent answer, while the clip audibly supports \"lay it off.\" The substantive denial is consistent in both sources. Berkshire's FY2009 Form 10-K independently states that it did not then employ offsetting strategies to hedge these contracts.",
-        "benign_reading": "The answer describes retention of risk in the credit default portfolio under discussion. The contemporaneous filing supports that practice at the reporting date without independently proving an unrestricted lifetime claim.",
+        "explanation": "Both the hearing transcript and Berkshire's 2009 Form 10-K back up Buffett's answer: Berkshire kept the risk on its books and did not hedge those contracts.",
+        "benign_reading": "The 2009 filing backs up his answer for that portfolio and year, though a single annual report can't prove every trade across company history.",
         "citation_verified": true
       }
     ],

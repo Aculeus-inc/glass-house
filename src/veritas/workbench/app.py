@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import io
 import json
 import os
 import re
+import shutil
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Callable, Optional
@@ -36,6 +38,9 @@ from veritas.receipts.edgar import fetch_sec_receipts
 from veritas.receipts.evidence import evidence_download
 from veritas.receipts.federal_register import fetch_federal_register_receipts
 from veritas.receipts.usaspending import fetch_agency_budget_receipts, fetch_award_receipts
+from veritas.receipts.video_links import (
+    LOCAL_MAX_LINK_BYTES, VideoLinkError, download_video_link, fetch_thumbnail_data_url, resolve_video_link,
+)
 from veritas.schemas import ClipRecord
 from veritas.workbench.consumer import build_curated_samples, sample_id, translate_prediction_to_consumer_read
 from veritas.workbench.jobs import RECORD_ERRORS, UploadJobManager
@@ -370,6 +375,32 @@ def create_app(
             "day0_probe": day0,
         }
 
+    @app.post("/api/media/resolve")
+    def resolve_media(body: dict) -> dict:
+        raw_url = body.get("url")
+        if not isinstance(raw_url, str) or not 1 <= len(raw_url.strip()) <= 2048:
+            raise HTTPException(400, "Paste a public video link to preview.")
+        try:
+            resolved = resolve_video_link(
+                raw_url.strip(), max_bytes=LOCAL_MAX_LINK_BYTES, allow_ytdlp=bool(shutil.which("yt-dlp")),
+                transport=receipts_transport,
+            )
+        except VideoLinkError as exc:
+            raise HTTPException(exc.status_code, str(exc)) from None
+        thumb = fetch_thumbnail_data_url(resolved.thumbnail_url, transport=receipts_transport)
+        return {
+            "provider": resolved.provider,
+            "provider_label": resolved.provider_label,
+            "source_url": resolved.source_url,
+            "playable_url": resolved.media_url,
+            "filename": resolved.filename,
+            "speaker": resolved.speaker,
+            "title": resolved.title,
+            "caption_text": resolved.caption_text,
+            "duration_seconds": resolved.duration_seconds,
+            "thumbnail_data_url": thumb,
+        }
+
     @app.post("/api/receipts/lookup")
     def lookup(body: dict) -> dict:
         source, query, limit = body.get("source"), body.get("query"), body.get("limit", 6)
@@ -392,7 +423,8 @@ def create_app(
     @app.post("/api/analyze/upload", status_code=202)
     def upload(
         request: Request,
-        video: UploadFile,
+        video: Optional[UploadFile] = None,
+        video_url: str = Form(""),
         baseline_video: Optional[UploadFile] = None,
         domain: str = Form("interview_statement"),
         speaker_label: str = Form("uploaded_speaker"),
@@ -429,6 +461,21 @@ def create_app(
                         "detail": "Connect your ChatGPT account or add an OpenAI API key to analyze your video.",
                         "error_code": "auth_required",
                     }, 401)
+        if video is None or not video.filename:
+            if not video_url.strip():
+                raise HTTPException(status_code=400, detail="Paste a video link or choose a video file.")
+            try:
+                downloaded = download_video_link(
+                    video_url.strip(), max_bytes=LOCAL_MAX_LINK_BYTES, allow_ytdlp=True,
+                    include_thumbnail=False, transport=receipts_transport,
+                )
+            except VideoLinkError as exc:
+                raise HTTPException(status_code=exc.status_code, detail=str(exc)) from None
+            video = UploadFile(file=io.BytesIO(downloaded.data), filename=downloaded.filename)
+            if (not speaker_label or speaker_label == "uploaded_speaker") and downloaded.resolved.speaker:
+                speaker_label = downloaded.resolved.speaker[:160]
+            if not notes.strip() and downloaded.resolved.caption_text:
+                notes = downloaded.resolved.caption_text[:4000]
         try:
             return jobs.submit(video, baseline_video, domain, speaker_label, notes, analysis_mode,
                                question_context=question_context, runner_fn=runner, owner=job_owner,

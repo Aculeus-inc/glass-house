@@ -157,13 +157,13 @@ def _tell_channel(family, label, items, style):
     available = any(t["status"] != "unavailable" for t in group)
     status = "detected" if hits else "normal" if available else "unavailable"
     if hits:
-        summary = f"{len(hits)} changes observed, {len(timed)} within five seconds."
+        summary = f"{len(hits)} found ({len(timed)} in first 5s)."
         if len(hits) == 1:
-            summary = hits[0]["plain_label"] + (" within five seconds." if timed else " without a five-second link.")
+            summary = hits[0]["plain_label"] + (" (first 5s)." if timed else " (outside first 5s).")
     elif available:
-        summary = "No change stood out in the available checks."
+        summary = "Nothing unusual found."
     else:
-        summary = f"No {label.lower()} check was available."
+        summary = f"{label} couldn’t be checked on this clip."
     return dict(id=family, label=label, score_pct=round(100 * min(1, strength)), status=status, summary=summary)
 
 
@@ -200,16 +200,16 @@ def compute_deception_confidence(
         record, status, title = 100, "conflict", "Conflicts with the record"
     elif dodges:
         record, status, title = 90, "dodged", "Dodged the question"
-        reason = "The cited comparison shows that the question went unanswered"
+        reason = "The speaker did not answer the question"
     elif qualified:
-        record, status, title = 85, "qualified", "Left out a qualification"
-        reason = "The answer leaves out a qualification in the cited record"
+        record, status, title = 85, "qualified", "Left out key context"
+        reason = "The answer leaves out key context from the record"
     elif matched:
         record, status, title = 0, "matches", "Matches the record"
-        reason = "The cited record supports the answer"
+        reason = "Official records match the answer"
     else:
         record, status, title = 0, "unavailable", "Needs a public record"
-        reason = "No primary record confirms a conflict or an unanswered question"
+        reason = "No public record confirms or contradicts this yet"
 
     items = _checklist(tells_scan, audits, directness_audit, stimulus_windows, timestamps_available)
     style = ""
@@ -234,13 +234,13 @@ def compute_deception_confidence(
         score = round(85 + (support - 70) * 14 / 30)
     if matched:
         score = min(28, 5 + round(score * 0.27))
-        why = reason + ", so signs of stress carry little weight."
+        why = reason + ", so stress cues carry little weight."
     elif not adverse:
         score = min(62, score)
-        why = reason + ", so the score cannot exceed 62%."
+        why = reason + ", so the score caps at 62%."
     elif timed:
-        noun = "change was" if timed == 1 else "changes were"
-        why = f"{reason}, and {timed} {noun} observed within five seconds."
+        noun = "change" if timed == 1 else "changes"
+        why = f"{reason}, with {timed} {noun} spotted in the first five seconds."
     else:
         why = reason + "."
     score = min(99, max(0, score))
@@ -250,7 +250,7 @@ def compute_deception_confidence(
     return {
         "score_pct": score, "band": band, "plain_headline": f"{score}% confidence · {title}",
         "plain_why": why, "capped_by_missing_record": bool(detected or style == "Convincing") and not adverse and not matched,
-        "score_note": "This rule-based score weighs evidence of a misleading answer. It cannot establish intent.",
+        "score_note": "Evidence score only — cannot prove intent.",
         "channels": channels, "tells_summary": {
             "total_scanned": len(items), "detected_count": detected, "in_window_count": timed,
             "normal_count": normal, "unavailable_count": len(items) - detected - normal, "items": items,

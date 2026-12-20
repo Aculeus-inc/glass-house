@@ -230,8 +230,9 @@
     const response = await fetch(path, { cache: "no-store", ...options });
     const data = await response.json().catch(() => null);
     if (!response.ok || data == null) {
-      const error = new Error("Request failed");
+      const error = new Error(typeof data?.detail === "string" ? data.detail : "Request failed");
       error.status = response.status;
+      error.detail = typeof data?.detail === "string" ? data.detail : "";
       throw error;
     }
     return data;
@@ -596,34 +597,32 @@
       const note = el("p");
       let summaryText = channel.summary;
       if (channel.id === "voice" && channel.score_pct === 0 && channel.status === "detected") {
-        summaryText += " (Vocal cues outside the first 5s carry 0% weight.)";
-      } else if (channel.id === "wording" && channel.score_pct > 0 && /without a five-second link/i.test(summaryText)) {
-        summaryText += " (Unlinked wording retains reduced weight.)";
+        summaryText += " (Outside first 5s — 0% weight.)";
+      } else if (channel.id === "wording" && channel.score_pct > 0 && /outside first 5s|without a five-second link/i.test(summaryText)) {
+        summaryText += " (Reduced weight.)";
       }
       note.append(el("strong", channel.label + ": "), summaryText);
       notes.append(note);
     }
+    if (channels.childElementCount) {
+      notes.append(el("p", "Weights: Public record 55% · Wording 20% · Face 15% · Voice 10%. Without a record, cues cap at 62%; matched records cap under 28%.", "hint"));
+    }
     show("breakdown", channels.childElementCount);
     // An editable attachment can match the words without qualifying as a primary source.
     const publicMatch = matches && !confidence?.channels?.some(c => c.id === "record" && c.status === "unavailable");
-    const weights = [0.55, 0.20, 0.15, 0.10];
-    const weightedRaw = Math.round((confidence?.channels || []).reduce((acc, c, i) => acc + (c.score_pct || 0) * (weights[i] || 0), 0));
-    const behPct = Math.round((weightedRaw / 45) * 100);
     $("cap").textContent = publicMatch
-      ? `Verified record matches — ${weightedRaw} of 45 behavioral points (${behPct}%) scaled inside the 28% match ceiling → ${score} final risk.`
+      ? "Records match — stress cues stay capped under 28%."
       : confidence?.capped_by_missing_record
-        ? "No cited public record — rescaled behavioral signals alone cannot exceed the 62% safety cap." : "";
+        ? "No public record attached — body & voice cues cap at 62%." : "";
     $("cap").classList.toggle("is-match", publicMatch);
     show("cap", $("cap").textContent);
-    $("guardrail").textContent = publicMatch
-      ? "Rule-based evidence score — cannot establish intent. Matched records cap stress signals at 28%."
-      : "Rule-based evidence score — cannot establish intent. Behavioral signals alone cap at 62%; matched records cap at 28%.";
+    $("guardrail").textContent = "Evidence score only — cannot prove intent.";
     $("asked").textContent = storyFor(selected)?.question || selected.question_context || "";
     show("asked", $("asked").textContent);
     const hash = card?.repro_hash;
     clearTimeout(copyTimer);
     $("copy-state").textContent = "";
-    $("digest").textContent = hash ? "Verified receipt hash " + hash.slice(0, 8) + "…" + hash.slice(-4) : "";
+    $("digest").textContent = hash ? "Receipt ID " + hash.slice(0, 8) + "…" + hash.slice(-4) : "";
     show("fingerprint", /^[a-f0-9]{64}$/i.test(hash));
     $("fingerprint").title = "Copy full SHA-256 verification hash · " + (hash || "");
   }
@@ -741,8 +740,17 @@
     $("caution").textContent = [read.holdback_reason, item.diagnostic].filter(Boolean).join(" ");
     show("caution", $("caution").textContent);
     $("source-status").textContent = "";
-    $("original").removeAttribute("href");
-    show("original", false);
+    const linkedSource = url(item.source_url);
+    if (linkedSource) {
+      $("original").href = linkedSource.href;
+      $("original").textContent = "Original post";
+      show("original", true);
+    } else {
+      $("original").removeAttribute("href");
+      $("original").textContent = "Original video";
+      show("original", false);
+    }
+    tape.referrerPolicy = "no-referrer";
     const png = tabVideos.has(item) ? item.receipt_card_png
       : mediaUrl(item.receipt_card_png_url, "card") || clipPath() + "/receipt-card.png";
     for (const id of ["save", "save-preview"]) {
@@ -1104,7 +1112,7 @@
 
   function another(parent, reading = card?.benign_counter_read || read.could_be_nerves?.[0]) {
     const note = el("div", null, "alternative");
-    paragraph(note, "Another reading", reading
+    paragraph(note, "Fair counter-reading", reading
       || "The surrounding conversation may clarify what the speaker meant.");
     parent.append(note);
   }
@@ -1224,9 +1232,9 @@
     }
     head.append(el("strong", tell.plain_label));
     if (tell.in_five_sec_window) head.append(el("span", "First 5s", "badge"));
-    const tier = tell.intensity >= 0.75 ? "Strong baseline shift" : tell.intensity >= 0.4 ? "Moderate baseline shift" : "Mild baseline shift";
+    const tier = tell.intensity >= 0.75 ? "Strong shift" : tell.intensity >= 0.4 ? "Moderate shift" : "Slight shift";
     body.append(head, el("p", tier, "shift-tier"), el("p", tell.plain_detail));
-    if (tell.benign_alternative) body.append(el("p", "Another reading: " + tell.benign_alternative, "hint"));
+    if (tell.benign_alternative) body.append(el("p", "Could also be: " + tell.benign_alternative, "hint"));
     const crop = mediaUrl(tell.crop_path, "image");
     if (crop) row.append(cropButton(tell, crop));
     row.append(body);
@@ -1248,19 +1256,18 @@
     const totalDetected = summary?.detected_count ?? detected.length;
     const counts = el("div", null, "scan-counts");
     const untimed = tabVideos.has(selected) || (detected.length && detected.every(t => t.start_s == null));
-    if (untimed) counts.append(el("strong", totalDetected + " observed"), el("span", "Timing unavailable"));
+    if (untimed) counts.append(el("strong", totalDetected + " spotted"), el("span", "No timestamps"));
     else {
-      counts.append(el("strong", inWindow + " observed in first 5s"));
+      counts.append(el("strong", inWindow + " in first 5s"));
       const other = totalDetected - inWindow;
-      if (other > 0) counts.append(el("span", other + (other === 1 ? " other change" : " other changes")));
+      if (other > 0) counts.append(el("span", other + " later"));
     }
-    counts.append(el("span", (summary?.normal_count ?? normal.length) + " checked normal"),
-      el("span", (summary?.unavailable_count ?? unavailable.length) + " unavailable"));
-    const weightNote = "Safety caps: Without a cited record, behavioral tells rescale and cap at 62%. When a verified record matches, stress signals cap at 28%.";
-    panel.append(counts, el("p", weightNote, "hint"));
+    counts.append(el("span", (summary?.normal_count ?? normal.length) + " normal"),
+      el("span", (summary?.unavailable_count ?? unavailable.length) + " not visible"));
+    panel.append(counts);
     if (detected.length) {
       cropList = [];
-      panel.append(el("h3", "Observed changes (" + totalDetected + ")"));
+      panel.append(el("h3", "What stood out (" + totalDetected + ")"));
       for (const family of ["Face", "Voice", "Wording"]) {
         const group = detected
           .filter(t => t.family === family.toLowerCase())
@@ -1269,13 +1276,13 @@
         if (!group.length) continue;
         panel.append(el("h4", family, "family"), ...group.map(observation));
       }
-    } else panel.append(el("h3", "No changes observed"));
+    } else panel.append(el("h3", "Nothing unusual spotted"));
     if (normal.length || unavailable.length) {
-      const checks = disclosure("Checked normal & unavailable (" + (normal.length + unavailable.length) + ")");
+      const checks = disclosure("Other checks (" + (normal.length + unavailable.length) + " normal or not visible)");
       for (const tell of [...normal, ...unavailable]) {
         const row = el("div", null, "check-row");
         row.append(el("strong", tell.plain_label),
-          el("span", tell.status === "normal" ? "✓ Checked normal" : "Unavailable", "hint"));
+          el("span", tell.status === "normal" ? "✓ Normal" : "Not visible", "hint"));
         if (tell.plain_detail) row.append(el("p", tell.plain_detail));
         checks.append(row);
       }
@@ -1315,7 +1322,7 @@
     }
     if (window) {
       panel.append(el("h3", window.trigger_summary));
-      const play = button(windows.length > 1 ? "Play selected 5s window" : "Play " + time(window.stimulus_t0, true) + " – " + time(window.window_end, true),
+      const play = button(windows.length > 1 ? "Replay these 5 seconds" : "Play " + time(window.stimulus_t0, true) + " – " + time(window.window_end, true),
         () => jump(window.stimulus_t0, window.window_end), "outline");
       panel.append(play);
     }
@@ -1449,8 +1456,9 @@
     $("identity").textContent = [method || "No account connected", auth?.email || auth?.api_key_masked].filter(Boolean).join(" · ");
     $("auth-note").textContent = welcome ? "Your ChatGPT plan will cover new video reviews. Each review counts toward your plan limits."
       : limited ? "You’re signed in, but your plan isn’t connected. Allow plan access in ChatGPT or use an API key." : message;
-    $("account-method").textContent = connected() ? method : "Connect account";
-    $("submit").textContent = connected() ? "Analyze video" : "Connect to analyze";
+    $("account-method").textContent = connected() ? "Using " + method : "";
+    show("account-method", connected());
+    $("submit").textContent = connected() ? "Analyze video" : (cloud ? "Connect OpenAI key to analyze" : "Sign in to analyze");
     show("confirm", welcome);
     show("methods", auth && !welcome);
     show("local", !cloud && auth?.local_codex_available && auth.mode !== "local_codex");
@@ -1710,16 +1718,92 @@
   const clearSearch = recordSearch("");
   recordSearch("explorer-");
   fields.enable_public_records.onchange = () => show("automatic", fields.enable_public_records.checked);
+  let inputMode = "link";
+  let resolveReq, resolveTimer;
+  function clearLinkPreview() {
+    resolveReq?.abort();
+    clearTimeout(resolveTimer);
+    show("link-preview", false);
+    $("link-preview-state").textContent = "";
+    $("link-thumb").removeAttribute("src");
+    show("link-thumb", false);
+  }
+  function setInputMode(mode) {
+    inputMode = mode === "file" ? "file" : "link";
+    const isLink = inputMode === "link";
+    $("tab-link").setAttribute("aria-selected", String(isLink));
+    $("tab-file").setAttribute("aria-selected", String(!isLink));
+    show("panel-link", isLink);
+    show("panel-file", !isLink);
+    $("upload-state").textContent = "";
+  }
+  $("tab-link").onclick = () => setInputMode("link");
+  $("tab-file").onclick = () => setInputMode("file");
+
+  async function previewVideoLink() {
+    const raw = fields.video_url.value.trim();
+    const state = $("link-preview-state");
+    clearLinkPreview();
+    if (!raw) {
+      state.textContent = "Paste an X, Bluesky, or direct MP4/WebM link first.";
+      fields.video_url.focus();
+      return;
+    }
+    resolveReq = new AbortController();
+    const { signal } = resolveReq;
+    state.textContent = "Checking link…";
+    $("preview-link").disabled = true;
+    try {
+      const info = await api("/api/media/resolve", {
+        method: "POST", signal, headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: raw })
+      });
+      if (signal.aborted) return;
+      state.textContent = "";
+      $("link-provider").textContent = info.provider_label || "Video";
+      $("link-duration").textContent = info.duration_seconds ? time(info.duration_seconds) : "";
+      $("link-speaker").textContent = info.speaker || info.title || "Video ready";
+      $("link-caption").textContent = info.title && info.title !== info.speaker ? info.title : "";
+      if (info.thumbnail_data_url && info.thumbnail_data_url.startsWith("data:image/jpeg;base64,")) {
+        $("link-thumb").src = info.thumbnail_data_url;
+        show("link-thumb", true);
+      }
+      if (!fields.speaker_label.value.trim() && info.speaker) fields.speaker_label.value = info.speaker;
+      show("link-preview", true);
+    } catch (error) {
+      if (!signal.aborted) state.textContent = error.detail || "Couldn’t preview that link. Check the URL and try again.";
+    } finally {
+      if (!signal.aborted) $("preview-link").disabled = false;
+    }
+  }
+  $("preview-link").onclick = previewVideoLink;
+  fields.video_url.oninput = () => {
+    clearLinkPreview();
+    const val = fields.video_url.value.trim();
+    if (/^(?:https:\/\/)?(?:www\.|mobile\.)?(?:x\.com|twitter\.com|bsky\.app)\//i.test(val) && val.length > 24) {
+      resolveTimer = setTimeout(previewVideoLink, 450);
+    }
+  };
+  fields.video_url.onkeydown = event => {
+    if (event.key === "Enter" && !event.isComposing) {
+      event.preventDefault();
+      previewVideoLink();
+    }
+  };
+
   function resetForm() {
     form.reset();
     verifiedLookups.clear();
     clearSearch();
+    clearLinkPreview();
+    setInputMode("link");
     fields.enable_public_records.onchange();
     $("file-name").textContent = "Choose a video or drop it here";
     $("upload-state").textContent = "";
     for (const box of all("#studio details")) box.open = false;
   }
   fields.video.onchange = () => {
+    if (fields.video.files[0]) setInputMode("file");
     $("file-name").textContent = fields.video.files[0]?.name || "Choose a video or drop it here";
   };
 
@@ -1775,15 +1859,38 @@
     }
     const data = new FormData(form);
     const cloud = cloudMode();
-    const limit = (cloud ? 4 : 150) * 1024 * 1024;
-    const format = cloud ? /\.(mp4|webm)$/i : /\.(mp4|mov|mkv|webm)$/i;
-    for (const name of cloud ? ["video"] : ["video", "prior_video", "baseline_video"]) {
-      const file = fields[name].files[0];
-      if (!file && name !== "video") data.delete(name);
-      else if (!file?.size || file.size > limit || !format.test(file.name)) {
-        status.textContent = cloud ? (file?.size > limit ? trimVideo : "Choose an MP4 or WebM video with speech.")
-          : (file?.name || "Video") + " must be a nonempty MP4, MOV, MKV or WebM file up to 150 MiB.";
+    const usingLink = inputMode === "link";
+    const linkValue = fields.video_url.value.trim();
+    if (usingLink) {
+      if (!linkValue) {
+        status.textContent = "Paste an X, Bluesky, or direct video link — or switch to Upload file.";
+        fields.video_url.focus();
         return;
+      }
+      data.delete("video");
+      data.set("video_url", linkValue);
+      if (!cloud) {
+        for (const name of ["prior_video", "baseline_video"]) {
+          const file = fields[name].files[0];
+          if (!file) data.delete(name);
+          else if (!file.size || file.size > 150 * 1024 * 1024 || !/\.(mp4|mov|mkv|webm)$/i.test(file.name)) {
+            status.textContent = file.name + " must be a nonempty MP4, MOV, MKV or WebM file up to 150 MB.";
+            return;
+          }
+        }
+      }
+    } else {
+      data.delete("video_url");
+      const limit = (cloud ? 4 : 150) * 1024 * 1024;
+      const format = cloud ? /\.(mp4|webm)$/i : /\.(mp4|mov|mkv|webm)$/i;
+      for (const name of cloud ? ["video"] : ["video", "prior_video", "baseline_video"]) {
+        const file = fields[name].files[0];
+        if (!file && name !== "video") data.delete(name);
+        else if (!file?.size || file.size > limit || !format.test(file.name)) {
+          status.textContent = cloud ? (file?.size > limit ? trimVideo : "Choose an MP4 or WebM video with speech.")
+            : (file?.name || "Video") + " must be a nonempty MP4, MOV, MKV or WebM file up to 150 MB.";
+          return;
+        }
       }
     }
     const error = receiptError(receipts.value);
@@ -1806,7 +1913,7 @@
     $("inputs").disabled = true;
     const generation = owner;
     try {
-      if (cloud) {
+      if (cloud && !usingLink) {
         status.textContent = "Preparing video…";
         const frames = await captureFrames(data.get("video")).catch(() => []);
         if (generation !== owner || !$("studio").open) return;
@@ -1821,7 +1928,9 @@
         dialogOpen("account");
         return;
       }
-      status.textContent = cloud ? "Reviewing your video and checking the records…" : "Uploading video…";
+      status.textContent = usingLink
+        ? (cloud ? "Fetching video link & reviewing against records…" : "Fetching video link…")
+        : (cloud ? "Reviewing your video and checking the records…" : "Uploading video…");
       const job = await api("/api/analyze/upload", { method: "POST", body: data });
       if (generation !== owner) return;
       if (cloud) {
@@ -1829,7 +1938,12 @@
           status.textContent = "We couldn’t open this review. Check your OpenAI usage before trying again.";
           return;
         }
-        tabVideos.set(job, URL.createObjectURL(data.get("video")));
+        if (usingLink) {
+          const remote = url(job.video_url);
+          if (remote) tabVideos.set(job, remote.href);
+        } else {
+          tabVideos.set(job, URL.createObjectURL(data.get("video")));
+        }
       }
       resetForm();
       const visible = $("studio").open;
@@ -1854,14 +1968,14 @@
           : "Reconnect your account or use an API key.");
         if ($("studio").open) dialogOpen("account");
       } else if (cloud) {
-        status.textContent = failure.status === 413 ? trimVideo
-          : failure.status === 400 || failure.status === 422 ? "Check that your MP4 or WebM has clear speech and meets the file limit."
+        status.textContent = failure.detail || (failure.status === 413 ? trimVideo
+          : failure.status === 400 || failure.status === 422 ? "Check that your clip or link is public, playable, and within the size limit."
           : failure.status === 429 ? "OpenAI’s usage limit was reached. Check your API balance or try again later."
-          : "The review didn’t finish. Check your OpenAI usage before trying again.";
+          : "The review didn’t finish. Check your OpenAI usage before trying again.");
       } else {
-        status.textContent = failure.status === 400 || failure.status === 422
-          ? "Check that each video plays, has a simple filename and meets the file limits."
-          : "The upload couldn’t be confirmed. Check My videos before trying again.";
+        status.textContent = failure.detail || (failure.status === 400 || failure.status === 422
+          ? "Check that each video or link plays and meets the size limits."
+          : "The upload couldn’t be confirmed. Check My videos before trying again.");
       }
     } finally {
       $("inputs").disabled = false;
@@ -1903,7 +2017,7 @@
   function releaseVideo(job) {
     const source = tabVideos.get(job);
     if (source) {
-      URL.revokeObjectURL(source);
+      if (source.startsWith("blob:")) URL.revokeObjectURL(source);
       tabVideos.delete(job);
     }
   }

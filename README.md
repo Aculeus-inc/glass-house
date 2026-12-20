@@ -110,9 +110,10 @@ curl -H "Content-Type: application/json" -d '{"source":"federal_register","query
 | `GET /api/clips/{clip_id}/receipt-card` or `…/receipt-card.png` | Card data or rendered image |
 | `POST /api/receipts/lookup` | Send `source`, `query` and optional `limit` (1–20 on hosted Vercel, 1–100 local, default 6). Returns `receipts` and `diagnostic`. |
 | `GET /api/auth/status`, `POST /api/auth/api-key`, `POST /api/auth/logout` | Inspect, connect or clear the session. Use Account for credentials. |
-| `POST /api/analyze/upload` | Multipart `video` with optional `question_context` and `receipts_text`. Requires a connected account. |
+| `POST /api/media/resolve` | Resolve and preview a public X (Twitter), Bluesky, or direct MP4/WebM video link without downloading it locally (rate-limited, no API key required). |
+| `POST /api/analyze/upload` | Multipart `video` file OR `video_url` link (X, Bluesky, direct MP4/WebM; plus YouTube/C-SPAN via `yt-dlp` locally) with optional `question_context` and `receipts_text`. Requires a connected account. |
 
-**Local** runs background jobs, accepts up to 150 MiB per file and supports `baseline_video` and `prior_video`. Poll `GET /api/analyze/jobs/{job_id}` for progress. **Vercel** accepts a single MP4 or WebM up to 4 MiB within the request limit, transcribes it and reviews text with up to three stills. It returns the result directly. The hosted upload path does not run the native 30fps benchmark scan. Provider usage may incur charges.
+**Local** runs background jobs, accepts files or video links up to 150 MiB and supports `baseline_video` and `prior_video`. Poll `GET /api/analyze/jobs/{job_id}` for progress. **Vercel** accepts a public video link (X, Bluesky, or direct MP4/WebM up to 20 MB) or an uploaded MP4/WebM up to 4 MiB, transcribes it and reviews text with stills. It returns the result directly. The hosted upload path does not run the native 30fps benchmark scan. Provider usage may incur charges.
 
 ### Optional environment variables
 

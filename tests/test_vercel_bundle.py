@@ -504,3 +504,65 @@ def test_provider_error_is_private(client, video, upstream, caplog):
     assert lookup.status_code == 502 and lookup.json()["detail"]
     for private in (KEY, "private error", "Traceback"):
         assert private not in response.text and private not in lookup.text and private not in caplog.text
+
+
+def test_media_resolve_and_x_link_upload(client, video, upstream, monkeypatch):
+    import veritas_receipts.video_links as vlinks
+
+    monkeypatch.setattr(vlinks, "_resolve_host_ips", lambda host: ["93.184.216.34"])
+    responses, calls = upstream
+    tweet_api = "https://api.fxtwitter.com/i/status/1845442658397049011"
+    mp4_url = "https://video.twimg.com/amplify_video/1/vid/640x360/clip.mp4"
+    thumb_url = "https://pbs.twimg.com/amplify_video_thumb/1/img/thumb.jpg"
+    still = io.BytesIO()
+    Image.new("RGB", (64, 36), "navy").save(still, "JPEG")
+    tweet_json = {
+        "code": 200,
+        "tweet": {
+            "text": "Senate exchange on data collection",
+            "author": {"name": "C-SPAN", "screen_name": "cspan"},
+            "media": {
+                "videos": [{
+                    "duration": 18.5,
+                    "thumbnail_url": thumb_url,
+                    "formats": [{"container": "mp4", "mime_type": "video/mp4", "bitrate": 832000, "url": mp4_url}],
+                }],
+            },
+        },
+    }
+    # Preview works without connecting an API key.
+    responses[tweet_api] = httpx.Response(200, json=tweet_json)
+    responses[thumb_url] = httpx.Response(200, headers={"content-type": "image/jpeg"}, content=still.getvalue())
+    preview = client.post("/api/media/resolve", json={"url": "https://x.com/cspan/status/1845442658397049011"})
+    assert preview.status_code == 200
+    body = preview.json()
+    assert body["provider"] == "x" and body["speaker"] == "C-SPAN" and body["duration_seconds"] == 18.5
+    assert body["thumbnail_data_url"].startswith("data:image/jpeg;base64,")
+
+    # Key-in-URL and cross-site requests are rejected.
+    assert client.post("/api/media/resolve", json={"url": f"https://x.com/i/status/{KEY}"}).status_code == 400
+    assert client.post("/api/media/resolve", headers={"sec-fetch-site": "cross-site"},
+                       json={"url": "https://x.com/cspan/status/1845442658397049011"}).status_code == 403
+
+    # Full analysis from an X link (zero file upload) works end-to-end.
+    calls.clear()
+    responses.clear()
+    _connect(client)
+    responses[tweet_api] = httpx.Response(200, json=tweet_json)
+    responses[mp4_url] = httpx.Response(200, headers={"content-type": "video/mp4"}, content=video)
+    responses[thumb_url] = httpx.Response(200, headers={"content-type": "image/jpeg"}, content=still.getvalue())
+    _review(responses, json.dumps({"audits": [AUDIT], "follow_up_question": QUESTION}))
+    res = client.post(UPLOAD, data={
+        "video_url": "https://x.com/cspan/status/1845442658397049011",
+        "receipts_text": "Minutes from April https://example.org/vote",
+    })
+    assert res.status_code == 200 and KEY not in res.text
+    job = res.json()
+    assert job["source_url"] == "https://x.com/cspan/status/1845442658397049011"
+    assert job["video_url"] == mp4_url
+    assert job["consumer_read"]["speaker"] == "C-SPAN"
+    assert job["consumer_read"]["receipt_card"]["verdict_stamp"] == "CONFLICTS WITH RECORD"
+    # Thumbnail from the X post was automatically forwarded to the reviewer.
+    payload = json.loads(calls[RESPONSES].content)
+    imgs = [p["image_url"] for p in payload["input"][0]["content"] if p["type"] == "input_image"]
+    assert len(imgs) == 1 and imgs[0].startswith("data:image/jpeg;base64,")

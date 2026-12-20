@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import io
 import json
 import os
 import re
@@ -35,6 +36,9 @@ from veritas_receipts.edgar import fetch_sec_receipts
 from veritas_receipts.evidence import evidence_download
 from veritas_receipts.federal_register import fetch_federal_register_receipts
 from veritas_receipts.usaspending import fetch_agency_budget_receipts, fetch_award_receipts
+from veritas_receipts.video_links import (
+    CLOUD_MAX_LINK_BYTES, VideoLinkError, download_video_link, fetch_thumbnail_data_url, resolve_video_link,
+)
 
 app = FastAPI(title="Glass House", docs_url=None, redoc_url=None, openapi_url=None)
 MAX_VIDEO = 4 * 1024 * 1024
@@ -240,6 +244,33 @@ def records(source: str, query: str, limit: int) -> list[ReceiptItem]:
     return SOURCES[source](query, limit=limit, **options)
 
 
+@app.post("/api/media/resolve")
+def resolve_media(request: Request, body: dict):
+    _enforce_lookup_rate_limit(request)
+    raw_url = body.get("url")
+    if not isinstance(raw_url, str) or not 1 <= len(raw_url.strip()) <= 2048:
+        raise HTTPException(400, "Paste a public video link to preview.")
+    if KEY.search(raw_url):
+        raise HTTPException(400, "Only enter your OpenAI key in Account.")
+    try:
+        resolved = resolve_video_link(raw_url.strip(), max_bytes=CLOUD_MAX_LINK_BYTES)
+    except VideoLinkError as exc:
+        raise HTTPException(exc.status_code, str(exc)) from None
+    thumb = fetch_thumbnail_data_url(resolved.thumbnail_url)
+    return {
+        "provider": resolved.provider,
+        "provider_label": resolved.provider_label,
+        "source_url": resolved.source_url,
+        "playable_url": resolved.media_url,
+        "filename": resolved.filename,
+        "speaker": resolved.speaker,
+        "title": resolved.title,
+        "caption_text": resolved.caption_text,
+        "duration_seconds": resolved.duration_seconds,
+        "thumbnail_data_url": thumb,
+    }
+
+
 @app.post("/api/receipts/lookup")
 def lookup(request: Request, body: dict):
     _enforce_lookup_rate_limit(request)
@@ -289,15 +320,14 @@ the strongest fair alternative reading and ask one short, neutral follow-up ques
 Do not introduce names, links or sources from outside this request."""
 
 
-def review_clip(key: str, video: UploadFile, frames: list[str], evidence: dict) -> Review:
-    """Transcribe the uploaded media, then ground the structured response in that speech."""
-    extension = Path(video.filename).suffix.lower()
+def review_clip(key: str, media_file, extension: str, frames: list[str], evidence: dict) -> Review:
+    """Transcribe the uploaded or linked media, then ground the structured response in that speech."""
     try:
         with httpx.Client(base_url="https://api.openai.com/v1/", trust_env=False,
                           headers={"Authorization": f"Bearer {key}"}, timeout=httpx.Timeout(65, connect=8)) as client:
             speech = client.post(
                 "audio/transcriptions", data={"model": "gpt-transcribe"},
-                files={"file": ("clip" + extension, video.file, "video/" + extension[1:])},
+                files={"file": ("clip" + extension, media_file, "video/" + extension[1:])},
             )
             speech.raise_for_status()
             transcript = " ".join(_strip_controls(speech.json()["text"]).split())
@@ -415,16 +445,14 @@ def valid_frame(value: str) -> bool:
 
 def analyze(form: FormData, key: str) -> dict:
     video = form.get("video")
-    if not isinstance(video, UploadFile) or not video.filename or not video.size:
-        raise HTTPException(400, "Choose a video to review.")
-    if video.size > MAX_VIDEO:
-        raise HTTPException(413, TRIM)
-    extension = Path(video.filename).suffix.lower()
-    if extension not in {".mp4", ".webm"} or not _valid_media_magic(video, extension):
-        raise HTTPException(400, "Choose an MP4 or WebM video with clear speech.")
+    raw_video_url = form.get("video_url", "")
+    video_url = raw_video_url.strip() if isinstance(raw_video_url, str) else ""
+    has_file = isinstance(video, UploadFile) and bool(video.filename) and bool(video.size)
+    if not has_file and not video_url:
+        raise HTTPException(400, "Paste a video link or choose a video file to review.")
     if "prior_video" in form or "baseline_video" in form:
         raise HTTPException(400, "Use the free local app to compare two videos.")
-    if KEY.search(video.filename) or any(KEY.search(value) for _, value in form.multi_items() if isinstance(value, str)):
+    if (has_file and KEY.search(video.filename)) or any(KEY.search(value) for _, value in form.multi_items() if isinstance(value, str)):
         raise HTTPException(400, "Only enter your OpenAI key in Account.")
     frames = form.getlist("frame")
     if len(frames) > 3 or not all(map(valid_frame, frames)):
@@ -437,6 +465,34 @@ def analyze(form: FormData, key: str) -> dict:
                for name in ("speaker_label", "domain", "question_context", "notes")}
     if any(len(value) > 4000 for value in context.values()) or len(context["speaker_label"]) > 160:
         raise HTTPException(400, "Shorten your speaker name or notes and try again.")
+    source_url = None
+    playable_url = None
+    duration_seconds = None
+    if has_file:
+        if video.size > MAX_VIDEO:
+            raise HTTPException(413, TRIM)
+        extension = Path(video.filename).suffix.lower()
+        if extension not in {".mp4", ".webm"} or not _valid_media_magic(video, extension):
+            raise HTTPException(400, "Choose an MP4 or WebM video with clear speech.")
+        media_file = video.file
+        filename = Path(video.filename).name
+    else:
+        try:
+            downloaded = download_video_link(video_url, max_bytes=CLOUD_MAX_LINK_BYTES)
+        except VideoLinkError as exc:
+            raise HTTPException(exc.status_code, str(exc)) from None
+        extension = downloaded.extension
+        media_file = io.BytesIO(downloaded.data)
+        filename = downloaded.filename
+        source_url = downloaded.resolved.source_url
+        playable_url = downloaded.media_url
+        duration_seconds = downloaded.resolved.duration_seconds
+        if not context["speaker_label"] and downloaded.resolved.speaker:
+            context["speaker_label"] = downloaded.resolved.speaker[:160]
+        if not context["notes"] and downloaded.resolved.caption_text:
+            context["notes"] = downloaded.resolved.caption_text[:4000]
+        if not frames and downloaded.thumbnail_data_url and valid_frame(downloaded.thumbnail_data_url):
+            frames = [downloaded.thumbnail_data_url]
     known = parse_user_receipts(text)
     notices = []
     seen_ids = {r.receipt_id for r in known}
@@ -482,17 +538,24 @@ def analyze(form: FormData, key: str) -> dict:
     evidence = {"context": context, "records": [
         r.model_dump(include={"receipt_id", "citation", "excerpt", "period_or_date"}) for r in known
     ]}
-    review = review_clip(key, video, frames, evidence)
+    review = review_clip(key, media_file, extension, frames, evidence)
     job_id = uuid4().hex
     clip_id = "upload_" + job_id
     read = reading(review, known, clip_id, context["speaker_label"] or "Unidentified speaker")
     png = render_receipt_card_png(ReceiptCard.model_validate(read["receipt_card"]))
-    return {
+    payload = {
         "job_id": job_id, "clip_id": clip_id, "status": "completed", "stage": "completed", "progress_pct": 100,
-        "filename": Path(video.filename).name, "question_context": context["question_context"],
+        "filename": filename, "question_context": context["question_context"],
         "diagnostic": " ".join(notices), "consumer_read": read,
         "receipt_card_png": "data:image/png;base64," + base64.b64encode(png).decode("ascii"),
     }
+    if source_url:
+        payload["source_url"] = source_url
+    if playable_url:
+        payload["video_url"] = playable_url
+    if duration_seconds:
+        payload["duration_seconds"] = duration_seconds
+    return payload
 
 
 @app.post("/api/analyze/upload")
