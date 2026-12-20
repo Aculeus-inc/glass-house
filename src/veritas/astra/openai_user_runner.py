@@ -283,4 +283,5 @@ def openai_user_runner(
                 _check(response)
                 return _read_result(response)
 
+    run.needs_local_transcript = not send_audio  # type: ignore[attr-defined]
     return run

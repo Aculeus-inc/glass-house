@@ -38,6 +38,7 @@ from veritas.contenders import c7_veritas_v5_sue as sue
 from veritas.eval.calibration import PlattConformalCalibrator
 from veritas.eval.grounding import verify_prediction_grounding
 from veritas.eval.intake import build_auto_abstain_prediction, compute_within_subject_delta_digest, evaluate_clip_intake
+from veritas.features.local_transcribe import transcribe_video_local
 from veritas.receipts import parse_user_receipts
 from veritas.receipts.edgar import fetch_sec_receipts
 from veritas.receipts.usaspending import fetch_award_receipts
@@ -172,6 +173,12 @@ def _analyze_v4(job, video, baseline, artifacts, cache, progress, runner, *,
     intake = evaluate_clip_intake(clip, [ref] if ref else [])
     progress("feature_extraction", "Checking movement and voice", 30)
     bundle, telemetry = live._telemetry(clip, cache)
+    local_segments: list[dict] = []
+    if not clip.transcript and getattr(runner, "needs_local_transcript", False):
+        progress("transcribing", "Transcribing speech locally on your computer", 35)
+        tx, local_segments = transcribe_video_local(video, cache_dir=cache)
+        if tx:
+            clip.transcript = tx
     result = dict(clip=dict(clip.model_dump(), label=None), local_telemetry=telemetry)
     if prior:
         result["prior_clip"] = dict(prior.model_dump(), label=None)
@@ -202,10 +209,18 @@ def _analyze_v4(job, video, baseline, artifacts, cache, progress, runner, *,
                 stimulus_context={"question_context": job["question_context"], "notes": job["notes"]})
     if ref:
         item.update(reference_video_file="reference.mp4", reference_duration_seconds=ref.duration_seconds)
+    if clip.transcript:
+        item["transcript"] = clip.transcript
+    if local_segments:
+        item["transcript_segments"] = local_segments
     if v5:
         item.update(receipts=clip.known_receipts, has_prior_video=bool(prior))
     if prior:
         item.update(prior_video_file="prior.mp4", prior_duration_seconds=prior.duration_seconds)
+        if getattr(runner, "needs_local_transcript", False):
+            prior_tx, _ = transcribe_video_local(prior_video, cache_dir=cache)
+            if prior_tx:
+                item["prior_transcript"] = prior_tx
 
     started = time.monotonic()
     progress("astra_stage1_video", "Examining video and audio", 55)
@@ -275,6 +290,18 @@ def _analyze_v4(job, video, baseline, artifacts, cache, progress, runner, *,
     pred.defense_brief = review.defense_brief or pred.defense_brief
     pred.strongest_benign_explanation = review.strongest_benign_explanation or examiner.strongest_benign_explanation
     pred.follow_up_questions = [q.model_dump() for q in review.follow_up_questions]
+    if not pred.qa_turns and local_segments:
+        pred.qa_turns = [
+            {
+                "turn_index": idx,
+                "start_s": s["start_s"],
+                "end_s": max(s["start_s"], s["end_s"]),
+                "speaker_role": "respondent",
+                "turn_type": "other",
+                "text_summary": s["text"],
+            }
+            for idx, s in enumerate(local_segments)
+        ]
     # No v4 calibration cohort yet. Use the identity transform, never a v2 fit.
     calibration = PlattConformalCalibrator(alpha=0.20, abstain_margin=0.08)
     pred.calibrated_prob, pred.ci_low, pred.ci_high, pred.decision = calibration.predict_with_conformal(

@@ -2188,6 +2188,7 @@
 
   const stages = {
     queued: "Queued", preparing_video: "Preparing video", intake_check: "Checking duration",
+    transcribing: "Transcribing speech",
     astra_stage1_video: "Examining video and audio", grounding: "Checking each moment",
     astra_stage2_judge: "Considering other explanations",
     feature_extraction: "Checking movement and voice", records: "Checking records",

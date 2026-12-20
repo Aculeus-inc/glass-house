@@ -543,6 +543,30 @@ def test_local_oauth_models_auto_fallback_reconsent_and_plan_errors(tmp_path, pr
     assert unavail.value.error_code == "plan_usage_unavailable"
 
 
+def test_chatgpt_oauth_injects_local_transcript_into_stage1(tmp_path, provider, monkeypatch):
+    from veritas.workbench import jobs as jobs_mod
+
+    monkeypatch.setattr(
+        jobs_mod,
+        "transcribe_video_local",
+        lambda path, cache_dir=None: (
+            "We never collected that data.",
+            [{"start_s": 0.2, "end_s": 1.8, "text": "We never collected that data."}],
+        ),
+    )
+    with TestClient(_app(tmp_path, provider), base_url=LOCAL) as client:
+        assert _callback(client, _start(client, provider)).status_code == 303
+        submitted = client.post(UPLOAD, files={"video": ("speech.mp4", _video())}, data={"analysis_mode": "force_full"})
+        assert submitted.status_code == 202
+        job = _wait(client, submitted.json())
+        assert job["status"] == "completed"
+        first_prompt = provider.calls[0]["input"][0]["content"][0]["text"]
+        assert "We never collected that data." in first_prompt
+        detail = client.get("/api/clips/" + job["clip_id"]).json()
+        assert detail["clip"]["transcript"] == "We never collected that data."
+        assert detail["prediction"]["qa_turns"][0]["text_summary"] == "We never collected that data."
+
+
 def test_published_predictions_have_plain_reads():
     count = 0
     for path in (REPORTS_DIR / "predictions").glob("*.json"):

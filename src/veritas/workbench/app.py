@@ -98,6 +98,7 @@ def _account_runner(bearer, *, api_key, model, transport, has_prior):
         media.prior = path if path.is_file() else None
         return run(stage, prompt, schema)
 
+    with_prior.needs_local_transcript = getattr(run, "needs_local_transcript", False)  # type: ignore[attr-defined]
     return with_prior
 
 
