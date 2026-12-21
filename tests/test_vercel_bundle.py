@@ -909,3 +909,40 @@ def test_hosted_chatgpt_oauth_full_lifecycle_and_security(bundle, video, monkeyp
         assert out.status_code == 200 and out.json()["mode"] == "none" and state_box["revoked"] is True
         for secret in ("oauth-access-token-1", "oauth-access-token-2", "oauth-refresh-token-1", "oauth-refresh-token-2", "hosted-secret-999"):
             assert secret not in res.text and secret not in out.text and secret not in caplog.text
+
+
+def test_hosted_streamable_http_mcp_endpoint(client):
+    # CORS preflight and GET 405 per MCP Streamable HTTP stateless spec.
+    opt = client.options("/api/mcp")
+    assert opt.status_code == 204 and opt.headers["access-control-allow-origin"] == "*"
+    assert client.get("/api/mcp").status_code == 405
+
+    # External MCP client origin (e.g. Claude / ChatGPT Connector) succeeds with zero API key or cookie.
+    hdrs = {"Origin": "https://claude.ai", "Sec-Fetch-Site": "cross-site"}
+    init = client.post("/api/mcp", headers=hdrs, json={
+        "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-03-26"},
+    })
+    assert init.status_code == 200 and init.json()["result"]["serverInfo"]["name"] == "glass-house"
+    notif = client.post("/api/mcp", headers=hdrs, json={"jsonrpc": "2.0", "method": "notifications/initialized"})
+    assert notif.status_code == 202
+
+    listed = client.post("/api/mcp", headers=hdrs, json={"jsonrpc": "2.0", "id": 2, "method": "tools/list"}).json()
+    tool_names = {t["name"] for t in listed["result"]["tools"]}
+    assert {"search_public_records", "resolve_video_link", "verify_and_score_claims", "list_historical_cases", "get_case_evidence"} == tool_names
+
+    cases = client.post("/api/mcp", headers=hdrs, json={
+        "jsonrpc": "2.0", "id": 3, "method": "tools/call",
+        "params": {"name": "list_historical_cases", "arguments": {}},
+    }).json()
+    assert cases["result"]["structuredContent"]["count"] == len(HISTORY)
+
+    buffett = client.post("/api/mcp", headers=hdrs, json={
+        "jsonrpc": "2.0", "id": 4, "method": "tools/call",
+        "params": {"name": "get_case_evidence", "arguments": {"slug": "warren-buffett", "include_receipt_card_png": True}},
+    }).json()
+    assert buffett["result"]["isError"] is False
+    assert any(b.get("type") == "image" and b.get("mimeType") == "image/png" for b in buffett["result"]["content"])
+
+    # Oversized body rejected cleanly.
+    big = client.post("/api/mcp", headers=hdrs, content=("x" * (260 * 1024)))
+    assert big.status_code == 413

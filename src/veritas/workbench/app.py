@@ -37,6 +37,7 @@ from veritas.receipts.congress import fetch_congress_receipts, fetch_fec_receipt
 from veritas.receipts.edgar import fetch_sec_receipts
 from veritas.receipts.evidence import evidence_download
 from veritas.receipts.federal_register import fetch_federal_register_receipts
+from veritas.receipts.mcp_server import GlassHouseMCPServer
 from veritas.receipts.usaspending import fetch_agency_budget_receipts, fetch_award_receipts
 from veritas.receipts.video_links import (
     LOCAL_MAX_LINK_BYTES, VideoLinkError, download_video_link, fetch_thumbnail_data_url, resolve_video_link,
@@ -138,7 +139,7 @@ def create_app(
 
     @app.middleware("http")
     async def browser(request: Request, call_next):
-        if request.method in {"POST", "DELETE"}:
+        if request.url.path != "/api/mcp" and request.method in {"POST", "DELETE"}:
             origin = request.headers.get("origin")
             if ((origin and origin != str(request.base_url).rstrip("/"))
                     or request.headers.get("sec-fetch-site") == "cross-site"):
@@ -830,6 +831,52 @@ def create_app(
         if not resolved.is_file() or resolved.suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp"):
             raise HTTPException(status_code=404, detail="Artifact image not found")
         return FileResponse(str(resolved))
+
+    def _local_mcp() -> GlassHouseMCPServer:
+        from veritas.mcp_cli import local_transcribe_and_scan
+
+        def _fetch_rec(source: str, query: str, limit: int):
+            res = RECORD_SOURCES[source](query, limit=limit, transport=receipts_transport)
+            return res[0] if isinstance(res, tuple) else res
+
+        return GlassHouseMCPServer(
+            local_mode=True,
+            samples_loader=_curated_samples,
+            leaderboard_loader=get_leaderboard,
+            record_fetcher=_fetch_rec,
+            local_video_scanner=local_transcribe_and_scan,
+            transport=receipts_transport,
+        )
+
+    @app.get("/api/mcp")
+    def local_mcp_get(request: Request):
+        if not _loopback(request):
+            raise HTTPException(403, "Local MCP is available on loopback only.")
+        return Response(status_code=405, headers={"Allow": "POST"})
+
+    @app.post("/api/mcp")
+    async def local_mcp_post(request: Request):
+        if not _loopback(request):
+            raise HTTPException(403, "Local MCP is available on loopback only.")
+        raw = await request.body()
+        if len(raw) > 256 * 1024:
+            return JSONResponse(
+                {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Request body too large."}},
+                status_code=413,
+            )
+        try:
+            payload = json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            return JSONResponse(
+                {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Invalid JSON payload."}},
+                status_code=400,
+            )
+        server = _local_mcp()
+        if isinstance(payload, list):
+            replies = await run_in_threadpool(lambda: [r for item in payload if (r := server.handle_message(item)) is not None])
+            return Response(status_code=202) if not replies else JSONResponse(replies)
+        reply = await run_in_threadpool(server.handle_message, payload)
+        return Response(status_code=202) if reply is None else JSONResponse(reply)
 
     return app
 

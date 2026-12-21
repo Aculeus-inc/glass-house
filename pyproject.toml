@@ -29,6 +29,7 @@ dependencies = [
 
 [project.scripts]
 glass-house = "veritas.workbench.cli:main"
+glass-house-mcp = "veritas.mcp_cli:main"
 
 [build-system]
 requires = ["hatchling"]

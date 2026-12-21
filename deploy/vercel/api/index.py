@@ -40,6 +40,7 @@ from veritas_receipts.hosted_oauth import (
     ACCESS_COOKIE, MANAGE_USAGE_URL, PENDING_COOKIE, REFRESH_COOKIE, RESOURCE,
     HostedOAuthError, HostedOAuthSession, HostedOpenAIOAuth,
 )
+from veritas_receipts.mcp_server import GlassHouseMCPServer
 from veritas_receipts.usaspending import fetch_agency_budget_receipts, fetch_award_receipts
 from veritas_receipts.video_links import (
     CLOUD_MAX_LINK_BYTES, VideoLinkError, download_video_link, fetch_thumbnail_data_url, resolve_video_link,
@@ -119,7 +120,9 @@ def _enforce_lookup_rate_limit(request: Request) -> None:
 @app.middleware("http")
 async def privacy(request: Request, call_next):
     origin = request.headers.get("origin")
-    if request.method == "POST" and (
+    # /api/mcp is stateless, cookie-less, read-only public-record tooling for external MCP clients.
+    is_mcp = request.url.path == "/api/mcp"
+    if not is_mcp and request.method == "POST" and (
         (origin and origin != str(request.base_url).rstrip("/"))
         or request.headers.get("sec-fetch-site") == "cross-site"
     ):
@@ -1480,3 +1483,70 @@ def jobs(request: Request) -> list:
     # Completed private reviews live in the submitting tab only.
     require_auth(request)
     return []
+
+
+_MCP_CORS_HEADERS = {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+    "Access-Control-Max-Age": "86400",
+}
+_MCP_MAX_BODY_BYTES = 256 * 1024
+
+
+def _hosted_mcp() -> GlassHouseMCPServer:
+    return GlassHouseMCPServer(
+        local_mode=False,
+        samples_loader=lambda: catalogue("samples"),
+        leaderboard_loader=lambda: catalogue("leaderboard"),
+        record_fetcher=records,
+    )
+
+
+@app.options("/api/mcp")
+def mcp_options():
+    return Response(status_code=204, headers=_MCP_CORS_HEADERS)
+
+
+@app.get("/api/mcp")
+def mcp_get():
+    return Response(
+        status_code=405,
+        headers={**_MCP_CORS_HEADERS, "Allow": "POST, OPTIONS"},
+    )
+
+
+@app.post("/api/mcp")
+async def mcp_post(request: Request):
+    _enforce_lookup_rate_limit(request)
+    raw = await request.body()
+    if len(raw) > _MCP_MAX_BODY_BYTES:
+        return JSONResponse(
+            {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Request body too large."}},
+            status_code=413,
+            headers=_MCP_CORS_HEADERS,
+        )
+    try:
+        payload = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError):
+        return JSONResponse(
+            {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Invalid JSON payload."}},
+            status_code=400,
+            headers=_MCP_CORS_HEADERS,
+        )
+    server = _hosted_mcp()
+    if isinstance(payload, list):
+        if not payload or len(payload) > 10:
+            return JSONResponse(
+                {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Invalid JSON-RPC batch."}},
+                status_code=400,
+                headers=_MCP_CORS_HEADERS,
+            )
+        replies = await run_in_threadpool(lambda: [r for item in payload if (r := server.handle_message(item)) is not None])
+        if not replies:
+            return Response(status_code=202, headers=_MCP_CORS_HEADERS)
+        return JSONResponse(replies, status_code=200, headers=_MCP_CORS_HEADERS)
+    reply = await run_in_threadpool(server.handle_message, payload)
+    if reply is None:
+        return Response(status_code=202, headers=_MCP_CORS_HEADERS)
+    return JSONResponse(reply, status_code=200, headers=_MCP_CORS_HEADERS)

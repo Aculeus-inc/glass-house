@@ -83,6 +83,45 @@ uv run glass-house --account
 
 This starts Glass House locally at `http://127.0.0.1:8123/` and opens the Account menu so you can click **Continue with ChatGPT** and analyze videos using your ChatGPT Plus or Pro plan (no API key required). You can also run the full test suite (`uv run pytest`) or open the [research benchmark](http://127.0.0.1:8123/research). The repository includes manifests, predictions and reports. Source videos, frame artifacts and model weights are separate. For native face checks, place the [MediaPipe face landmarker](https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task) at `models/face_landmarker.task`. Only supply media you have permission to use.
 
+### Headless MCP (zero API key)
+
+Use Glass House directly inside **Claude, ChatGPT Connectors, Codex, Cursor, or Antigravity** without wiring an API key or worrying about billing — your host assistant supplies the reasoning on the plan you already pay for, while Glass House provides deterministic `.gov` record search, SSRF-safe video link resolution, citation-locked 4-channel scoring, steel-man counter-readings, and 1200×675 Receipt Card PNGs.
+
+**Option 1 — Zero-install remote Streamable HTTP MCP:**
+
+```json
+{
+  "mcpServers": {
+    "glass-house": {
+      "url": "https://glass-house.app/api/mcp"
+    }
+  }
+}
+```
+
+**Option 2 — Full local `stdio` MCP (adds `yt-dlp`, offline `faster-whisper` transcription, and 30fps MediaPipe face + 100Hz voice scanning):**
+
+```json
+{
+  "mcpServers": {
+    "glass-house": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/Aculeus-inc/glass-house", "glass-house-mcp"]
+    }
+  }
+}
+```
+
+Or from a local checkout: `uv run glass-house-mcp`.
+
+| MCP Tool | Hosted (`https://glass-house.app/api/mcp`) | Local (`glass-house-mcp`) |
+| --- | --- | --- |
+| `search_public_records` | SEC EDGAR (8-K/XBRL FCF), USAspending, Federal Register | + Congress.gov & OpenFEC |
+| `resolve_video_link` | X, Bluesky, YouTube, direct MP4/WebM metadata | Same |
+| `transcribe_and_scan_video` | — | Local file or URL (`yt-dlp`) → offline Whisper + 30fps face + 100Hz voice |
+| `verify_and_score_claims` | Deterministic citation lock, steel-man invariant, 4-channel score & PNG card | Same |
+| `list_historical_cases` / `get_case_evidence` | All 6 historical cases + Buffett control | Same |
+
 ### Build the Vercel bundle
 
 ```sh
