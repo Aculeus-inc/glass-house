@@ -6,6 +6,7 @@ Shared verbatim between the local workbench and the Vercel serverless bundle (ze
 from __future__ import annotations
 
 import base64
+import html as _html
 import io
 import ipaddress
 import json
@@ -19,6 +20,7 @@ from pathlib import Path
 from typing import Any
 from unicodedata import category
 from urllib.parse import quote, urljoin, urlsplit
+from xml.etree import ElementTree as _ET
 
 import httpx
 from PIL import Image
@@ -79,6 +81,8 @@ class ResolvedVideoLink:
     caption_text: str
     duration_seconds: float | None
     thumbnail_url: str | None
+    transcript: str = ""
+    transcript_segments: tuple[dict[str, Any], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -435,6 +439,107 @@ def _extract_youtube_id(parsed) -> str | None:
     return None
 
 
+def fetch_youtube_transcript(
+    video_id: str,
+    *,
+    transport: httpx.BaseTransport | None = None,
+) -> tuple[str, list[dict[str, Any]], float | None]:
+    """Fetch keyless public English timed captions via YouTube's Innertube Android player client.
+
+    Returns (full_transcript, segments, duration_seconds). Fails closed cleanly to ("", [], None).
+    """
+    if not _YT_ID_RE.fullmatch(video_id):
+        return "", [], None
+    try:
+        with httpx.Client(
+            transport=transport,
+            trust_env=False,
+            timeout=httpx.Timeout(10.0, connect=5.0),
+            headers={"User-Agent": "com.google.android.youtube/20.10.38 (Linux; U; Android 14)"},
+        ) as client:
+            player = client.post(
+                "https://www.youtube.com/youtubei/v1/player?prettyPrint=false",
+                json={
+                    "videoId": video_id,
+                    "context": {
+                        "client": {
+                            "clientName": "ANDROID",
+                            "clientVersion": "20.10.38",
+                            "hl": "en",
+                            "gl": "US",
+                        }
+                    },
+                },
+            )
+            if player.status_code != 200:
+                return "", [], None
+            pdata = player.json()
+            if not isinstance(pdata, dict):
+                return "", [], None
+            vd = pdata.get("videoDetails") or {}
+            raw_len = vd.get("lengthSeconds")
+            duration = float(raw_len) if isinstance(raw_len, (int, float, str)) and str(raw_len).isdigit() else None
+            tracks = (
+                (pdata.get("captions") or {})
+                .get("playerCaptionsTracklistRenderer", {})
+                .get("captionTracks")
+                or []
+            )
+            if not isinstance(tracks, list) or not tracks:
+                return "", [], duration
+            # Prefer manual English captions, then auto-generated English, then first track.
+            chosen = (
+                next((t for t in tracks if str(t.get("languageCode", "")).lower().startswith("en") and t.get("kind") != "asr"), None)
+                or next((t for t in tracks if str(t.get("languageCode", "")).lower().startswith("en")), None)
+                or tracks[0]
+            )
+            base_url = chosen.get("baseUrl") if isinstance(chosen, dict) else None
+            if not isinstance(base_url, str) or not base_url.startswith("https://www.youtube.com/"):
+                return "", [], duration
+            cap_url = validate_public_https_url(base_url + ("&fmt=srv3" if "fmt=" not in base_url else ""))
+            cap_resp = client.get(cap_url)
+            if cap_resp.status_code != 200 or not cap_resp.text.strip():
+                return "", [], duration
+            root = _ET.fromstring(cap_resp.text)
+            segments: list[dict[str, Any]] = []
+            for p_el in root.iter("p"):
+                raw_t = p_el.attrib.get("t")
+                raw_d = p_el.attrib.get("d", "2000")
+                if raw_t is None:
+                    continue
+                try:
+                    start_s = round(max(0.0, int(raw_t) / 1000.0), 2)
+                    dur_s = max(0.2, int(raw_d) / 1000.0)
+                except ValueError:
+                    continue
+                pieces = [s.text for s in p_el.iter("s") if s.text] if list(p_el) else ([p_el.text] if p_el.text else [])
+                text = " ".join(_html.unescape("".join(pieces)).split()).strip()
+                if text:
+                    segments.append({"start_s": start_s, "end_s": round(start_s + dur_s, 2), "text": text})
+                    if len(segments) >= 240:
+                        break
+            if not segments:
+                for t_el in root.iter("text"):
+                    raw_s = t_el.attrib.get("start")
+                    raw_d = t_el.attrib.get("dur", "2.0")
+                    if raw_s is None:
+                        continue
+                    try:
+                        start_s = round(max(0.0, float(raw_s)), 2)
+                        dur_s = max(0.2, float(raw_d))
+                    except ValueError:
+                        continue
+                    text = " ".join(_html.unescape(t_el.text or "").split()).strip()
+                    if text:
+                        segments.append({"start_s": start_s, "end_s": round(start_s + dur_s, 2), "text": text})
+                        if len(segments) >= 240:
+                            break
+            transcript = " ".join(s["text"] for s in segments).strip()
+            return transcript[:32000], segments, duration
+    except Exception:
+        return "", [], None
+
+
 def _resolve_youtube(
     video_id: str,
     *,
@@ -454,6 +559,7 @@ def _resolve_youtube(
             thumb_url = validate_public_https_url(thumb)
     except VideoLinkError:
         pass
+    transcript, segments, duration = fetch_youtube_transcript(video_id, transport=transport)
     return ResolvedVideoLink(
         provider="youtube",
         provider_label="YouTube",
@@ -465,8 +571,10 @@ def _resolve_youtube(
         speaker=speaker,
         title=title,
         caption_text=title,
-        duration_seconds=None,
+        duration_seconds=duration,
         thumbnail_url=thumb_url,
+        transcript=transcript,
+        transcript_segments=tuple(segments),
     )
 
 

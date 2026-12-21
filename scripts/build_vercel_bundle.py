@@ -37,6 +37,7 @@ def _json(data: object) -> str:
 
 
 def _write(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8", newline="\n")
 
 
@@ -340,13 +341,25 @@ def build_vercel_bundle(
         package = stage / "api/veritas_receipts"
         package.mkdir()
         for name in ("__init__", "models", "parser", "edgar", "federal_register", "usaspending",
-                     "congress", "sue_engine", "evidence", "video_links", "hosted_oauth", "mcp_server"):
+                     "treasury", "congress", "sue_engine", "evidence", "video_links", "hosted_oauth", "mcp_server"):
             shutil.copyfile(ROOT / f"src/veritas/receipts/{name}.py", package / f"{name}.py")
         for name in ("microexpression_scan", "wording_scan"):
             shutil.copyfile(ROOT / f"src/veritas/features/{name}.py", package / f"{name}.py")
         samples = _showcase(stage / "public", data, source, require_media)
         _public_site(stage / "public", samples)
         _research(stage / "public")
+        server_card = json.dumps({
+            "serverInfo": {"name": "glass-house", "version": "1.0.0"},
+            "description": "Zero-API-key open-source MCP server for checking statements on video against official U.S. government records (SEC EDGAR, USAspending, Federal Register, U.S. Treasury Fiscal Data) and rendering SHA-256 Receipt Cards.",
+            "transport": {"type": "streamable-http", "url": f"{ORIGIN}/api/mcp"},
+            "stdio": {"command": "uvx", "args": ["--from", "git+https://github.com/Aculeus-inc/glass-house", "glass-house-mcp"]},
+            "authentication": {"type": "none"},
+            "homepage": ORIGIN,
+            "repository": "https://github.com/Aculeus-inc/glass-house",
+            "license": "MIT",
+        }, indent=2)
+        _write(stage / "public/.well-known/mcp/server-card.json", server_card)
+        _write(stage / "public/mcp.json", server_card)
         for name in TEMPLATES:
             if output != TEMPLATE:
                 shutil.copyfile(TEMPLATE / name, stage / name)

@@ -31,6 +31,7 @@ from .sue_engine import (
     render_receipt_card_png,
     verify_receipt_citations,
 )
+from .treasury import fetch_treasury_fiscal_receipts
 from .usaspending import fetch_agency_budget_receipts, fetch_award_receipts
 from .video_links import CLOUD_MAX_LINK_BYTES, VideoLinkError, resolve_video_link
 
@@ -69,6 +70,7 @@ def _tool_result(
     *,
     is_error: bool = False,
     png_bytes: bytes | None = None,
+    images: list[tuple[bytes, str]] | None = None,
 ) -> dict[str, Any]:
     content: list[dict[str, Any]] = [
         {"type": "text", "text": json.dumps(payload, ensure_ascii=False, indent=2)}
@@ -79,7 +81,35 @@ def _tool_result(
             "data": base64.b64encode(png_bytes).decode("ascii"),
             "mimeType": "image/png",
         })
+    for img_bytes, mime in images or ():
+        content.append({
+            "type": "image",
+            "data": base64.b64encode(img_bytes).decode("ascii"),
+            "mimeType": mime,
+        })
     return {"content": content, "structuredContent": payload, "isError": is_error}
+
+
+def build_share_card_url(card_dump: dict[str, Any], *, site: str = "https://glass-house.app") -> str:
+    """Encode a compact, stateless, self-contained interactive Receipt Card link (zero DB)."""
+    dc = card_dump.get("deception_confidence") or {}
+    compact = {
+        "s": str(card_dump.get("speaker") or "")[:120],
+        "e": str(card_dump.get("event_title") or "")[:140],
+        "q": str(card_dump.get("quote_on_tape") or "")[:360],
+        "t": str(card_dump.get("quote_timestamp_label") or "")[:32],
+        "v": str(card_dump.get("verdict_stamp") or "")[:40],
+        "c": str(card_dump.get("primary_citation") or "")[:220],
+        "u": str(card_dump.get("primary_url") or "")[:400],
+        "b": str(card_dump.get("benign_counter_read") or "")[:360],
+        "f": str(card_dump.get("sharpest_follow_up") or "")[:260],
+        "h": str(card_dump.get("repro_hash") or "")[:64],
+        "p": dc.get("score_pct"),
+        "k": str(dc.get("band") or "")[:24],
+    }
+    raw = json.dumps(compact, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    encoded = base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
+    return f"{site.rstrip('/')}/#card={encoded}"
 
 
 class GlassHouseMCPServer:
@@ -93,6 +123,7 @@ class GlassHouseMCPServer:
         leaderboard_loader: Callable[[], dict[str, Any]] | None = None,
         record_fetcher: Callable[[str, str, int], list[ReceiptItem]] | None = None,
         local_video_scanner: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
+        png_saver: Callable[[str, str, bytes], str] | None = None,
         transport: httpx.BaseTransport | None = None,
     ):
         self.local_mode = local_mode
@@ -100,10 +131,11 @@ class GlassHouseMCPServer:
         self._leaderboard_loader = leaderboard_loader
         self._record_fetcher = record_fetcher
         self._local_video_scanner = local_video_scanner
+        self._png_saver = png_saver
         self._transport = transport
 
     def _allowed_sources(self) -> list[str]:
-        base = ["sec_edgar", "usaspending_awards", "usaspending_agency", "federal_register"]
+        base = ["sec_edgar", "usaspending_awards", "usaspending_agency", "federal_register", "treasury_fiscal"]
         if self.local_mode:
             base.extend(["congress", "fec"])
         return base
@@ -119,6 +151,8 @@ class GlassHouseMCPServer:
             return fetch_agency_budget_receipts(query, limit=limit, transport=self._transport)
         if source == "federal_register":
             return fetch_federal_register_receipts(query, limit=limit, transport=self._transport)
+        if source == "treasury_fiscal":
+            return fetch_treasury_fiscal_receipts(query, limit=limit, transport=self._transport)
         raise ValueError(f"Unsupported public record source: {source}")
 
     def tools(self) -> list[dict[str, Any]]:
@@ -129,7 +163,8 @@ class GlassHouseMCPServer:
                 "description": (
                     "Search official U.S. government public-record databases without an API key: "
                     "SEC EDGAR (10-K/10-Q/8-K Exhibit 99.1 earnings releases & XBRL free cash flow), "
-                    "USAspending federal contracts/awards or agency budgets, and the Federal Register."
+                    "USAspending federal contracts/awards or agency budgets, Federal Register rules, "
+                    "and U.S. Treasury Fiscal Data (daily national debt, Monthly Treasury Statement receipts/outlays/deficit, interest rates)."
                 ),
                 "inputSchema": {
                     "type": "object",
@@ -162,7 +197,8 @@ class GlassHouseMCPServer:
                 "name": "resolve_video_link",
                 "description": (
                     "Resolve a public X (Twitter), Bluesky, YouTube, or direct MP4/WebM video link "
-                    "into SSRF-verified metadata: speaker, title, post caption, duration, and playable media URL."
+                    "into SSRF-verified metadata: speaker, title, post caption, duration, playable URL, "
+                    "and keyless timestamped English captions/transcript for public YouTube videos."
                 ),
                 "inputSchema": {
                     "type": "object",
@@ -313,10 +349,11 @@ class GlassHouseMCPServer:
                 {
                     "name": "transcribe_and_scan_video",
                     "description": (
-                        "Local-only tool: download or open a video (local MP4/MOV/WebM path OR public "
-                        "X, Bluesky, YouTube, C-SPAN, or direct MP4 link), run offline faster-whisper "
-                        "verbatim timestamped transcription + 30fps MediaPipe facial tell scan + 100Hz "
-                        "vocal prosody scan. Zero API keys or cloud LLM costs."
+                        "Local-only multimodal tool: download or open a video (local MP4/MOV/WebM path OR public "
+                        "X, Bluesky, YouTube, C-SPAN, or direct MP4 link), run offline faster-whisper verbatim "
+                        "timestamped transcription + auto Q&A stimulus window detection + 30fps MediaPipe facial "
+                        "tells + 100Hz vocal prosody + timestamped JPEG keyframes so vision models can see the video. "
+                        "Zero API keys or cloud LLM costs."
                     ),
                     "inputSchema": {
                         "type": "object",
@@ -337,6 +374,11 @@ class GlassHouseMCPServer:
                                 "maxLength": 4000,
                                 "default": "",
                                 "description": "Optional question asked on camera to anchor wording & timing checks.",
+                            },
+                            "include_keyframes": {
+                                "type": "boolean",
+                                "default": True,
+                                "description": "When true, attaches up to 4 timestamped JPEG video frames as MCP image blocks.",
                             },
                         },
                     },
@@ -492,7 +534,7 @@ class GlassHouseMCPServer:
                 )
             except VideoLinkError as exc:
                 return _tool_result({"error": str(exc)}, is_error=True)
-            return _tool_result({
+            out = {
                 "provider": resolved.provider,
                 "provider_label": resolved.provider_label,
                 "source_url": resolved.source_url,
@@ -503,7 +545,11 @@ class GlassHouseMCPServer:
                 "caption_text": resolved.caption_text,
                 "duration_seconds": resolved.duration_seconds,
                 "thumbnail_url": resolved.thumbnail_url,
-            })
+            }
+            if resolved.transcript:
+                out["transcript"] = resolved.transcript
+                out["transcript_segments"] = list(resolved.transcript_segments)
+            return _tool_result(out)
 
         if name == "transcribe_and_scan_video":
             if not self.local_mode or self._local_video_scanner is None:
@@ -515,7 +561,9 @@ class GlassHouseMCPServer:
                 scan = self._local_video_scanner(args)
             except Exception as exc:
                 return _tool_result({"error": str(exc)}, is_error=True)
-            return _tool_result(scan)
+            raw_frames = scan.pop("_keyframes_jpeg", None) if isinstance(scan, dict) else None
+            images = [(fb, "image/jpeg") for fb in raw_frames] if isinstance(raw_frames, list) else None
+            return _tool_result(scan, images=images)
 
         if name == "verify_and_score_claims":
             return self._verify_and_score(args)
@@ -631,10 +679,18 @@ class GlassHouseMCPServer:
             timestamps_available=has_timestamps,
         )
         png_bytes = render_receipt_card_png(card) if bool(args.get("include_receipt_card_png")) else None
+        card_dump = card.model_dump(mode="json")
+        saved_path = None
+        if png_bytes and self._png_saver is not None:
+            try:
+                saved_path = self._png_saver(speaker, str(card.repro_hash), png_bytes)
+            except Exception:
+                saved_path = None
         payload = {
             "speaker": speaker,
             "event_title": event_title,
-            "receipt_card": card.model_dump(mode="json"),
+            "receipt_card": card_dump,
+            "share_card_url": build_share_card_url(card_dump),
             "deception_confidence": card.deception_confidence,
             "tells_scan": card.deception_confidence["tells_summary"]["items"],
             "receipt_audits": [
@@ -655,6 +711,8 @@ class GlassHouseMCPServer:
             "known_receipts": [r.model_dump(mode="json", exclude={"metadata", "timestamp_s"}) for r in known],
             "follow_up_question": card.sharpest_follow_up,
         }
+        if saved_path:
+            payload["saved_png_path"] = saved_path
         return _tool_result(payload, png_bytes=png_bytes)
 
     def handle_message(self, message: Any) -> dict[str, Any] | None:

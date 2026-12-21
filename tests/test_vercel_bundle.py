@@ -208,6 +208,9 @@ def test_site_and_research_assets(bundle):
     assert meta["og:type"] == "website" and meta["og:url"] == SITE + "/"
     assert meta["og:image"] == SITE + "/og-card.png" and meta["twitter:card"] == "summary_large_image"
     assert _json(public / "site.webmanifest")["name"] == "Glass House"
+    server_card = _json(public / ".well-known/mcp/server-card.json")
+    assert server_card["transport"]["url"] == SITE + "/api/mcp"
+    assert _json(public / "mcp.json") == server_card
     assert SITE + "/sitemap.xml" in (public / "robots.txt").read_text(encoding="utf-8")
     urls = {loc.text for loc in ElementTree.parse(public / "sitemap.xml").iterfind(".//{*}loc")}
     assert {SITE + "/", SITE + "/research", SITE + "/case/warren-buffett", SITE + "/case/elizabeth-holmes"} <= urls
@@ -615,6 +618,7 @@ def test_gemini_byok_youtube_and_auto_gov_records(client, records, monkeypatch):
     yt_url = "https://www.youtube.com/watch?v=9hE5-98ZeCg"
     oembed = "https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D9hE5-98ZeCg&format=json"
     responses[oembed] = httpx.Response(200, json={"title": "ABC Corp Hearing", "author_name": "C-SPAN"})
+    responses["https://www.youtube.com/youtubei/v1/player?prettyPrint=false"] = httpx.Response(200, json={})
 
     # Gemini Interactions API is called twice: pass 1 (transcribe + auto-queries), pass 2 (audit).
     gemini_endpoint = "https://generativelanguage.googleapis.com/v1beta/interactions"

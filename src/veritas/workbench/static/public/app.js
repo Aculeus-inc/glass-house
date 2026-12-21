@@ -322,6 +322,7 @@
     opener.onclick = () => {
       $("navigation").close();
       $("about").close();
+      $("shared-card")?.close();
       dialogOpen(opener.dataset.open);
     };
   }
@@ -1641,6 +1642,7 @@
   const queryLabels = {
     sec_edgar: "Company, ticker or CIK", usaspending_awards: "Award keyword",
     federal_register: "Agency, rule or topic",
+    treasury_fiscal: "Topic or year (e.g. national debt, deficit 2026)",
     usaspending_agency: "Agency code (3 or 4 digits)", congress: "Bill title or number", fec: "Committee name"
   };
   const receipts = fields.receipts_text;
@@ -1852,8 +1854,9 @@
         : (info.requires_gemini && cloudMode() && auth?.mode === "chatgpt_oauth"
           ? "Paste the video’s transcript or captions below to analyze this YouTube link on your ChatGPT plan."
           : "");
-      if ($("transcript-text") && !$("transcript-text").value.trim() && info.caption_text && info.provider !== "youtube") {
-        $("transcript-text").value = info.caption_text;
+      if ($("transcript-text") && !$("transcript-text").value.trim()) {
+        if (info.transcript_text) $("transcript-text").value = info.transcript_text;
+        else if (info.caption_text && info.provider !== "youtube") $("transcript-text").value = info.caption_text;
       }
       $("link-provider").textContent = info.provider_label || "Video";
       $("link-duration").textContent = info.duration_seconds ? time(info.duration_seconds) : "";
@@ -2313,6 +2316,26 @@
     else if (location.hash === "#account") dialogOpen("account");
   }
 
+  const mcpCommands = {
+    url: "https://glass-house.app/api/mcp",
+    claude: "claude mcp add --transport http glass-house https://glass-house.app/api/mcp",
+    codex: "codex mcp add glass-house --url https://glass-house.app/api/mcp",
+    local: "uvx --from git+https://github.com/Aculeus-inc/glass-house glass-house-mcp",
+  };
+  for (const picker of all("[data-mcp-picker]")) {
+    const code = picker.querySelector("[data-mcp-code]");
+    const copyBtn = picker.querySelector("[data-copy]");
+    const tabs = [...picker.querySelectorAll("[data-client]")];
+    for (const tab of tabs) {
+      tab.addEventListener("click", () => {
+        const val = mcpCommands[tab.dataset.client] || mcpCommands.url;
+        for (const t of tabs) t.setAttribute("aria-selected", String(t === tab));
+        if (code) code.textContent = val;
+        if (copyBtn) copyBtn.dataset.copy = val;
+      });
+    }
+  }
+
   for (const btn of all("[data-copy]")) {
     btn.addEventListener("click", async () => {
       const value = btn.dataset.copy || "";
@@ -2328,8 +2351,56 @@
     });
   }
 
+  function openSharedCard() {
+    const match = location.hash.match(/^#card=([A-Za-z0-9_-]{8,4096})$/);
+    if (!match) return false;
+    try {
+      const b64 = match[1].replace(/-/g, "+").replace(/_/g, "/");
+      const bin = atob(b64 + "=".repeat((4 - (b64.length % 4)) % 4));
+      const bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0));
+      const payload = JSON.parse(new TextDecoder().decode(bytes));
+      if (!payload || typeof payload !== "object" || !payload.s || !payload.q) return false;
+      const box = $("shared-card-body");
+      box.replaceChildren();
+      const head = el("div", null, "shared-head");
+      const verdictText = String(payload.v || "RECEIPT CARD");
+      const vLow = verdictText.toLowerCase();
+      const tone = (vLow.includes("conflict") || vLow.includes("contradict")) ? " is-contradicts" : vLow.includes("match") ? " is-matches" : vLow.includes("dodg") ? " is-dodged" : "";
+      head.append(el("span", verdictText, "badge" + tone));
+      if (typeof payload.p === "number") head.append(el("span", Math.round(payload.p) + "% evidence score", "hint"));
+      box.append(head);
+      box.append(el("h3", String(payload.s) + (payload.e ? " · " + String(payload.e) : "")));
+      if (payload.t) box.append(el("p", "Timestamp: " + String(payload.t), "hint"));
+      paragraph(box, "On tape", "“" + String(payload.q) + "”");
+      if (payload.c) {
+        const citeRow = el("p");
+        citeRow.append(el("strong", "Primary record: "), citation(String(payload.c), String(payload.u || "")));
+        box.append(citeRow);
+      }
+      if (payload.b) paragraph(box, "Strongest fair alternative reading", String(payload.b));
+      if (payload.f) paragraph(box, "Follow-up question", String(payload.f));
+      if (payload.h) box.append(el("p", "SHA-256 fingerprint", "hint"), el("code", String(payload.h), "shared-hash"));
+      $("shared-card-copy").onclick = async () => {
+        const btn = $("shared-card-copy");
+        try {
+          await navigator.clipboard.writeText(location.href);
+          btn.textContent = "Link copied";
+        } catch {
+          btn.textContent = "Copy from address bar";
+        }
+        setTimeout(() => { btn.textContent = "Copy share link"; }, 1800);
+      };
+      dialogOpen("shared-card");
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  window.addEventListener("hashchange", () => openSharedCard());
+
   const data = initial("samples");
   if (Array.isArray(data)) archive(data);
   else loadSamples();
   startAuth();
+  openSharedCard();
 })();

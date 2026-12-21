@@ -195,3 +195,182 @@ def test_local_stdio_mcp_subprocess_handshake_is_pure_jsonrpc():
     assert "transcribe_and_scan_video" in tool_names
     assert "search_public_records" in tool_names
     assert cases_res["id"] == 3 and cases_res["result"]["isError"] is False
+
+
+def test_treasury_fiscal_connector_and_mcp_source():
+    import httpx
+
+    from veritas.receipts.treasury import fetch_treasury_fiscal_receipts
+
+    def mock_treasury(request: httpx.Request) -> httpx.Response:
+        url = str(request.url)
+        if "debt_to_penny" in url:
+            return httpx.Response(200, json={"data": [{
+                "record_date": "2026-12-17",
+                "tot_pub_debt_out_amt": "40859375553777.73",
+                "debt_held_public_amt": "33080000000000.00",
+                "intragov_hold_amt": "7779375553777.73",
+            }]})
+        if "mts_table_1" in url:
+            return httpx.Response(200, json={"data": [
+                {
+                    "record_date": "2026-11-30",
+                    "parent_id": "null",
+                    "classification_id": "100",
+                    "classification_desc": "FY 2026",
+                    "src_line_nbr": "1",
+                    "record_fiscal_year": "2027",
+                    "current_month_gross_rcpt_amt": "null",
+                    "current_month_gross_outly_amt": "null",
+                    "current_month_dfct_sur_amt": "null",
+                },
+                {
+                    "record_date": "2026-11-30",
+                    "parent_id": "100",
+                    "classification_id": "114",
+                    "classification_desc": "Year-to-Date",
+                    "src_line_nbr": "14",
+                    "record_fiscal_year": "2027",
+                    "current_month_gross_rcpt_amt": "5403327905593.58",
+                    "current_month_gross_outly_amt": "7391653677665.93",
+                    "current_month_dfct_sur_amt": "1988325772072.35",
+                },
+                {
+                    "record_date": "2026-11-30",
+                    "parent_id": "null",
+                    "classification_id": "200",
+                    "classification_desc": "FY 2027",
+                    "src_line_nbr": "15",
+                    "record_fiscal_year": "2027",
+                    "current_month_gross_rcpt_amt": "null",
+                    "current_month_gross_outly_amt": "null",
+                    "current_month_dfct_sur_amt": "null",
+                },
+                {
+                    "record_date": "2026-11-30",
+                    "parent_id": "200",
+                    "classification_id": "218",
+                    "classification_desc": "Year-to-Date",
+                    "src_line_nbr": "18",
+                    "record_fiscal_year": "2027",
+                    "current_month_gross_rcpt_amt": "726039585848.68",
+                    "current_month_gross_outly_amt": "511015450650.91",
+                    "current_month_dfct_sur_amt": "-215024135197.77",
+                },
+            ]})
+        if "avg_interest_rates" in url:
+            return httpx.Response(200, json={"data": [{
+                "record_date": "2026-11-30",
+                "security_desc": "Total Interest-bearing Debt",
+                "avg_interest_rate_amt": "3.312",
+            }]})
+        raise AssertionError(f"Unexpected URL: {url}")
+
+    recs = fetch_treasury_fiscal_receipts("national debt deficit interest rate 2026", limit=6, transport=httpx.MockTransport(mock_treasury))
+    assert len(recs) == 4
+    assert len({r.receipt_id for r in recs}) == 4
+    assert any("$40.86 trillion" in r.excerpt for r in recs)
+    assert any("FY 2027" in r.title and "surplus $215.02 billion" in r.excerpt and "$-" not in r.excerpt and "-$" not in r.excerpt for r in recs)
+    assert any("FY 2026" in r.title and "deficit $1.99 trillion" in r.excerpt for r in recs)
+    assert any("3.312%" in r.excerpt for r in recs)
+    assert all(r.source_type == "treasury_fiscal" and r.url.startswith("https://fiscaldata.treasury.gov/") for r in recs)
+
+    server = GlassHouseMCPServer(local_mode=False, transport=httpx.MockTransport(mock_treasury))
+    res = server.call_tool("search_public_records", {"source": "treasury_fiscal", "query": "national debt", "limit": 2})
+    assert res["isError"] is False and res["structuredContent"]["count"] == 1
+
+
+def test_youtube_innertube_keyless_transcript_and_share_card_url(monkeypatch):
+    import httpx
+
+    from veritas.receipts import video_links as vl
+
+    monkeypatch.setattr(vl, "_resolve_host_ips", lambda host: ["142.250.80.46"])
+
+    def mock_yt(request: httpx.Request) -> httpx.Response:
+        url = str(request.url)
+        if "oembed" in url:
+            return httpx.Response(200, json={"author_name": "C-SPAN", "title": "Senate Hearing 2026"})
+        if "youtubei/v1/player" in url:
+            return httpx.Response(200, json={
+                "videoDetails": {"lengthSeconds": "45"},
+                "captions": {"playerCaptionsTracklistRenderer": {"captionTracks": [
+                    {"languageCode": "en", "baseUrl": "https://www.youtube.com/api/timedtext?v=9hE5-98ZeCg&lang=en"},
+                ]}},
+            })
+        if "api/timedtext" in url:
+            xml = (
+                '<?xml version="1.0" encoding="utf-8"?>'
+                '<timedtext format="3"><body>'
+                '<p t="1200" d="3100">We never collected bulk records.</p>'
+                '<p t="5000" d="2400">Not wittingly &amp; never intentionally.</p>'
+                '</body></timedtext>'
+            )
+            return httpx.Response(200, text=xml)
+        raise AssertionError(f"Unexpected URL: {url}")
+
+    server = GlassHouseMCPServer(local_mode=False, transport=httpx.MockTransport(mock_yt))
+    resolved = server.call_tool("resolve_video_link", {"url": "https://www.youtube.com/watch?v=9hE5-98ZeCg"})
+    assert resolved["isError"] is False
+    sc = resolved["structuredContent"]
+    assert sc["speaker"] == "C-SPAN" and sc["duration_seconds"] == 45.0
+    assert "We never collected bulk records." in sc["transcript"]
+    assert "Not wittingly & never intentionally." in sc["transcript"]
+    assert len(sc["transcript_segments"]) == 2 and sc["transcript_segments"][0]["start_s"] == 1.2
+
+    saved_calls = []
+    server2 = GlassHouseMCPServer(local_mode=True, png_saver=lambda spk, h, raw: (saved_calls.append(len(raw)) or f"/tmp/{spk}-{h[:8]}.png"))
+    verify = server2.call_tool("verify_and_score_claims", {
+        "speaker": "Example CEO",
+        "transcript": "We were cash flow positive.",
+        "claims": [{
+            "claim_text": "We were cash flow positive.",
+            "receipt_id": "sec_ba_10k_2025",
+            "verdict": "contradicts",
+            "explanation": "10-K shows negative cash flow.",
+            "benign_reading": "May refer to a single division.",
+        }],
+        "records": [_sample_record()],
+        "include_receipt_card_png": True,
+    })
+    out = verify["structuredContent"]
+    assert out["share_card_url"].startswith("https://glass-house.app/#card=")
+    assert out["saved_png_path"].endswith(".png") and saved_calls and saved_calls[0] > 5000
+    # Verify share_card_url decodes back cleanly.
+    encoded = out["share_card_url"].split("#card=", 1)[1]
+    decoded = json.loads(base64.urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4)).decode("utf-8"))
+    assert decoded["s"] == "Example CEO" and decoded["v"] == "CONFLICTS WITH RECORD"
+
+
+def test_local_mcp_qa_windows_and_multimodal_keyframes(tmp_path):
+    from test_live_upload_api import _video
+    from veritas.mcp_cli import _detect_qa_windows, _extract_keyframes
+
+    wins = _detect_qa_windows([
+        {"start_s": 0.0, "end_s": 4.2, "text": "Does the NSA collect data on millions of Americans?"},
+        {"start_s": 4.5, "end_s": 7.0, "text": "No sir, not wittingly."},
+    ], 30.0)
+    assert wins == [(4.2, 9.2)]
+
+    vid = tmp_path / "sample.mp4"
+    vid.write_bytes(_video())
+    stamps, jpegs = _extract_keyframes(vid, 1.0, count=2)
+    assert len(stamps) >= 1 and len(jpegs) == len(stamps)
+    assert all(b.startswith(b"\xff\xd8\xff") for b in jpegs)
+
+    server = GlassHouseMCPServer(
+        local_mode=True,
+        local_video_scanner=lambda args: {
+            "filename": "sample.mp4",
+            "transcript": "Test speech.",
+            "segments": [],
+            "behavioral_tells": [],
+            "keyframe_timestamps_s": stamps,
+            "_keyframes_jpeg": jpegs,
+        },
+    )
+    res = server.call_tool("transcribe_and_scan_video", {"video_path": str(vid)})
+    assert res["isError"] is False
+    assert "_keyframes_jpeg" not in res["structuredContent"]
+    imgs = [b for b in res["content"] if b.get("type") == "image"]
+    assert len(imgs) == len(jpegs) and all(b["mimeType"] == "image/jpeg" for b in imgs)

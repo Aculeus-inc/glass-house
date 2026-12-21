@@ -37,10 +37,10 @@ Use Glass House directly inside **ChatGPT Connectors, Claude, Codex, Cursor, or 
 
 | MCP Tool | Hosted (`https://glass-house.app/api/mcp`) | Local (`glass-house-mcp`) |
 | --- | --- | --- |
-| `search_public_records` | Keyless SEC EDGAR (8-K Ex. 99.1 & XBRL FCF), USAspending, Federal Register | + Congress.gov & OpenFEC |
-| `resolve_video_link` | X (Twitter), Bluesky, YouTube, direct MP4/WebM metadata | Same |
-| `transcribe_and_scan_video` | — | Local file or URL (`yt-dlp`) → offline Whisper + 30fps face + 100Hz voice |
-| `verify_and_score_claims` | Citation lock, steel-man invariant, bounded 4-channel score & 1200×675 PNG card | Same |
+| `search_public_records` | Keyless SEC EDGAR (8-K Ex. 99.1 & XBRL FCF), USAspending, Federal Register, **U.S. Treasury Fiscal Data (debt & deficit)** | + Congress.gov & OpenFEC |
+| `resolve_video_link` | X (Twitter), Bluesky, YouTube, direct MP4/WebM metadata | + **keyless YouTube timestamped captions** (`<1s`, residential IP) |
+| `transcribe_and_scan_video` | — | Local file or URL (`yt-dlp`) → offline Whisper + auto Q&A windows + 30fps face + 100Hz voice + **4 JPEG keyframes for vision models** |
+| `verify_and_score_claims` | Citation lock, steel-man invariant, bounded 4-channel score, **stateless `#card=` share link** & 1200×675 PNG card | + auto-saved local PNG path |
 | `list_historical_cases` / `get_case_evidence` | All 6 historical cases + Warren Buffett truthful control | Same |
 
 ## Why Pure AI Lie Detectors Fail — And What Works Instead

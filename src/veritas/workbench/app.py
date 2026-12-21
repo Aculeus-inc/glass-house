@@ -38,6 +38,7 @@ from veritas.receipts.edgar import fetch_sec_receipts
 from veritas.receipts.evidence import evidence_download
 from veritas.receipts.federal_register import fetch_federal_register_receipts
 from veritas.receipts.mcp_server import GlassHouseMCPServer
+from veritas.receipts.treasury import fetch_treasury_fiscal_receipts
 from veritas.receipts.usaspending import fetch_agency_budget_receipts, fetch_award_receipts
 from veritas.receipts.video_links import (
     LOCAL_MAX_LINK_BYTES, VideoLinkError, download_video_link, fetch_thumbnail_data_url, resolve_video_link,
@@ -54,6 +55,7 @@ RECORD_SOURCES = {
     "federal_register": fetch_federal_register_receipts,
     "usaspending_awards": fetch_award_receipts,
     "usaspending_agency": fetch_agency_budget_receipts,
+    "treasury_fiscal": fetch_treasury_fiscal_receipts,
     "congress": fetch_congress_receipts,
     "fec": fetch_fec_receipts,
 }
@@ -833,7 +835,7 @@ def create_app(
         return FileResponse(str(resolved))
 
     def _local_mcp() -> GlassHouseMCPServer:
-        from veritas.mcp_cli import local_transcribe_and_scan
+        from veritas.mcp_cli import _save_local_receipt_png, local_transcribe_and_scan
 
         def _fetch_rec(source: str, query: str, limit: int):
             res = RECORD_SOURCES[source](query, limit=limit, transport=receipts_transport)
@@ -845,6 +847,7 @@ def create_app(
             leaderboard_loader=get_leaderboard,
             record_fetcher=_fetch_rec,
             local_video_scanner=local_transcribe_and_scan,
+            png_saver=_save_local_receipt_png,
             transport=receipts_transport,
         )
 

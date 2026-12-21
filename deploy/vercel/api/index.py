@@ -41,6 +41,7 @@ from veritas_receipts.hosted_oauth import (
     HostedOAuthError, HostedOAuthSession, HostedOpenAIOAuth,
 )
 from veritas_receipts.mcp_server import GlassHouseMCPServer
+from veritas_receipts.treasury import fetch_treasury_fiscal_receipts
 from veritas_receipts.usaspending import fetch_agency_budget_receipts, fetch_award_receipts
 from veritas_receipts.video_links import (
     CLOUD_MAX_LINK_BYTES, VideoLinkError, download_video_link, fetch_thumbnail_data_url, resolve_video_link,
@@ -476,6 +477,7 @@ SOURCES = {
     "federal_register": fetch_federal_register_receipts,
     "usaspending_awards": fetch_award_receipts,
     "usaspending_agency": fetch_agency_budget_receipts,
+    "treasury_fiscal": fetch_treasury_fiscal_receipts,
 }
 RECORD_ERRORS = (RuntimeError, httpx.HTTPError, ValueError, TypeError, KeyError, AttributeError, IndexError)
 
@@ -508,7 +510,7 @@ def resolve_media(request: Request, body: dict):
     except VideoLinkError as exc:
         raise HTTPException(exc.status_code, str(exc)) from None
     thumb = fetch_thumbnail_data_url(resolved.thumbnail_url)
-    return {
+    out = {
         "provider": resolved.provider,
         "provider_label": resolved.provider_label,
         "source_url": resolved.source_url,
@@ -519,8 +521,12 @@ def resolve_media(request: Request, body: dict):
         "caption_text": resolved.caption_text,
         "duration_seconds": resolved.duration_seconds,
         "thumbnail_data_url": thumb,
-        "requires_gemini": resolved.provider == "youtube",
+        "requires_gemini": resolved.provider == "youtube" and not resolved.transcript,
     }
+    if resolved.transcript:
+        out["transcript_text"] = resolved.transcript
+        out["transcript_segment_count"] = len(resolved.transcript_segments)
+    return out
 
 
 @app.post("/api/receipts/lookup")
@@ -1303,6 +1309,15 @@ def analyze(form: FormData, provider: str, key: str) -> dict:
                 source_url = resolved.source_url
                 extension = ".mp4"
                 filename = resolved.filename
+                duration_seconds = resolved.duration_seconds
+                if resolved.transcript and not transcript_input:
+                    if resolved.transcript_segments:
+                        caption_fallback = "\n".join(
+                            f"[{int(s['start_s']) // 60}:{int(s['start_s']) % 60:02}] {s['text']}"
+                            for s in resolved.transcript_segments
+                        )
+                    else:
+                        caption_fallback = resolved.transcript
                 if not context["speaker_label"] and resolved.speaker:
                     context["speaker_label"] = resolved.speaker[:160]
                 if not context["notes"] and resolved.caption_text:

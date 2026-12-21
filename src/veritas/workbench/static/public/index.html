@@ -205,9 +205,17 @@
     <p data-local>Paste an X, Bluesky, YouTube, or direct MP4 link — or upload a file — and check it with your connected account.</p>
     <p data-cloud hidden>Paste an X, Bluesky, YouTube, or direct MP4/WebM link (or upload a short clip) using a free-tier Google Gemini API key or an OpenAI API key. For two-video comparisons, run the free desktop app.</p>
     <h3>Use headlessly via MCP (no API key)</h3>
-    <p>Connect Glass House directly to ChatGPT, Claude, Codex, Cursor, or Antigravity so your own assistant runs checks on the subscription you already have — zero API keys and zero extra billing:</p>
-    <div class="cmd-row"><code class="cmd-snippet">https://glass-house.app/api/mcp</code><button type="button" class="outline cmd-copy" data-copy="https://glass-house.app/api/mcp">Copy</button></div>
-    <p class="hint">Or run locally via stdio for offline Whisper transcription + 30fps face/voice scanning: <code>uv run glass-house-mcp</code></p>
+    <p>Connect Glass House directly to your existing AI assistant — zero API keys and zero extra billing:</p>
+    <div class="mcp-picker" data-mcp-picker>
+      <div class="mcp-clients" role="tablist" aria-label="Choose MCP client">
+        <button type="button" role="tab" aria-selected="true" data-client="url">Remote URL</button>
+        <button type="button" role="tab" aria-selected="false" data-client="claude">Claude Code</button>
+        <button type="button" role="tab" aria-selected="false" data-client="codex">Codex</button>
+        <button type="button" role="tab" aria-selected="false" data-client="local">Local (Whisper + 30fps)</button>
+      </div>
+      <div class="cmd-row"><code class="cmd-snippet" data-mcp-code>https://glass-house.app/api/mcp</code><button type="button" class="outline cmd-copy" data-copy="https://glass-house.app/api/mcp">Copy</button></div>
+    </div>
+    <p class="hint">Includes live SEC EDGAR, USAspending, Federal Register, U.S. Treasury Fiscal Data, and 1200×675 Receipt Cards. Use the Local tab for keyless YouTube captions, offline Whisper, and 30fps face/voice keyframes.</p>
     <div class="row"><button class="solid" data-open="studio">Check a video</button><a class="text-link" href="/research">See the research</a><a href="https://github.com/Aculeus-inc/glass-house" target="_blank" rel="noopener noreferrer">GitHub (MIT)</a></div>
   </dialog>
   <dialog id="crop-viewer" aria-labelledby="crop-title">
@@ -235,6 +243,7 @@
           <option value="usaspending_awards">USAspending awards</option>
           <option value="usaspending_agency">USAspending agency budgets</option>
           <option value="federal_register">Federal Register rules</option>
+          <option value="treasury_fiscal">U.S. Treasury (debt &amp; deficit)</option>
         </select>
       </label>
       <label><span id="explorer-query-label">Company, ticker or CIK</span><input id="explorer-query" type="search" maxlength="200" autofocus></label>
@@ -242,7 +251,7 @@
     </div>
     <div class="examples" role="group" aria-label="Example searches">
       <button data-source="sec_edgar" data-query="BA">Boeing · SEC</button>
-      <button data-source="sec_edgar" data-query="ZS">Zscaler · SEC</button>
+      <button data-source="treasury_fiscal" data-query="national debt and deficit">U.S. Debt · Treasury</button>
       <button data-source="usaspending_awards" data-query="Oracle Health">Oracle Health · Awards</button>
       <button data-source="federal_register" data-query="Boeing 737 MAX">Boeing 737 MAX · FAA</button>
     </div>
@@ -275,9 +284,17 @@
       <p id="oauth-note" hidden>ChatGPT sign-in is unavailable on this server.</p>
       <div id="chatgpt-local-card" class="plan-card" hidden>
         <p class="plan-card-title"><svg aria-hidden="true"><use href="#chatgpt"/></svg>Use with your existing AI plan — zero API key</p>
-        <p class="hint"><strong>Headless MCP (no install):</strong> Add this remote MCP URL in Claude, ChatGPT Connectors, Codex, Cursor, or Antigravity to search .gov records, verify claims, and render Receipt Cards on your existing subscription:</p>
-        <div class="cmd-row"><code class="cmd-snippet">https://glass-house.app/api/mcp</code><button type="button" class="outline cmd-copy" data-copy="https://glass-house.app/api/mcp">Copy</button></div>
-        <p class="hint"><strong>Full local app &amp; stdio MCP:</strong> Run locally for offline Whisper transcription, 30fps face/voice scanning, and instant Continue with ChatGPT (<code>uv run glass-house --account</code> or <code>uv run glass-house-mcp</code>). <a href="https://github.com/Aculeus-inc/glass-house#headless-mcp-zero-api-key" target="_blank" rel="noopener noreferrer">Setup guide ↗</a></p>
+        <p class="hint">Add Glass House as an MCP server in Claude, ChatGPT Connectors, Codex, Cursor, or Antigravity — zero API keys and zero extra billing:</p>
+        <div class="mcp-picker" data-mcp-picker>
+          <div class="mcp-clients" role="tablist" aria-label="Choose MCP client">
+            <button type="button" role="tab" aria-selected="true" data-client="url">Remote URL</button>
+            <button type="button" role="tab" aria-selected="false" data-client="claude">Claude Code</button>
+            <button type="button" role="tab" aria-selected="false" data-client="codex">Codex</button>
+            <button type="button" role="tab" aria-selected="false" data-client="local">Local (Whisper + 30fps)</button>
+          </div>
+          <div class="cmd-row"><code class="cmd-snippet" data-mcp-code>https://glass-house.app/api/mcp</code><button type="button" class="outline cmd-copy" data-copy="https://glass-house.app/api/mcp">Copy</button></div>
+        </div>
+        <p class="hint">Need the local desktop UI with Continue with ChatGPT? Run <code>uv run glass-house --account</code>. <a href="https://github.com/Aculeus-inc/glass-house#headless-mcp-zero-api-key" target="_blank" rel="noopener noreferrer">Setup guide ↗</a></p>
       </div>
       <form id="key-form">
         <div class="source-tabs provider-tabs" data-cloud role="tablist" aria-label="API provider" hidden>
@@ -354,6 +371,7 @@
               <option value="usaspending_awards">USAspending awards</option>
               <option value="usaspending_agency">USAspending agency budgets</option>
               <option value="federal_register">Federal Register (rules &amp; notices)</option>
+              <option value="treasury_fiscal">U.S. Treasury (debt &amp; deficit)</option>
               <option data-local value="congress">Congress.gov bills</option>
               <option data-local value="fec">OpenFEC committees</option>
             </select>
@@ -395,6 +413,15 @@
         <div class="row"><button class="solid" id="submit">Analyze video</button><button type="button" data-open="account" id="account-method" class="text-link"></button></div>
       </fieldset>
     </form>
+  </dialog>
+  <dialog id="shared-card" aria-labelledby="shared-card-title">
+    <h2 id="shared-card-title">Shared receipt card</h2>
+    <p class="hint">Generated via Glass House MCP — click the primary official record below to verify independently.</p>
+    <div id="shared-card-body"></div>
+    <div class="row">
+      <button type="button" class="solid" id="shared-card-copy">Copy share link</button>
+      <button type="button" class="outline" data-open="explorer">Search .gov records</button>
+    </div>
   </dialog>
   <dialog id="library" aria-labelledby="library-title">
     <h2 id="library-title">My videos</h2>
