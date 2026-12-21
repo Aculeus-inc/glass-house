@@ -2313,6 +2313,21 @@
     else if (location.hash === "#account") dialogOpen("account");
   }
 
+  for (const btn of all("[data-copy]")) {
+    btn.addEventListener("click", async () => {
+      const value = btn.dataset.copy || "";
+      if (!value) return;
+      const original = btn.textContent;
+      try {
+        await navigator.clipboard.writeText(value);
+        btn.textContent = "Copied";
+      } catch {
+        btn.textContent = "Select to copy";
+      }
+      setTimeout(() => { btn.textContent = original; }, 1800);
+    });
+  }
+
   const data = initial("samples");
   if (Array.isArray(data)) archive(data);
   else loadSamples();

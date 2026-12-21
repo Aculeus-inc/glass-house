@@ -179,6 +179,7 @@
     <a class="brand" href="#top"><img src="/static/public/logo.svg" width="32" height="32" alt="">Glass House</a>
     <span>Free and open source under the <a href="/license.txt">MIT License</a></span>
     <a href="https://github.com/Aculeus-inc/glass-house" target="_blank" rel="noopener noreferrer">GitHub (MIT)</a>
+    <button type="button" class="text-link" data-open="about">Headless MCP</button>
     <a href="/research">Open research benchmark</a>
     <p class="legal">Public accountability &amp; research tool. Automated comparisons cannot establish intent — verify primary records before sharing. Not for hiring, workplace, education, legal verdicts, or unconsented biometric surveillance.</p>
   </footer>
@@ -205,7 +206,7 @@
     <p data-cloud hidden>Paste an X, Bluesky, YouTube, or direct MP4/WebM link (or upload a short clip) using a free-tier Google Gemini API key or an OpenAI API key. For two-video comparisons, run the free desktop app.</p>
     <h3>Use headlessly via MCP (no API key)</h3>
     <p>Connect Glass House directly to ChatGPT, Claude, Codex, Cursor, or Antigravity so your own assistant runs checks on the subscription you already have — zero API keys and zero extra billing:</p>
-    <code class="cmd-snippet">https://glass-house.app/api/mcp</code>
+    <div class="cmd-row"><code class="cmd-snippet">https://glass-house.app/api/mcp</code><button type="button" class="outline cmd-copy" data-copy="https://glass-house.app/api/mcp">Copy</button></div>
     <p class="hint">Or run locally via stdio for offline Whisper transcription + 30fps face/voice scanning: <code>uv run glass-house-mcp</code></p>
     <div class="row"><button class="solid" data-open="studio">Check a video</button><a class="text-link" href="/research">See the research</a><a href="https://github.com/Aculeus-inc/glass-house" target="_blank" rel="noopener noreferrer">GitHub (MIT)</a></div>
   </dialog>
@@ -260,7 +261,7 @@
     <p id="auth-note" class="notice" role="status"></p>
     <p id="identity"></p>
     <p data-local>Watching public cases is free. Sign in with your ChatGPT Plus or Pro plan, or use an OpenAI API key.</p>
-    <p data-cloud hidden>Watching public cases and searching .gov records is free. Sign in with ChatGPT (when enabled), a free-tier Google Gemini key, or an OpenAI API key to check your own videos.</p>
+    <p data-cloud hidden>Watching public cases, searching .gov records, and using the headless MCP server are free with no API key. To run checks directly in this browser tab, connect a free-tier Google Gemini key or an OpenAI API key.</p>
     <div id="confirm-card" class="plan-card" hidden>
       <p class="plan-card-title"><svg aria-hidden="true"><use href="#chatgpt"/></svg>You’re using your ChatGPT plan</p>
       <p class="hint">Eligible video reviews in Glass House count toward your ChatGPT plan limits. You can adjust limits or disconnect anytime in ChatGPT settings.</p>
@@ -274,8 +275,8 @@
       <p id="oauth-note" hidden>ChatGPT sign-in is unavailable on this server.</p>
       <div id="chatgpt-local-card" class="plan-card" hidden>
         <p class="plan-card-title"><svg aria-hidden="true"><use href="#chatgpt"/></svg>Use with your existing AI plan — zero API key</p>
-        <p class="hint"><strong>Headless MCP (no install):</strong> Add this remote MCP server URL in Claude, ChatGPT Connectors, Codex, Cursor, or Antigravity to search .gov records, verify claims, and render Receipt Cards on your existing subscription:</p>
-        <code class="cmd-snippet">https://glass-house.app/api/mcp</code>
+        <p class="hint"><strong>Headless MCP (no install):</strong> Add this remote MCP URL in Claude, ChatGPT Connectors, Codex, Cursor, or Antigravity to search .gov records, verify claims, and render Receipt Cards on your existing subscription:</p>
+        <div class="cmd-row"><code class="cmd-snippet">https://glass-house.app/api/mcp</code><button type="button" class="outline cmd-copy" data-copy="https://glass-house.app/api/mcp">Copy</button></div>
         <p class="hint"><strong>Full local app &amp; stdio MCP:</strong> Run locally for offline Whisper transcription, 30fps face/voice scanning, and instant Continue with ChatGPT (<code>uv run glass-house --account</code> or <code>uv run glass-house-mcp</code>). <a href="https://github.com/Aculeus-inc/glass-house#headless-mcp-zero-api-key" target="_blank" rel="noopener noreferrer">Setup guide ↗</a></p>
       </div>
       <form id="key-form">
