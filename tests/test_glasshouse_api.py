@@ -30,13 +30,25 @@ def _app(root, **kwargs):
                       root / "uploads", config_dir=root / "config", **kwargs)
 
 
-def test_mit_package():
+def test_vfl_package():
     root = Path(__file__).resolve().parents[1]
     license_text = (root / "LICENSE").read_text(encoding="utf-8")
-    assert "MIT License" in license_text and "Copyright (c) 2026 Glass House Contributors" in license_text
+    assert "Vampire Free License" in license_text and "Version 1.0" in license_text
+    assert "Copyright 2026 Aculeus Inc." in license_text
+    assert "MIT License" not in license_text
     project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-    assert project["name"] == "veritas" and project["license"] == {"text": "MIT"}
-    assert "Glass House" in project["description"]
+    assert project["name"] == "veritas" and project["license"] == {"text": "VFL-1.0"}
+    assert "Glass House" in project["description"] and "source-available" in project["description"]
+    for rel in (
+        "README.md",
+        "src/veritas/mcp_cli.py",
+        "src/veritas/receipts/mcp_server.py",
+        "src/veritas/workbench/static/public/index.html",
+        "src/veritas/workbench/static/public/app.js",
+    ):
+        text = (root / rel).read_text(encoding="utf-8").lower()
+        assert "claude" not in text, f"Unexpected Claude reference in {rel}"
+        assert "mit license" not in text, f"Unexpected MIT License reference in {rel}"
 
 
 @pytest.mark.parametrize("term", ["ECE", "AUROC", "Platt", "FACS", "DeLong", "Brier", "OOF"])

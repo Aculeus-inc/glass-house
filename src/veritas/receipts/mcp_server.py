@@ -4,7 +4,7 @@ Shared verbatim between:
   - Hosted Streamable HTTP MCP at https://glass-house.app/api/mcp (zero install, zero API key)
   - Local stdio MCP via `uv run glass-house-mcp` (adds yt-dlp, offline faster-whisper, 30fps face/voice scan)
 
-Zero LLM calls or API keys happen inside this server: the user's host AI client (ChatGPT, Claude,
+Zero LLM calls or API keys happen inside this server: the user's host AI client (ChatGPT,
 Codex, Cursor, Antigravity) supplies the reasoning on the plan the user already pays for, while
 Glass House provides deterministic .gov public-record retrieval, SSRF-safe video link resolution,
 citation-locked 4-channel scoring, steel-man enforcement, and 1200x675 Receipt Card rendering.
@@ -21,7 +21,9 @@ from unicodedata import category
 
 import httpx
 
+from .bls import fetch_bls_economy_receipts
 from .edgar import fetch_sec_receipts
+from .fda import fetch_fda_enforcement_receipts
 from .federal_register import fetch_federal_register_receipts
 from .models import ClaimReceiptAudit, ReceiptItem
 from .parser import parse_user_receipts
@@ -39,12 +41,12 @@ SUPPORTED_PROTOCOLS = ("2025-06-18", "2025-03-26", "2024-11-05")
 SERVER_INFO = {"name": "glass-house", "version": "1.0.0"}
 SERVER_INSTRUCTIONS = (
     "Glass House checks statements on video against official U.S. government records (SEC EDGAR, "
-    "USAspending, Federal Register), enforces a strongest-benign-reading invariant, and produces "
-    "SHA-256 verifiable receipt cards. Workflow: (1) inspect or transcribe the video via "
-    "resolve_video_link (or transcribe_and_scan_video in local mode), (2) fetch primary .gov "
-    "filings via search_public_records, and (3) pass verbatim quotes + matched receipt_ids to "
-    "verify_and_score_claims to lock citations, compute the bounded 4-channel confidence score, "
-    "and render a 1200x675 Receipt Card PNG."
+    "USAspending, Federal Register, U.S. Treasury Fiscal Data, Bureau of Labor Statistics, and openFDA), "
+    "enforces a strongest-benign-reading invariant, and produces SHA-256 verifiable receipt cards. "
+    "Workflow: (1) inspect or transcribe the video via resolve_video_link (or transcribe_and_scan_video "
+    "in local mode), (2) fetch primary .gov filings via search_public_records, and (3) pass verbatim "
+    "quotes + matched receipt_ids to verify_and_score_claims to lock citations, compute the bounded "
+    "4-channel confidence score, and render a 1200x675 Receipt Card PNG + share_card_url."
 )
 
 _VERDICTS = ("matches", "contradicts", "qualified_or_omitted", "dodged", "unverifiable")
@@ -135,7 +137,15 @@ class GlassHouseMCPServer:
         self._transport = transport
 
     def _allowed_sources(self) -> list[str]:
-        base = ["sec_edgar", "usaspending_awards", "usaspending_agency", "federal_register", "treasury_fiscal"]
+        base = [
+            "sec_edgar",
+            "usaspending_awards",
+            "usaspending_agency",
+            "federal_register",
+            "treasury_fiscal",
+            "bls_economy",
+            "fda_enforcement",
+        ]
         if self.local_mode:
             base.extend(["congress", "fec"])
         return base
@@ -153,6 +163,10 @@ class GlassHouseMCPServer:
             return fetch_federal_register_receipts(query, limit=limit, transport=self._transport)
         if source == "treasury_fiscal":
             return fetch_treasury_fiscal_receipts(query, limit=limit, transport=self._transport)
+        if source == "bls_economy":
+            return fetch_bls_economy_receipts(query, limit=limit, transport=self._transport)
+        if source == "fda_enforcement":
+            return fetch_fda_enforcement_receipts(query, limit=limit, transport=self._transport)
         raise ValueError(f"Unsupported public record source: {source}")
 
     def tools(self) -> list[dict[str, Any]]:
@@ -164,7 +178,9 @@ class GlassHouseMCPServer:
                     "Search official U.S. government public-record databases without an API key: "
                     "SEC EDGAR (10-K/10-Q/8-K Exhibit 99.1 earnings releases & XBRL free cash flow), "
                     "USAspending federal contracts/awards or agency budgets, Federal Register rules, "
-                    "and U.S. Treasury Fiscal Data (daily national debt, Monthly Treasury Statement receipts/outlays/deficit, interest rates)."
+                    "U.S. Treasury Fiscal Data (national debt, Monthly Treasury Statement deficit/surplus, interest rates), "
+                    "Bureau of Labor Statistics (CPI inflation, unemployment, nonfarm payrolls, wages), "
+                    "and openFDA (Class I/II/III drug, medical device, and food recalls)."
                 ),
                 "inputSchema": {
                     "type": "object",
@@ -464,7 +480,7 @@ class GlassHouseMCPServer:
             f"- Question asked: {question or '(optional)'}\n\n"
             f"{step1}\n"
             "2. Identify 1 to 4 concrete, verifiable factual claims made by the speaker and call `search_public_records` "
-            "across relevant official .gov sources (`sec_edgar`, `usaspending_awards`, `usaspending_agency`, `federal_register`).\n"
+            "across relevant official .gov sources (`sec_edgar`, `usaspending_awards`, `usaspending_agency`, `federal_register`, `treasury_fiscal`, `bls_economy`, `fda_enforcement`).\n"
             "3. Call `verify_and_score_claims` with exact verbatim quotes (`claim_text`), matched `receipt_id`s from step 2, "
             "plain-English explanations, the strongest fair benign counter-reading (`benign_reading`), one sharp neutral "
             "`follow_up_question`, and `include_receipt_card_png: true`.\n"

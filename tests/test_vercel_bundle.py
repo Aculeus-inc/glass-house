@@ -211,6 +211,8 @@ def test_site_and_research_assets(bundle):
     server_card = _json(public / ".well-known/mcp/server-card.json")
     assert server_card["transport"]["url"] == SITE + "/api/mcp"
     assert _json(public / "mcp.json") == server_card
+    assert _json(public / ".well-known/mcp/server.json")["name"] == "io.github.Aculeus-inc/glass-house"
+    assert "Jeremyaculeus" in _json(public / ".well-known/glama.json")["maintainers"]
     assert SITE + "/sitemap.xml" in (public / "robots.txt").read_text(encoding="utf-8")
     urls = {loc.text for loc in ElementTree.parse(public / "sitemap.xml").iterfind(".//{*}loc")}
     assert {SITE + "/", SITE + "/research", SITE + "/case/warren-buffett", SITE + "/case/elizabeth-holmes"} <= urls
@@ -921,8 +923,8 @@ def test_hosted_streamable_http_mcp_endpoint(client):
     assert opt.status_code == 204 and opt.headers["access-control-allow-origin"] == "*"
     assert client.get("/api/mcp").status_code == 405
 
-    # External MCP client origin (e.g. Claude / ChatGPT Connector) succeeds with zero API key or cookie.
-    hdrs = {"Origin": "https://claude.ai", "Sec-Fetch-Site": "cross-site"}
+    # External MCP client origin (e.g. ChatGPT Connector) succeeds with zero API key or cookie.
+    hdrs = {"Origin": "https://chatgpt.com", "Sec-Fetch-Site": "cross-site"}
     init = client.post("/api/mcp", headers=hdrs, json={
         "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-03-26"},
     })

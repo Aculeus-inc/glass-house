@@ -33,9 +33,11 @@ from veritas.config import (
 )
 from veritas.eval.datasets import load_all_manifests
 from veritas.receipts import ReceiptCard, render_receipt_card_png
+from veritas.receipts.bls import fetch_bls_economy_receipts
 from veritas.receipts.congress import fetch_congress_receipts, fetch_fec_receipts
 from veritas.receipts.edgar import fetch_sec_receipts
 from veritas.receipts.evidence import evidence_download
+from veritas.receipts.fda import fetch_fda_enforcement_receipts
 from veritas.receipts.federal_register import fetch_federal_register_receipts
 from veritas.receipts.mcp_server import GlassHouseMCPServer
 from veritas.receipts.treasury import fetch_treasury_fiscal_receipts
@@ -56,6 +58,8 @@ RECORD_SOURCES = {
     "usaspending_awards": fetch_award_receipts,
     "usaspending_agency": fetch_agency_budget_receipts,
     "treasury_fiscal": fetch_treasury_fiscal_receipts,
+    "bls_economy": fetch_bls_economy_receipts,
+    "fda_enforcement": fetch_fda_enforcement_receipts,
     "congress": fetch_congress_receipts,
     "fec": fetch_fec_receipts,
 }

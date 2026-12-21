@@ -374,3 +374,101 @@ def test_local_mcp_qa_windows_and_multimodal_keyframes(tmp_path):
     assert "_keyframes_jpeg" not in res["structuredContent"]
     imgs = [b for b in res["content"] if b.get("type") == "image"]
     assert len(imgs) == len(jpegs) and all(b["mimeType"] == "image/jpeg" for b in imgs)
+
+
+def test_bls_economy_and_fda_enforcement_connectors():
+    import httpx
+
+    from veritas.receipts.bls import fetch_bls_economy_receipts
+    from veritas.receipts.fda import fetch_fda_enforcement_receipts
+
+    def mock_bls(request: httpx.Request) -> httpx.Response:
+        assert "api.bls.gov" in str(request.url)
+        return httpx.Response(200, json={
+            "status": "REQUEST_SUCCEEDED",
+            "Results": {"series": [
+                {
+                    "seriesID": "CUUR0000SA0",
+                    "data": [
+                        {"year": "2026", "period": "M11", "periodName": "November", "value": "336.040", "footnotes": [{}]},
+                        {"year": "2025", "period": "M11", "periodName": "November", "value": "325.000", "footnotes": [{}]},
+                    ],
+                },
+                {
+                    "seriesID": "LNS14000000",
+                    "data": [
+                        {"year": "2026", "period": "M11", "periodName": "November", "value": "4.0", "footnotes": [{}]},
+                        {"year": "2025", "period": "M11", "periodName": "November", "value": "4.2", "footnotes": [{}]},
+                    ],
+                },
+                {
+                    "seriesID": "CES0000000001",
+                    "data": [
+                        {"year": "2026", "period": "M11", "periodName": "November", "value": "159209", "footnotes": [{"code": "P"}]},
+                        {"year": "2026", "period": "M10", "periodName": "October", "value": "159009", "footnotes": [{}]},
+                        {"year": "2025", "period": "M11", "periodName": "November", "value": "157209", "footnotes": [{}]},
+                    ],
+                },
+                {
+                    "seriesID": "CES0500000003",
+                    "data": [
+                        {"year": "2026", "period": "M11", "periodName": "November", "value": "38.10", "footnotes": [{"code": "P"}]},
+                        {"year": "2025", "period": "M11", "periodName": "November", "value": "36.50", "footnotes": [{}]},
+                    ],
+                },
+            ]},
+        })
+
+    bls_recs = fetch_bls_economy_receipts("inflation jobs unemployment wages 2026", limit=6, transport=httpx.MockTransport(mock_bls))
+    assert len(bls_recs) == 4
+    assert any("+3.40% year-over-year" in r.excerpt for r in bls_recs)
+    assert any("4.0%" in r.excerpt and "-0.2 percentage points" in r.excerpt for r in bls_recs)
+    assert any("159.21 million jobs" in r.excerpt and "+200,000" in r.excerpt for r in bls_recs)
+    assert any("$38.10/hour" in r.excerpt for r in bls_recs)
+    assert all(r.source_type == "bls_economy" and r.url.startswith("https://data.bls.gov/timeseries/") for r in bls_recs)
+
+    def mock_fda(request: httpx.Request) -> httpx.Response:
+        url = str(request.url)
+        if "/device/enforcement.json" in url:
+            return httpx.Response(200, json={"results": [{
+                "recall_number": "Z-0514-2027",
+                "event_id": "100150",
+                "recalling_firm": "Medtronic Inc",
+                "classification": "Class II",
+                "status": "Ongoing",
+                "recall_initiation_date": "20261014",
+                "report_date": "20261202",
+                "reason_for_recall": "Software anomaly may interrupt pump delivery.",
+                "product_description": "MiniMed Insulin Infusion Pump",
+            }]})
+        if "/drug/enforcement.json" in url:
+            return httpx.Response(404, json={"error": {"code": "NOT_FOUND", "message": "No matches found!"}})
+        if "/food/enforcement.json" in url:
+            return httpx.Response(404, json={"error": {"code": "NOT_FOUND", "message": "No matches found!"}})
+        raise AssertionError(f"Unexpected FDA URL: {url}")
+
+    fda_recs = fetch_fda_enforcement_receipts("Medtronic; drop table", limit=4, transport=httpx.MockTransport(mock_fda))
+    assert len(fda_recs) == 1
+    assert fda_recs[0].source_type == "fda_enforcement"
+    assert "Class II recall (Ongoing) by Medtronic Inc" in fda_recs[0].excerpt
+    assert "Z-0514-2027" in fda_recs[0].citation and fda_recs[0].url.startswith("https://api.fda.gov/device/enforcement.json")
+
+    server = GlassHouseMCPServer(local_mode=False, transport=httpx.MockTransport(mock_fda))
+    res = server.call_tool("search_public_records", {"source": "fda_enforcement", "query": "Medtronic", "limit": 2})
+    assert res["isError"] is False and res["structuredContent"]["count"] == 1
+
+
+def test_mcp_directory_manifests_match_schema():
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    srv = json.loads((root / "server.json").read_text(encoding="utf-8"))
+    assert srv["$schema"] == "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json"
+    assert srv["name"] == "io.github.Aculeus-inc/glass-house"
+    assert 1 <= len(srv["description"]) <= 100
+    assert srv["remotes"] == [{"type": "streamable-http", "url": "https://glass-house.app/api/mcp"}]
+    assert srv["repository"]["url"] == "https://github.com/Aculeus-inc/glass-house"
+
+    glama = json.loads((root / "glama.json").read_text(encoding="utf-8"))
+    assert glama["$schema"] == "https://glama.ai/mcp/schemas/server.json"
+    assert "Jeremyaculeus" in glama["maintainers"]

@@ -1,14 +1,14 @@
 # Glass House
 
-Open-source **zero-API-key MCP server** and public-record video accountability workbench. Compare what public officials and executives say on camera against official `.gov` records, surface the strongest fair benign reading, and render SHA-256 verifiable Receipt Cards — using the AI assistant plan you already have.
+Source-available **zero-API-key MCP server** and public-record video accountability workbench. Compare what public officials and executives say on camera against official `.gov` records, surface the strongest fair benign reading, and render SHA-256 verifiable Receipt Cards — using the AI assistant plan you already have.
 
-[Open the web archive](https://glass-house.app) · [Remote MCP (`https://glass-house.app/api/mcp`)](#headless-mcp-zero-api-key) · [Explore the benchmark](https://glass-house.app/research) · [MIT License](LICENSE) · [Security](SECURITY.md)
+[Open the web archive](https://glass-house.app) · [Remote MCP (`https://glass-house.app/api/mcp`)](#headless-mcp-zero-api-key) · [Explore the benchmark](https://glass-house.app/research) · [Vampire Free License (VFL 1.0)](LICENSE) · [Security](SECURITY.md)
 
 ![Glass House — Video and public records](docs/glass-house-preview.jpg)
 
 ## Headless MCP (Zero API Key)
 
-Use Glass House directly inside **ChatGPT Connectors, Claude, Codex, Cursor, or Antigravity** with **zero API keys and zero extra billing**. Your host assistant supplies the reasoning on your existing subscription while Glass House runs deterministic `.gov` record search, SSRF-safe video link resolution, citation-locked 4-channel scoring, steel-man counter-readings, and 1200×675 Receipt Card rendering.
+Use Glass House directly inside **ChatGPT Connectors, Codex, Cursor, or Antigravity** with **zero API keys and zero extra billing**. Your host assistant supplies the reasoning on your existing subscription while Glass House runs deterministic `.gov` record search, SSRF-safe video link resolution, citation-locked 4-channel scoring, steel-man counter-readings, and 1200×675 Receipt Card rendering.
 
 **1. Zero-install remote Streamable HTTP MCP (works anywhere today):**
 
@@ -37,7 +37,7 @@ Use Glass House directly inside **ChatGPT Connectors, Claude, Codex, Cursor, or 
 
 | MCP Tool | Hosted (`https://glass-house.app/api/mcp`) | Local (`glass-house-mcp`) |
 | --- | --- | --- |
-| `search_public_records` | Keyless SEC EDGAR (8-K Ex. 99.1 & XBRL FCF), USAspending, Federal Register, **U.S. Treasury Fiscal Data (debt & deficit)** | + Congress.gov & OpenFEC |
+| `search_public_records` | Keyless SEC EDGAR (8-K Ex. 99.1 & XBRL FCF), USAspending, Federal Register, **U.S. Treasury Fiscal Data (debt & deficit)**, **U.S. BLS (CPI inflation, jobs, wages)**, **openFDA (drug/device/food recalls)** | + Congress.gov & OpenFEC |
 | `resolve_video_link` | X (Twitter), Bluesky, YouTube, direct MP4/WebM metadata | + **keyless YouTube timestamped captions** (`<1s`, residential IP) |
 | `transcribe_and_scan_video` | — | Local file or URL (`yt-dlp`) → offline Whisper + auto Q&A windows + 30fps face + 100Hz voice + **4 JPEG keyframes for vision models** |
 | `verify_and_score_claims` | Citation lock, steel-man invariant, bounded 4-channel score, **stateless `#card=` share link** & 1200×675 PNG card | + auto-saved local PNG path |
@@ -82,13 +82,16 @@ Adding full SEC 8-K Exhibit 99.1 earnings releases and expanded XBRL free cash f
 3. **Test the claim.** Compare it with a dated filing, pasted excerpt or earlier statement. The [bounded 4-channel confidence engine](src/veritas/receipts/sue_engine.py) weights public record (55%), wording (20%), 30fps face (15%) and 100Hz voice (10%) before applying its scoring rules. Behavioral evidence alone is capped at **≤62%**. A verified match without adverse evidence caps the score at **≤28%**. Pasted text alone cannot lift the behavioral ceiling.
 4. **Share the evidence.** [Open JSON evidence export](src/veritas/receipts/evidence.py) includes the claim audits, records, confidence breakdown and tell checklist. A PNG receipt card pairs the quote with its citation, counter-reading, follow-up and SHA-256 digest. The digest identifies the card evidence. Verify the source separately.
 
-### Three keyless official .gov connectors
+### Six keyless official .gov connectors
 
 | Source | Lookup name | What to check |
 | --- | --- | --- |
 | [SEC EDGAR](src/veritas/receipts/edgar.py) | `sec_edgar` | Full 8-K Ex. 99.1 earnings releases and expanded XBRL facts. Free cash flow (FCF) subtracts capital spending from operating cash flow for the same period. |
 | [USAspending v2](src/veritas/receipts/usaspending.py) | `usaspending_awards`, `usaspending_agency` | Awards by keyword or budgetary resources by agency code |
 | [Federal Register API](src/veritas/receipts/federal_register.py) | `federal_register` | Rules, notices and other published documents by search term |
+| [U.S. Treasury Fiscal Data](src/veritas/receipts/treasury.py) | `treasury_fiscal` | Daily *Debt to the Penny*, Monthly Treasury Statement (receipts, outlays, deficit/surplus), and Treasury average interest rates |
+| [U.S. Bureau of Labor Statistics](src/veritas/receipts/bls.py) | `bls_economy` | Official CPI-U headline & core inflation (YoY %), unemployment rate, nonfarm payrolls, and average hourly earnings |
+| [openFDA Enforcement](src/veritas/receipts/fda.py) | `fda_enforcement` | Class I, II, and III drug, medical device, and food recalls sorted newest first |
 
 The local workbench also supports [Congress.gov and OpenFEC](src/veritas/receipts/congress.py) with optional keys. Lookups send your search terms to the selected service.
 
@@ -161,4 +164,4 @@ curl -H "Content-Type: application/json" -d '{"source":"federal_register","query
 
 ## Responsible use
 
-Use authorized footage for research, journalism, public accountability or consented training. Keep the full question, uncertainty and benign explanation with any excerpt. Do not use scores for hiring, workplace or education decisions, legal verdicts or unconsented biometric surveillance. Review [data handling and disclosure](SECURITY.md) before uploading or sharing material. The [MIT License](LICENSE) covers the software. Editorial archive portraits for Elizabeth Holmes (U.S. Department of Defense photo `130417-D-NI589-107`) and Warren Buffett (U.S. Department of Commerce SelectUSA) are U.S. federal government works in the public domain; third-party footage and records retain their own terms.
+Use authorized footage for research, journalism, public accountability or consented training. Keep the full question, uncertainty and benign explanation with any excerpt. Do not use scores for hiring, workplace or education decisions, legal verdicts or unconsented biometric surveillance. Review [data handling and disclosure](SECURITY.md) before uploading or sharing material. The [Vampire Free License (VFL 1.0)](LICENSE) (`Copyright 2026 Aculeus Inc.`) covers the source-available software. Editorial archive portraits for Elizabeth Holmes (U.S. Department of Defense photo `130417-D-NI589-107`) and Warren Buffett (U.S. Department of Commerce SelectUSA) are U.S. federal government works in the public domain; third-party footage and records retain their own terms.

@@ -164,7 +164,7 @@ def _check_export(client, cid, *, local_crop=None):
     assert response.headers["content-disposition"] == f'attachment; filename="{cid}-evidence.json"'
     assert "no-store" in response.headers["cache-control"]
     data = response.json()
-    assert data["schema_version"] == "glass-house-evidence-v1" and data["license"] == "MIT"
+    assert data["schema_version"] == "glass-house-evidence-v1" and data["license"] == "VFL-1.0"
     assert data["clip_id"] == cid and data["source_url"] == detail["clip"].get("source_url")
     for key in ("speaker", "event_title", "event_date", "is_historical_showcase", "receipt_audits", "known_receipts"):
         assert data[key] == read[key]

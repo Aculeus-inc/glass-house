@@ -1,8 +1,8 @@
 [project]
 name = "veritas"
 version = "0.1.0"
-description = "Glass House is an open-source workbench for checking statements on video against public records and earlier remarks."
-license = {text = "MIT"}
+description = "Glass House is a source-available workbench for checking statements on video against public records and earlier remarks."
+license = {text = "VFL-1.0"}
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "av>=19.1.0",

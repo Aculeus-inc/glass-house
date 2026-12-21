@@ -83,7 +83,7 @@ function view(id) {
   });
   window.scrollTo(0, 0);
   if (id === 'benchmark') {
-    $('status').textContent = 'Open Benchmark · MIT';
+    $('status').textContent = 'Open Benchmark · VFL-1.0';
     loadBenchmark();
   } else if (id === 'inspector' && clips.length) {
     $('status').textContent = clips.length + ' public showcase clips';
@@ -130,7 +130,7 @@ async function init() {
     $('contender').value = choices.includes(flagship) ? flagship : status.default_contender || choices[0] || '';
     if (status.lawful_use_notice) $('notice').textContent = status.lawful_use_notice;
     const live = status.codex_cli_available ?? Boolean(status.live_engine || status.day0_probe?.status?.startsWith('passed_live'));
-    $('status').textContent = live ? 'Local Live Engine · Open Benchmark' : 'Open Benchmark · MIT';
+    $('status').textContent = live ? 'Local Live Engine · Open Benchmark' : 'Open Benchmark · VFL-1.0';
     await loadClips();
   } catch (error) {
     $('status').textContent = 'Status unavailable';

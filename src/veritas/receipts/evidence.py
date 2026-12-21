@@ -69,7 +69,7 @@ def evidence_download(clip_id: str, detail: dict) -> JSONResponse:
     safe_id = re.sub(r"[^a-zA-Z0-9_-]+", "-", clip_id).strip("-")[:128] or "clip"
     payload = portable_evidence({
         "schema_version": "glass-house-evidence-v1",
-        "license": "MIT",
+        "license": "VFL-1.0",
         "clip_id": clip_id,
         "source_url": detail["clip"].get("source_url"),
         **{field: read[field] for field in (

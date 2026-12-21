@@ -3,7 +3,7 @@
 Exposes the full Glass House forensic toolkit — including local yt-dlp link download,
 offline faster-whisper timestamped speech transcription, 30fps MediaPipe facial tells,
 100Hz vocal prosody, keyless .gov record search, deterministic 4-channel verification,
-and 1200x675 Receipt Card rendering — directly to Claude, ChatGPT, Codex, Cursor, or
+and 1200x675 Receipt Card rendering — directly to ChatGPT, Codex, Cursor, or
 Antigravity with ZERO API keys or billing.
 """
 
@@ -25,8 +25,10 @@ from veritas.config import ARTIFACTS_DIR, CACHE_DIR, MANIFESTS_DIR, REPORTS_DIR
 from veritas.eval.datasets import load_all_manifests
 from veritas.features.local_transcribe import transcribe_video_local
 from veritas.features.microexpression_scan import scan_behavioral_tells
+from veritas.receipts.bls import fetch_bls_economy_receipts
 from veritas.receipts.congress import fetch_congress_receipts, fetch_fec_receipts
 from veritas.receipts.edgar import fetch_sec_receipts
+from veritas.receipts.fda import fetch_fda_enforcement_receipts
 from veritas.receipts.federal_register import fetch_federal_register_receipts
 from veritas.receipts.mcp_server import GlassHouseMCPServer
 from veritas.receipts.treasury import fetch_treasury_fiscal_receipts
@@ -46,6 +48,10 @@ def _local_record_fetcher(source: str, query: str, limit: int):
         return fetch_federal_register_receipts(query, limit=limit)
     if source == "treasury_fiscal":
         return fetch_treasury_fiscal_receipts(query, limit=limit)
+    if source == "bls_economy":
+        return fetch_bls_economy_receipts(query, limit=limit)
+    if source == "fda_enforcement":
+        return fetch_fda_enforcement_receipts(query, limit=limit)
     if source == "congress":
         res = fetch_congress_receipts(query, limit=limit)
         return res[0] if isinstance(res, tuple) else res

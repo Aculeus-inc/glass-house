@@ -793,7 +793,7 @@
     if (tabVideos.has(item)) {
       const bundle = {
         schema_version: "glass-house-evidence-v1",
-        license: "MIT",
+        license: "VFL-1.0",
         clip_id: item.clip_id,
         speaker: read.speaker,
         event_title: "Uploaded video",
@@ -1643,6 +1643,8 @@
     sec_edgar: "Company, ticker or CIK", usaspending_awards: "Award keyword",
     federal_register: "Agency, rule or topic",
     treasury_fiscal: "Topic or year (e.g. national debt, deficit 2026)",
+    bls_economy: "Indicator or year (e.g. inflation, jobs, wages 2026)",
+    fda_enforcement: "Company, drug, device or food (e.g. Medtronic, Pfizer)",
     usaspending_agency: "Agency code (3 or 4 digits)", congress: "Bill title or number", fec: "Committee name"
   };
   const receipts = fields.receipts_text;
@@ -2318,7 +2320,6 @@
 
   const mcpCommands = {
     url: "https://glass-house.app/api/mcp",
-    claude: "claude mcp add --transport http glass-house https://glass-house.app/api/mcp",
     codex: "codex mcp add glass-house --url https://glass-house.app/api/mcp",
     local: "uvx --from git+https://github.com/Aculeus-inc/glass-house glass-house-mcp",
   };

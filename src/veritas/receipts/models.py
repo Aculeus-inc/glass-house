@@ -6,7 +6,8 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 ReceiptSourceType = Literal[
     "user_text", "prior_video", "sec_edgar", "usaspending",
-    "treasury_fiscal", "congress_gov", "fec", "court_record", "public_record",
+    "treasury_fiscal", "bls_economy", "fda_enforcement",
+    "congress_gov", "fec", "court_record", "public_record",
 ]
 ReceiptVerdict = Literal["matches", "contradicts", "qualified_or_omitted", "dodged", "unverifiable"]
 Seconds = Annotated[float, Field(ge=0)]

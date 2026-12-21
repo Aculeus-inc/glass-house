@@ -1,0 +1,24 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Aculeus-inc/glass-house",
+  "title": "Glass House — Public Record Fact-Checker",
+  "description": "Verify video claims against official .gov records (SEC, Treasury, BLS, FDA, USAspending).",
+  "version": "1.0.0",
+  "websiteUrl": "https://glass-house.app",
+  "icons": [
+    {
+      "src": "https://glass-house.app/favicon.svg",
+      "mimeType": "image/svg+xml"
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/Aculeus-inc/glass-house",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://glass-house.app/api/mcp"
+    }
+  ]
+}

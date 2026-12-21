@@ -33,8 +33,10 @@ from veritas_receipts import (
     ClaimReceiptAudit, ReceiptCard, ReceiptItem, ReceiptVerdict, build_receipt_card,
     enforce_steel_man_invariant, parse_user_receipts, render_receipt_card_png, verify_receipt_citations,
 )
+from veritas_receipts.bls import fetch_bls_economy_receipts
 from veritas_receipts.edgar import fetch_sec_receipts
 from veritas_receipts.evidence import evidence_download
+from veritas_receipts.fda import fetch_fda_enforcement_receipts
 from veritas_receipts.federal_register import fetch_federal_register_receipts
 from veritas_receipts.hosted_oauth import (
     ACCESS_COOKIE, MANAGE_USAGE_URL, PENDING_COOKIE, REFRESH_COOKIE, RESOURCE,
@@ -478,6 +480,8 @@ SOURCES = {
     "usaspending_awards": fetch_award_receipts,
     "usaspending_agency": fetch_agency_budget_receipts,
     "treasury_fiscal": fetch_treasury_fiscal_receipts,
+    "bls_economy": fetch_bls_economy_receipts,
+    "fda_enforcement": fetch_fda_enforcement_receipts,
 }
 RECORD_ERRORS = (RuntimeError, httpx.HTTPError, ValueError, TypeError, KeyError, AttributeError, IndexError)
 

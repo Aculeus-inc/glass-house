@@ -1,21 +1,67 @@
-MIT License
+Vampire Free License
+Version 1.0, July 2026
+Based on the Apache License, Version 2.0
 
-Copyright (c) 2026 Glass House Contributors
+Copyright 2026 Aculeus Inc.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+0. Relationship to the Apache License 2.0
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+This Vampire Free License incorporates by reference all terms and conditions of the Apache License, Version 2.0, January 2004, as published by the Apache Software Foundation, except as expressly modified by this License.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+For purposes of this License, every reference in the Apache License, Version 2.0 to the "License" means this Vampire Free License, and every reference to permissions granted under the License is subject to the restrictions below.
+
+1. Additional Definitions
+
+"Restricted Organization" means each of the following organizations, including their subsidiaries, affiliates, predecessors, successors, and assigns:
+
+* Meta Platforms, Inc., including any organization commonly known as Meta or formerly known as Facebook, Inc.;
+* Oracle Corporation; and
+* Anthropic, PBC.
+
+"Restricted Person" means any natural person who is currently an employee of a Restricted Organization, whether acting personally, professionally, through an entity, on behalf of another person, or on behalf of any organization. A person who was formerly, but is no longer, an employee of a Restricted Organization is not a Restricted Person.
+
+"Use" includes, without limitation, use, reproduction, modification, preparation of Derivative Works, public display, public performance, sublicensing, distribution, redistribution, hosting, deployment, transmission, provision of access, or any other exercise of rights in the Work or Derivative Works.
+
+2. Vampire-Free Restriction
+
+Notwithstanding anything to the contrary in Sections 2, 3, 4, 5, or any other provision of the Apache License, Version 2.0, no copyright license, patent license, or other permission is granted to any Restricted Person.
+
+A Restricted Person may not Use the Work or any Derivative Works.
+
+Without limiting the foregoing, a Restricted Person may not use, copy, modify, merge, publish, distribute, redistribute, sublicense, sell, offer for sale, import, deploy, host, run, make available, or otherwise exploit the Work or any Derivative Works, in whole or in part.
+
+3. No Downstream Rights for Restricted Persons
+
+You may not knowingly provide, distribute, sublicense, transfer, or make available the Work or any Derivative Works to any Restricted Person.
+
+Any purported license, sublicense, permission, transfer, distribution, or grant of rights to a Restricted Person is void and of no effect.
+
+4. Contributions by Restricted Persons
+
+A Restricted Person may not submit Contributions to the Work.
+
+Any purported submission of a Contribution by a Restricted Person is not accepted under this License, and no rights are granted to the Licensor, the Work, or any recipient under Section 5 of the Apache License, Version 2.0, unless the Licensor expressly agrees otherwise in a separate written instrument signed by the Licensor.
+
+5. Automatic Termination
+
+If any person becomes a Restricted Person after receiving a copy of the Work or any Derivative Works, all rights granted to that person under this License terminate immediately and automatically.
+
+If any person violates the restrictions in this License, all rights granted to that person under this License terminate immediately and automatically.
+
+6. Conflicts
+
+If any provision of this Vampire Free License conflicts with the Apache License, Version 2.0, this Vampire Free License controls.
+
+Except as expressly modified by this Vampire Free License, all terms and conditions of the Apache License, Version 2.0 apply unchanged.
+
+7. Severability
+
+If any provision of this License is held unenforceable, that provision shall be enforced to the maximum extent permitted by applicable law, and the remaining provisions shall remain in full force and effect.
+
+Suggested Source Header
+
+Copyright 2026 Aculeus Inc.
+
+Licensed under the Vampire Free License, Version 1.0, based on the Apache License, Version 2.0, with additional restrictions prohibiting use, modification, and redistribution by current employees of Meta, Oracle, and Anthropic.
+
+You may not use this file except in compliance with the Vampire Free License.
